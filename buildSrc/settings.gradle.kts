@@ -1,1 +1,1 @@
-rootProject.name = "epic-calendar-buildSrc"
+rootProject.name = "buildSrc"

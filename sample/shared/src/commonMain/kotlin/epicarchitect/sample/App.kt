@@ -5,16 +5,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -23,16 +25,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import epicarchitect.calendar.compose.basis.config.LocalBasisEpicCalendarConfig
-import epicarchitect.calendar.compose.basis.config.defaultBasisEpicCalendarConfig
+import epicarchitect.calendar.compose.month.config.BaseMonthCalendarConfig
+import epicarchitect.calendar.compose.month.config.defaultBaseMonthCalendarConfig
 import epicarchitect.sample.basisTesting.BasisTesting
 import epicarchitect.sample.datepickerTesting.DatePickerTesting
 import epicarchitect.sample.pagerTesting.PagerTesting
 
-private val testingPages = mapOf<String, @Composable () -> Unit>(
-    "Basis" to { BasisTesting() },
-    "Pager" to { PagerTesting() },
-    "DatePicker" to { DatePickerTesting() }
+private val testingPages = mapOf<String, @Composable (BaseMonthCalendarConfig) -> Unit>(
+    "Basis" to { config -> BasisTesting(config) },
+    "Pager" to { config -> PagerTesting(config) },
+    "DatePicker" to { config -> DatePickerTesting(config) }
 )
 
 @Composable
@@ -43,7 +45,9 @@ fun App() {
             color = MaterialTheme.colorScheme.background
         ) {
             Column(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .windowInsetsPadding(WindowInsets.safeDrawing),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 var currentPage by remember {
@@ -72,13 +76,13 @@ fun App() {
                     }
                 }
 
-                CompositionLocalProvider(
-                    LocalBasisEpicCalendarConfig provides defaultBasisEpicCalendarConfig().copy(
+                val testingPageBaseConfig = remember {
+                    defaultBaseMonthCalendarConfig().copy(
                         contentPadding = PaddingValues(horizontal = 16.dp)
                     )
-                ) {
-                    testingPages[testingPages.keys.toList()[currentPage]]!!()
                 }
+
+                testingPages[testingPages.keys.toList()[currentPage]]!!(testingPageBaseConfig)
             }
         }
     }

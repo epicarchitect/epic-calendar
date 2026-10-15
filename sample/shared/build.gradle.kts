@@ -33,7 +33,8 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(libs.jetbrains.composeMaterial3)
-            implementation(projects.epicCalendarCompose)
+            implementation(projects.epicCalendarComposeBase)
+            implementation(projects.epicCalendarComposeMaterial3)
         }
     }
 }

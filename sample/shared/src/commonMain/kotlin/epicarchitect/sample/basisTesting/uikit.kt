@@ -15,23 +15,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import epicarchitect.calendar.compose.basis.addMonths
-import epicarchitect.calendar.compose.basis.addYears
-import epicarchitect.calendar.compose.basis.config.MutableBasisEpicCalendarConfig
-import epicarchitect.calendar.compose.basis.config.defaultBasisEpicCalendarConfig
-import epicarchitect.calendar.compose.basis.state.MutableBasisEpicCalendarState
+import epicarchitect.calendar.addMonths
+import epicarchitect.calendar.addYears
+import epicarchitect.calendar.compose.month.config.MutableBaseMonthCalendarConfig
+import epicarchitect.calendar.compose.month.config.defaultBaseMonthCalendarConfig
+import epicarchitect.calendar.compose.month.state.BaseMonthCalendarState
 import epicarchitect.sample.Button
 import epicarchitect.sample.Switch
 import epicarchitect.sample.TestingSection
 
 private val testShapes = listOf(
-    defaultBasisEpicCalendarConfig().dayOfMonthShape,
+    defaultBaseMonthCalendarConfig().dayOfMonthShape,
     CircleShape,
     CutCornerShape(8.dp)
 )
 
 @Composable
-fun BasisConfigControls(config: MutableBasisEpicCalendarConfig) {
+fun MonthCalendarConfigControls(config: MutableBaseMonthCalendarConfig) {
 
     TestingSection(
         title = "displayDaysOfAdjacentMonths: ${config.displayDaysOfAdjacentMonths}"
@@ -121,7 +121,7 @@ fun BasisConfigControls(config: MutableBasisEpicCalendarConfig) {
 }
 
 @Composable
-fun BasisStateControls(state: MutableBasisEpicCalendarState) {
+fun MonthCalendarStateControls(state: BaseMonthCalendarState) {
     TestingSection(
         "currentMonth: " + state.currentMonth.year.toString() + " " + state.currentMonth.month.name
     ) {

@@ -5,12 +5,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
-import epicarchitect.calendar.compose.pager.state.EpicCalendarPagerState
+import epicarchitect.calendar.compose.pager.state.BaseCalendarPagerState
 import epicarchitect.sample.Button
 import epicarchitect.sample.TestingSection
 
 @Composable
-fun PagerStateControls(state: EpicCalendarPagerState) {
+fun PagerStateControls(state: BaseCalendarPagerState) {
     TestingSection(
         title = "currentMonth: " + state.currentMonth.year.toString() + " " + state.currentMonth.month.name
     ) {

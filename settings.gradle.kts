@@ -27,5 +27,6 @@ include(
     ":sample:desktop",
     ":sample:web",
     ":sample:ios",
-    ":epic-calendar-compose",
+    ":epic-calendar-compose-base",
+    ":epic-calendar-compose-material3",
 )

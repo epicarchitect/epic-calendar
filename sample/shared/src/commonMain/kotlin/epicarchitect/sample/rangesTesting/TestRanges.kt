@@ -1,7 +1,7 @@
 package epicarchitect.sample.rangesTesting
 
-import epicarchitect.calendar.compose.basis.EpicMonth
-import epicarchitect.calendar.compose.basis.atStartDay
+import epicarchitect.calendar.EpicMonth
+import epicarchitect.calendar.atStartDay
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.plus
 
