@@ -45,15 +45,15 @@ class BaseCalendarPagerState(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun rememberBaseCalendarPagerState(
-    monthRange: ClosedRange<EpicMonth> = defaultBaseCalendarPagerMonthRange(),
-    initialMonth: EpicMonth = EpicMonth.now()
+    monthRange: ClosedRange<EpicMonth> = remember { defaultBaseCalendarPagerMonthRange() },
+    initialMonth: EpicMonth = remember { EpicMonth.now() }
 ): BaseCalendarPagerState {
+    val pageCount = remember(monthRange) { { monthRange.size() } }
+
     val pagerState = rememberPagerState(
-        initialPage = remember(monthRange, initialMonth) {
-            monthRange.indexOf(initialMonth) ?: 0
-        },
+        initialPage = monthRange.indexOf(initialMonth) ?: 0,
         initialPageOffsetFraction = 0f,
-        pageCount = monthRange::size
+        pageCount = pageCount
     )
 
     return remember(

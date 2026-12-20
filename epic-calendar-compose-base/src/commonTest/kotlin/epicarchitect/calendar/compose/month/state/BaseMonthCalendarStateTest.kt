@@ -1,7 +1,6 @@
 package epicarchitect.calendar.compose.month.state
 
 import epicarchitect.calendar.EpicMonth
-import epicarchitect.calendar.compose.month.config.MutableBaseMonthCalendarConfig
 import epicarchitect.calendar.compose.month.config.defaultBaseMonthCalendarConfig
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
@@ -11,25 +10,10 @@ import kotlin.test.assertNotEquals
 
 class BaseMonthCalendarStateTest {
 
-    private fun createConfig() = defaultBaseMonthCalendarConfig().let { default ->
-        MutableBaseMonthCalendarConfig(
-            rowsSpacerHeight = default.rowsSpacerHeight,
-            dayOfWeekViewHeight = default.dayOfWeekViewHeight,
-            dayOfMonthViewHeight = default.dayOfMonthViewHeight,
-            columnWidth = default.columnWidth,
-            dayOfWeekShape = default.dayOfWeekShape,
-            dayOfMonthShape = default.dayOfMonthShape,
-            contentPadding = default.contentPadding,
-            displayDaysOfAdjacentMonths = default.displayDaysOfAdjacentMonths,
-            displayDaysOfWeek = default.displayDaysOfWeek,
-            daysOfWeek = default.daysOfWeek
-        )
-    }
-
     @Test
     fun dateGridInfoFollowsCurrentMonthChange() {
         val state = BaseMonthCalendarState(
-            config = createConfig(),
+            config = defaultBaseMonthCalendarConfig(),
             currentMonth = EpicMonth(2026, Month.OCTOBER),
             today = LocalDate(2026, 10, 15)
         )
@@ -43,7 +27,7 @@ class BaseMonthCalendarStateTest {
 
     @Test
     fun dateGridInfoFollowsConfigChanges() {
-        val config = createConfig()
+        val config = defaultBaseMonthCalendarConfig()
         val state = BaseMonthCalendarState(
             config = config,
             currentMonth = EpicMonth(2026, Month.OCTOBER),
@@ -52,7 +36,7 @@ class BaseMonthCalendarStateTest {
 
         val fullGrid = state.dateGridInfo.dateMatrix.flatten()
 
-        config.displayDaysOfAdjacentMonths = false
+        state.config = config.copy(displayDaysOfAdjacentMonths = false)
 
         val reducedGrid = state.dateGridInfo.dateMatrix.flatten()
 

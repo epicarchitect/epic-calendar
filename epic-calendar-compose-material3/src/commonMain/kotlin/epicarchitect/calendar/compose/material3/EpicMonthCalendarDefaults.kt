@@ -3,6 +3,7 @@ package epicarchitect.calendar.compose.material3
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
@@ -36,8 +37,10 @@ object EpicMonthCalendarDefaults {
         textStyle: TextStyle = MaterialTheme.typography.labelMedium,
         contentColor: Color = MaterialTheme.colorScheme.onSurface
     ) {
+        val label = remember(dayOfWeek) { dayOfWeek.localizedBySystem() }
+
         Text(
-            text = dayOfWeek.localizedBySystem(),
+            text = label,
             style = textStyle,
             color = contentColor
         )

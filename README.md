@@ -18,7 +18,7 @@ This library is super experimental!
 - Date ranges as a simple parameter (`ranges`, `rangeColor`)
 - Date picker with single / multiple / range selection modes
 - Any first day of week (detected from the system locale on Android, JVM, iOS; from `Intl.Locale` on JS; Monday-first default on WasmJs)
-- Zero allocations in hot paths, unit tested date and grid math
+- Optimized hot paths: cached range drawing, no per-frame allocations during scrolling, unit tested date and grid math
 
 ### Kotlin Multiplatform supported targets
 
@@ -85,14 +85,21 @@ BaseMonthCalendar(
 `rememberBaseMonthCalendarConfig` supports a `base` parameter, so you can build one base config
 and derive another one from it.
 
-If you want to change config dynamically, use `rememberMutableBaseMonthCalendarConfig()`. To
-change the state dynamically, mutate it: `state.currentMonth = ...`, `state.today = ...`.
+`ImmutableBaseMonthCalendarConfig` is a data class, so dynamic changes are expressed by deriving a
+new config with `copy()` and passing it down. If you need an observable config (for example for a
+settings screen), implement the `BaseMonthCalendarConfig` interface and back its properties with
+Compose state — the sample app does exactly that with `MutableMonthCalendarConfig`. To change the
+state dynamically, mutate it: `state.currentMonth = ...`, `state.today = ...`.
 
 ### State
 
 Each component has a single concrete state class (no interfaces): `BaseMonthCalendarState`,
 `BaseCalendarPagerState`, `BaseDatePickerState`. All of them expose `var` properties backed by
 Compose snapshot state, so they react to changes and can be created directly in previews or tests.
+
+The `remember*State` functions keep their state instance across recompositions. New values of
+`selectedDates`, `selectionMode` and `selectableDates` are applied to the existing state instead of
+recreating it, so the user selection is never lost.
 
 ### Custom day cells
 

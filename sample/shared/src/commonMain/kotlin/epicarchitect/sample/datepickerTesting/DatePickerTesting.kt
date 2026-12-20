@@ -5,9 +5,9 @@ import epicarchitect.calendar.compose.datepicker.state.rememberBaseDatePickerSta
 import epicarchitect.calendar.compose.material3.EpicDatePicker
 import epicarchitect.calendar.compose.material3.EpicDatePickerDefaults
 import epicarchitect.calendar.compose.month.config.BaseMonthCalendarConfig
-import epicarchitect.calendar.compose.month.config.rememberMutableBaseMonthCalendarConfig
 import epicarchitect.sample.TestingLayout
 import epicarchitect.sample.TestingSection
+import epicarchitect.sample.rememberMutableMonthCalendarConfig
 import epicarchitect.sample.basisTesting.MonthCalendarConfigControls
 import epicarchitect.sample.pagerTesting.PagerStateControls
 
@@ -16,7 +16,7 @@ import epicarchitect.sample.pagerTesting.PagerStateControls
  */
 @Composable
 fun DatePickerTesting(baseConfig: BaseMonthCalendarConfig) {
-    val monthConfig = rememberMutableBaseMonthCalendarConfig(base = baseConfig)
+    val monthConfig = rememberMutableMonthCalendarConfig(base = baseConfig)
     val state = rememberBaseDatePickerState()
 
     TestingLayout(

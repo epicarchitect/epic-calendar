@@ -1,6 +1,7 @@
 package epicarchitect.calendar.compose.material3
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import epicarchitect.calendar.compose.datepicker.state.BaseDatePickerState
 import epicarchitect.calendar.compose.datepicker.state.rememberBaseDatePickerState
@@ -26,13 +27,17 @@ fun EpicDatePicker(
     dayOfWeekContent: BaseDayOfWeekContent = { dayOfWeek ->
         EpicMonthCalendarDefaults.DayOfWeekContent(dayOfWeek)
     }
-) = BaseCalendarPager(
-    dayContent = dayContent,
-    dayOfWeekContent = dayOfWeekContent,
-    modifier = modifier,
-    state = state.pagerState,
-    monthConfig = monthConfig,
-    ranges = state.selectionRanges,
-    rangeColor = selectionColors.containerColor,
-    onDayClick = state::toggleDateSelection
-)
+) {
+    val onDayClick = remember(state) { state::toggleDateSelection }
+
+    BaseCalendarPager(
+        dayContent = dayContent,
+        dayOfWeekContent = dayOfWeekContent,
+        modifier = modifier,
+        state = state.pagerState,
+        monthConfig = monthConfig,
+        ranges = state.selectionRanges,
+        rangeColor = selectionColors.containerColor,
+        onDayClick = onDayClick
+    )
+}

@@ -4,7 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import epicarchitect.calendar.compose.material3.EpicCalendarPager
 import epicarchitect.calendar.compose.month.config.BaseMonthCalendarConfig
-import epicarchitect.calendar.compose.month.config.rememberMutableBaseMonthCalendarConfig
+import epicarchitect.sample.rememberMutableMonthCalendarConfig
 import epicarchitect.calendar.compose.pager.state.rememberBaseCalendarPagerState
 import epicarchitect.sample.TestingLayout
 import epicarchitect.sample.TestingSection
@@ -16,7 +16,7 @@ import epicarchitect.sample.rangesTesting.testRanges
  */
 @Composable
 fun PagerTesting(baseConfig: BaseMonthCalendarConfig) {
-    val monthConfig = rememberMutableBaseMonthCalendarConfig(base = baseConfig)
+    val monthConfig = rememberMutableMonthCalendarConfig(base = baseConfig)
     val state = rememberBaseCalendarPagerState()
 
     TestingLayout(

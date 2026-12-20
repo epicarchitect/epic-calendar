@@ -18,10 +18,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import epicarchitect.calendar.calculateEpicRangeInfo
+import epicarchitect.calendar.contains
 import epicarchitect.calendar.compose.month.state.BaseMonthCalendarState
 import epicarchitect.calendar.compose.month.state.rememberBaseMonthCalendarState
 import epicarchitect.calendar.compose.ranges.drawBaseRanges
-import epicarchitect.calendar.epicMonth
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 
@@ -48,6 +48,8 @@ fun BaseMonthCalendar(
 ) {
     val config = state.config
     val gridInfo = state.dateGridInfo
+    val currentMonth = state.currentMonth
+    val today = state.today
     val firstDayOfWeek = config.daysOfWeek.first()
 
     val rangeInfoList = remember(
@@ -69,12 +71,12 @@ fun BaseMonthCalendar(
 
     Column(
         modifier = modifier
-            .then(Modifier.padding(config.contentPadding))
             .drawBaseRanges(
                 config = config,
                 rangeInfoList = rangeInfoList,
                 color = rangeColor
-            ),
+            )
+            .then(Modifier.padding(config.contentPadding)),
         verticalArrangement = Arrangement.spacedBy(config.rowsSpacerHeight),
     ) {
         if (config.displayDaysOfWeek) {
@@ -113,10 +115,8 @@ fun BaseMonthCalendar(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 rowDates.forEach { date ->
-                    val isInCurrentMonth = remember(date, state.currentMonth) {
-                        date.epicMonth == state.currentMonth
-                    }
-                    val isToday = date == state.today
+                    val isInCurrentMonth = date in currentMonth
+                    val isToday = date == today
 
                     Box(
                         modifier = Modifier.weight(1f),
@@ -136,14 +136,13 @@ fun BaseMonthCalendar(
                                     },
                                 contentAlignment = Alignment.Center
                             ) {
-                                val cell = remember(date, isInCurrentMonth, isToday) {
+                                dayContent(
                                     BaseDayCell(
                                         date = date,
                                         isInCurrentMonth = isInCurrentMonth,
                                         isToday = isToday
                                     )
-                                }
-                                dayContent(cell)
+                                )
                             }
                         }
                     }

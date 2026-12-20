@@ -36,7 +36,7 @@ class BaseMonthCalendarState(
 @Composable
 fun rememberBaseMonthCalendarState(
     config: BaseMonthCalendarConfig = rememberBaseMonthCalendarConfig(),
-    currentMonth: EpicMonth = EpicMonth.now(),
+    currentMonth: EpicMonth = remember { EpicMonth.now() },
     today: LocalDate? = null
 ): BaseMonthCalendarState {
     val resolvedToday = today ?: remember { todayBySystem() }

@@ -17,10 +17,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import epicarchitect.calendar.addMonths
 import epicarchitect.calendar.addYears
-import epicarchitect.calendar.compose.month.config.MutableBaseMonthCalendarConfig
 import epicarchitect.calendar.compose.month.config.defaultBaseMonthCalendarConfig
 import epicarchitect.calendar.compose.month.state.BaseMonthCalendarState
 import epicarchitect.sample.Button
+import epicarchitect.sample.MutableMonthCalendarConfig
 import epicarchitect.sample.Switch
 import epicarchitect.sample.TestingSection
 
@@ -31,7 +31,7 @@ private val testShapes = listOf(
 )
 
 @Composable
-fun MonthCalendarConfigControls(config: MutableBaseMonthCalendarConfig) {
+fun MonthCalendarConfigControls(config: MutableMonthCalendarConfig) {
 
     TestingSection(
         title = "displayDaysOfAdjacentMonths: ${config.displayDaysOfAdjacentMonths}"

@@ -47,6 +47,27 @@ class EpicMonthTest {
     }
 
     @Test
+    fun addMonthsHandlesMultiYearNegativeSteps() {
+        assertEquals(
+            EpicMonth(2023, Month.FEBRUARY),
+            EpicMonth(2024, Month.MARCH).addMonths(-13)
+        )
+        assertEquals(
+            EpicMonth(2020, Month.DECEMBER),
+            EpicMonth(2024, Month.JANUARY).addMonths(-37)
+        )
+    }
+
+    @Test
+    fun addMonthsAndPreviousNextAreConsistent() {
+        val month = EpicMonth(2024, Month.JANUARY)
+
+        assertEquals(month.addMonths(-1), month.previous())
+        assertEquals(month.addMonths(1), month.next())
+        assertEquals(month, month.addMonths(-12).addMonths(12))
+    }
+
+    @Test
     fun monthRangeIndexAndSize() {
         val range = EpicMonth(2024, Month.JANUARY)..EpicMonth(2024, Month.DECEMBER)
 

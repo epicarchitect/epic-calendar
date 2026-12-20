@@ -3,11 +3,10 @@ package epicarchitect.calendar.compose.ranges
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.unit.Density
 import epicarchitect.calendar.EpicRangeInfo
 
 internal fun DrawScope.drawBaseRange(
@@ -16,7 +15,7 @@ internal fun DrawScope.drawBaseRange(
     itemSize: Size,
     itemContainerWidthPx: Float,
     rowsSpacerHeightPx: Float,
-    dayOfMonthShape: Shape
+    itemShapeOutline: Outline
 ) {
     val x1 = rangeInfo.startCoordinates.x
     val y1 = rangeInfo.startCoordinates.y
@@ -43,12 +42,6 @@ internal fun DrawScope.drawBaseRange(
 
     val startY = y1 * (itemSize.height + rowsSpacerHeightPx)
     val endY = y2 * (itemSize.height + rowsSpacerHeightPx)
-
-    val itemShapeOutline = dayOfMonthShape.createOutline(
-        itemSize,
-        layoutDirection,
-        Density(density)
-    )
 
     // Draw the first row background
     drawRect(

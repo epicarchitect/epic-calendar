@@ -6,7 +6,6 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import kotlin.math.abs
-import kotlin.math.floor
 import kotlin.time.Clock
 
 data class EpicMonth(
@@ -47,8 +46,8 @@ fun EpicMonth.addMonths(monthsToAdd: Int): EpicMonth {
     if (monthsToAdd == 0) return this
     val monthCount = year * 12 + (month.number - 1)
     val calcMonths = monthCount + monthsToAdd
-    val newYear = floor(calcMonths.div(12.0)).toInt()
-    val newMonth = floor(calcMonths.mod(12).toDouble()).toInt() + 1
+    val newYear = calcMonths.floorDiv(12)
+    val newMonth = calcMonths.mod(12) + 1
     return EpicMonth(newYear, Month(newMonth))
 }
 

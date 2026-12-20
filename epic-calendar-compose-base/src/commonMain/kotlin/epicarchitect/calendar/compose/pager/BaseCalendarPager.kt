@@ -3,7 +3,6 @@ package epicarchitect.calendar.compose.pager
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -41,9 +40,7 @@ fun BaseCalendarPager(
             dayContent = dayContent,
             dayOfWeekContent = dayOfWeekContent,
             state = rememberBaseMonthCalendarState(
-                currentMonth = remember(state.monthRange, page) {
-                    state.monthRange.getByIndex(page)
-                },
+                currentMonth = state.monthRange.getByIndex(page),
                 config = monthConfig
             ),
             ranges = ranges,

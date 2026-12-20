@@ -7,10 +7,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import epicarchitect.calendar.compose.month.BaseMonthCalendar
 import epicarchitect.calendar.compose.month.config.BaseMonthCalendarConfig
-import epicarchitect.calendar.compose.month.config.rememberMutableBaseMonthCalendarConfig
 import epicarchitect.calendar.compose.month.state.rememberBaseMonthCalendarState
 import epicarchitect.calendar.localizedBySystem
 import epicarchitect.sample.TestingLayout
+import epicarchitect.sample.rememberMutableMonthCalendarConfig
 import epicarchitect.sample.rangesTesting.testRanges
 
 /**
@@ -18,7 +18,7 @@ import epicarchitect.sample.rangesTesting.testRanges
  */
 @Composable
 fun BasisTesting(baseConfig: BaseMonthCalendarConfig) {
-    val config = rememberMutableBaseMonthCalendarConfig(base = baseConfig)
+    val config = rememberMutableMonthCalendarConfig(base = baseConfig)
     val state = rememberBaseMonthCalendarState(config)
 
     TestingLayout(
