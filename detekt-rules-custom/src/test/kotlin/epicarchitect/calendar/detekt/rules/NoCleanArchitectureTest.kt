@@ -14,7 +14,7 @@ class NoCleanArchitectureTest {
             1,
             rule.lint(
                 """
-                class HabitRepository
+                class ItemRepository
                 """.trimIndent(),
             ).size,
         )
@@ -26,7 +26,7 @@ class NoCleanArchitectureTest {
             1,
             rule.lint(
                 """
-                interface LoadHabitsUseCase
+                interface LoadItemsUseCase
                 """.trimIndent(),
             ).size,
         )
@@ -38,7 +38,7 @@ class NoCleanArchitectureTest {
             1,
             rule.lint(
                 """
-                object HabitInteractor
+                object ItemInteractor
                 """.trimIndent(),
             ).size,
         )
@@ -50,7 +50,7 @@ class NoCleanArchitectureTest {
             1,
             rule.lint(
                 """
-                typealias HabitMapper = (String) -> String
+                typealias ItemMapper = (String) -> String
                 """.trimIndent(),
             ).size,
         )
@@ -62,7 +62,7 @@ class NoCleanArchitectureTest {
             1,
             rule.lint(
                 """
-                class HabitsDataSource
+                class ItemsDataSource
                 """.trimIndent(),
             ).size,
         )
@@ -112,7 +112,7 @@ class NoCleanArchitectureTest {
                 """
                 package epicarchitect.calendar.domain
 
-                class HabitRepository
+                class ItemRepository
                 """.trimIndent(),
             ).size,
         )
@@ -124,7 +124,7 @@ class NoCleanArchitectureTest {
             0,
             rule.lint(
                 """
-                class HabitOrderConverter
+                class ItemOrderConverter
                 """.trimIndent(),
             ).size,
         )
@@ -160,7 +160,7 @@ class NoCleanArchitectureTest {
             0,
             rule.lint(
                 """
-                package epicarchitect.calendar.screens.habits.details
+                package epicarchitect.calendar.screens.items.details
                 """.trimIndent(),
             ).size,
         )

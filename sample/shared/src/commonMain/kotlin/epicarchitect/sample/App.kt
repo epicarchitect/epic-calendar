@@ -30,14 +30,12 @@ import epicarchitect.calendar.base.compose.month.config.BaseMonthCalendarConfig
 import epicarchitect.calendar.base.compose.month.config.defaultBaseMonthCalendarConfig
 import epicarchitect.sample.basisTesting.BasisTesting
 import epicarchitect.sample.datepickerTesting.DatePickerTesting
-import epicarchitect.sample.habitTesting.HabitHistoryTesting
 import epicarchitect.sample.pagerTesting.PagerTesting
 
 private val testingPages = listOf<Pair<String, @Composable (BaseMonthCalendarConfig) -> Unit>>(
     "Basis" to { config -> BasisTesting(config) },
     "Pager" to { config -> PagerTesting(config) },
     "Picker" to { config -> DatePickerTesting(config) },
-    "Habit" to { config -> HabitHistoryTesting(config) },
 )
 
 @Composable

@@ -14,8 +14,8 @@ class NoCallProxyTest {
             1,
             rule.lint(
                 """
-                class Habits(private val dao: HabitsDao) {
-                    fun loadHabits() = dao.loadHabits()
+                class Items(private val dao: ItemsDao) {
+                    fun loadItems() = dao.loadItems()
                 }
                 """.trimIndent(),
             ).size,
@@ -28,8 +28,8 @@ class NoCallProxyTest {
             1,
             rule.lint(
                 """
-                class Habits(private val dao: HabitsDao) {
-                    fun loadHabit(id: String) = dao.loadHabit(id)
+                class Items(private val dao: ItemsDao) {
+                    fun loadItem(id: String) = dao.loadItem(id)
                 }
                 """.trimIndent(),
             ).size,
@@ -42,9 +42,9 @@ class NoCallProxyTest {
             1,
             rule.lint(
                 """
-                class Habits(private val dao: HabitsDao) {
-                    fun loadHabits() {
-                        dao.loadHabits()
+                class Items(private val dao: ItemsDao) {
+                    fun loadItems() {
+                        dao.loadItems()
                     }
                 }
                 """.trimIndent(),
@@ -58,9 +58,9 @@ class NoCallProxyTest {
             1,
             rule.lint(
                 """
-                class Habits(private val dao: HabitsDao) {
-                    fun loadHabits(): List<String> {
-                        return dao.loadHabits()
+                class Items(private val dao: ItemsDao) {
+                    fun loadItems(): List<String> {
+                        return dao.loadItems()
                     }
                 }
                 """.trimIndent(),
@@ -74,7 +74,7 @@ class NoCallProxyTest {
             0,
             rule.lint(
                 """
-                class Habits(private val records: List<Int>) {
+                class Items(private val records: List<Int>) {
                     fun failedRanges() = records.map { it }.merge()
                 }
                 """.trimIndent(),
@@ -88,8 +88,8 @@ class NoCallProxyTest {
             0,
             rule.lint(
                 """
-                class Habits(private val dao: HabitsDao) {
-                    fun loadHabit(id: String) = dao.loadHabit(id.trim())
+                class Items(private val dao: ItemsDao) {
+                    fun loadItem(id: String) = dao.loadItem(id.trim())
                 }
                 """.trimIndent(),
             ).size,
@@ -102,8 +102,8 @@ class NoCallProxyTest {
             0,
             rule.lint(
                 """
-                class Habits(private val dao: HabitsDao) {
-                    fun loadHabit(id: String, second: String) = dao.loadHabit(id)
+                class Items(private val dao: ItemsDao) {
+                    fun loadItem(id: String, second: String) = dao.loadItem(id)
                 }
                 """.trimIndent(),
             ).size,
@@ -116,8 +116,8 @@ class NoCallProxyTest {
             0,
             rule.lint(
                 """
-                class Habits(private val dao: HabitsDao) : Loader {
-                    override fun loadHabits() = dao.loadHabits()
+                class Items(private val dao: ItemsDao) : Loader {
+                    override fun loadItems() = dao.loadItems()
                 }
                 """.trimIndent(),
             ).size,
@@ -234,10 +234,10 @@ class NoCallProxyTest {
             0,
             rule.lint(
                 """
-                class Habits(private val dao: HabitsDao) {
-                    fun loadHabits() {
+                class Items(private val dao: ItemsDao) {
+                    fun loadItems() {
                         println("loading")
-                        dao.loadHabits()
+                        dao.loadItems()
                     }
                 }
                 """.trimIndent(),

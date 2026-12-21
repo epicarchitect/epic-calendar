@@ -322,10 +322,9 @@ EpicMonthCalendar(
 )
 ```
 
-### Habit history example
+### History ranges example
 
-A typical usage is showing completed habit days as ranges of dates. The `Habit` tab in the sample
-app shows this scenario:
+A typical usage is showing completed dates as ranges of dates.
 
 ```kotlin
 val calendarState = rememberBaseCalendarPagerState(
