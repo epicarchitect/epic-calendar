@@ -2,6 +2,7 @@ plugins {
     id("com.android.application")
     id("convention.android-base")
     id("convention.compose")
+    id("convention.detekt")
 }
 
 android {

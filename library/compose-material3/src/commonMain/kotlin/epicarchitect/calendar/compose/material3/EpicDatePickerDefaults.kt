@@ -15,19 +15,20 @@ object EpicDatePickerDefaults {
     @Composable
     fun colors(
         containerColor: Color = MaterialTheme.colorScheme.primary,
-        contentColor: Color = MaterialTheme.colorScheme.onPrimary
+        contentColor: Color = MaterialTheme.colorScheme.onPrimary,
     ): EpicSelectionColors = EpicSelectionColors(
         containerColor = containerColor,
-        contentColor = contentColor
+        contentColor = contentColor,
     )
 
     @Composable
     fun DayContent(
         cell: BaseDayCell,
         state: BaseDatePickerState,
+        modifier: Modifier = Modifier,
         selectionColors: EpicSelectionColors = colors(),
         textStyle: TextStyle = MaterialTheme.typography.bodyMedium,
-        contentColor: Color = MaterialTheme.colorScheme.onSurface
+        contentColor: Color = MaterialTheme.colorScheme.onSurface,
     ) {
         val isSelected = state.isDateSelected(cell.date)
         val isSelectable = state.selectableDates.isSelectableDate(cell.date)
@@ -38,10 +39,10 @@ object EpicDatePickerDefaults {
         }
 
         Text(
-            modifier = Modifier.alpha(alpha),
+            modifier = modifier.alpha(alpha),
             text = cell.date.day.toString(),
             style = textStyle,
-            color = if (isSelected) selectionColors.contentColor else contentColor
+            color = if (isSelected) selectionColors.contentColor else contentColor,
         )
     }
 }

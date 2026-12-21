@@ -14,11 +14,9 @@ internal fun DrawScope.drawBaseRange(
     color: Color,
     itemSize: Size,
     rowsSpacerHeightPx: Float,
-    itemShapeOutline: Outline
+    itemShapeOutline: Outline,
 ) {
-    val x1 = rangeInfo.startCoordinates.x
     val y1 = rangeInfo.startCoordinates.y
-    val x2 = rangeInfo.endCoordinates.x
     val y2 = rangeInfo.endCoordinates.y
 
     val additionalStartOffsetX = if (rangeInfo.isStartInGrid) {
@@ -33,8 +31,8 @@ internal fun DrawScope.drawBaseRange(
         itemSize.width
     }
 
-    val startX = x1 * itemSize.width + additionalStartOffsetX
-    val endX = x2 * itemSize.width + additionalEndOffsetX
+    val startX = rangeInfo.startCoordinates.x * itemSize.width + additionalStartOffsetX
+    val endX = rangeInfo.endCoordinates.x * itemSize.width + additionalEndOffsetX
 
     val startY = y1 * (itemSize.height + rowsSpacerHeightPx)
     val endY = y2 * (itemSize.height + rowsSpacerHeightPx)
@@ -42,25 +40,25 @@ internal fun DrawScope.drawBaseRange(
     // Draw the first row background
     drawRect(
         color = color,
-        topLeft = Offset(startX, startY),
+        topLeft = Offset(x = startX, y = startY),
         size = Size(
             width = if (y1 == y2) {
                 endX - startX
             } else {
                 size.width - startX
             },
-            height = itemSize.height
-        )
+            height = itemSize.height,
+        ),
     )
 
     if (rangeInfo.isStartInGrid) {
         translate(
             left = startX - (itemSize.width / 2),
-            top = startY
+            top = startY,
         ) {
             drawOutline(
                 outline = itemShapeOutline,
-                color = color
+                color = color,
             )
         }
     }
@@ -68,11 +66,11 @@ internal fun DrawScope.drawBaseRange(
     if (rangeInfo.isEndInGrid) {
         translate(
             left = endX - (itemSize.width / 2),
-            top = endY
+            top = endY,
         ) {
             drawOutline(
                 outline = itemShapeOutline,
-                color = color
+                color = color,
             )
         }
     }
@@ -83,12 +81,12 @@ internal fun DrawScope.drawBaseRange(
                 color = color,
                 topLeft = Offset(
                     x = 0f,
-                    y = startY + y * (itemSize.height + rowsSpacerHeightPx)
+                    y = startY + y * (itemSize.height + rowsSpacerHeightPx),
                 ),
                 size = Size(
                     width = size.width,
-                    height = itemSize.height
-                )
+                    height = itemSize.height,
+                ),
             )
         }
 
@@ -96,12 +94,12 @@ internal fun DrawScope.drawBaseRange(
             color = color,
             topLeft = Offset(
                 x = 0f,
-                y = endY
+                y = endY,
             ),
             size = Size(
                 width = endX,
-                height = itemSize.height
-            )
+                height = itemSize.height,
+            ),
         )
     }
 }

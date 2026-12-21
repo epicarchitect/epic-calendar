@@ -12,7 +12,7 @@ import epicarchitect.calendar.base.compose.month.config.BaseMonthCalendarConfig
 internal fun Modifier.drawBaseRanges(
     config: BaseMonthCalendarConfig,
     rangeInfoList: List<EpicRangeInfo>,
-    color: Color?
+    color: Color?,
 ): Modifier {
     if (rangeInfoList.isEmpty() || color == null) return this
 
@@ -26,34 +26,32 @@ internal fun Modifier.drawBaseRanges(
         val rowsSpacerHeightPx = config.rowsSpacerHeight.toPx()
         val itemSize = Size(
             width = (size.width - contentPaddingLeftPx - contentPaddingRightPx) / 7f,
-            height = dayOfMonthViewHeightPx
+            height = dayOfMonthViewHeightPx,
         )
         val itemShapeOutline = config.dayOfMonthShape.createOutline(
-            itemSize,
-            layoutDirection,
-            Density(density)
+            size = itemSize,
+            layoutDirection = layoutDirection,
+            density = Density(density),
         )
-        val displayDaysOfWeek = config.displayDaysOfWeek
-        val rangeInfoListSnapshot = rangeInfoList
 
         onDrawBehind {
             inset(
-                top = if (displayDaysOfWeek) {
+                top = if (config.displayDaysOfWeek) {
                     contentPaddingTopPx + dayOfWeekHeightPx + rowsSpacerHeightPx
                 } else {
                     contentPaddingTopPx
                 },
                 bottom = contentPaddingBottomPx,
                 left = contentPaddingLeftPx,
-                right = contentPaddingRightPx
+                right = contentPaddingRightPx,
             ) {
-                rangeInfoListSnapshot.forEach { info ->
+                rangeInfoList.forEach { info ->
                     drawBaseRange(
                         rangeInfo = info,
                         color = color,
                         itemSize = itemSize,
                         rowsSpacerHeightPx = rowsSpacerHeightPx,
-                        itemShapeOutline = itemShapeOutline
+                        itemShapeOutline = itemShapeOutline,
                     )
                 }
             }

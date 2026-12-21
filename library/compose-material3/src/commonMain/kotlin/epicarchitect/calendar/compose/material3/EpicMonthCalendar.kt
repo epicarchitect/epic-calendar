@@ -25,14 +25,16 @@ fun EpicMonthCalendar(
     },
     dayOfWeekContent: BaseDayOfWeekContent = { dayOfWeek ->
         EpicMonthCalendarDefaults.DayOfWeekContent(dayOfWeek)
-    }
-) = BaseMonthCalendar(
-    dayContent = dayContent,
-    dayOfWeekContent = dayOfWeekContent,
-    modifier = modifier,
-    state = state,
-    ranges = ranges,
-    rangeColor = rangeColor,
-    onDayClick = onDayClick,
-    onDayOfWeekClick = onDayOfWeekClick
-)
+    },
+) {
+    BaseMonthCalendar(
+        dayContent = dayContent,
+        dayOfWeekContent = dayOfWeekContent,
+        modifier = modifier,
+        state = state,
+        ranges = ranges,
+        rangeColor = rangeColor,
+        onDayClick = onDayClick,
+        onDayOfWeekClick = onDayOfWeekClick,
+    )
+}

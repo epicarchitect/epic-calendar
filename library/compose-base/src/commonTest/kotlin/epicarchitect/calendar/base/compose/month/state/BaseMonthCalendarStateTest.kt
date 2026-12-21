@@ -15,7 +15,7 @@ class BaseMonthCalendarStateTest {
         val state = BaseMonthCalendarState(
             config = defaultBaseMonthCalendarConfig(),
             currentMonth = YearMonth(2026, Month.OCTOBER),
-            today = LocalDate(2026, 10, 15)
+            today = LocalDate(2026, 10, 15),
         )
 
         assertEquals(Month.OCTOBER, state.dateGridInfo.currentMonth.month)
@@ -31,7 +31,7 @@ class BaseMonthCalendarStateTest {
         val state = BaseMonthCalendarState(
             config = config,
             currentMonth = YearMonth(2026, Month.OCTOBER),
-            today = LocalDate(2026, 10, 15)
+            today = LocalDate(2026, 10, 15),
         )
 
         val fullGrid = state.dateGridInfo.dateMatrix.flatten()
@@ -50,7 +50,7 @@ class BaseMonthCalendarStateTest {
         val state = BaseMonthCalendarState(
             config = config,
             currentMonth = YearMonth(2026, Month.OCTOBER),
-            today = LocalDate(2026, 10, 15)
+            today = LocalDate(2026, 10, 15),
         )
 
         state.config = config.copy(displayDaysOfAdjacentMonths = false)

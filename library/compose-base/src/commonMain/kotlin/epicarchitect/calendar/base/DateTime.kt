@@ -6,8 +6,8 @@ import kotlinx.datetime.YearMonth
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
-fun todayBySystem(timeZone: TimeZone = TimeZone.currentSystemDefault()): LocalDate =
-    Clock.System.now().toLocalDateTime(timeZone).date
+fun todayBySystem(): LocalDate = todayBySystem(TimeZone.currentSystemDefault())
 
-operator fun YearMonth.contains(date: LocalDate): Boolean =
-    date.year == year && date.month == month
+fun todayBySystem(timeZone: TimeZone): LocalDate = Clock.System.now().toLocalDateTime(timeZone).date
+
+operator fun YearMonth.contains(date: LocalDate): Boolean = date.year == year && date.month == month

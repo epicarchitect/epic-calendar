@@ -1,6 +1,7 @@
 plugins {
     id("convention.kmp")
     id("convention.compose")
+    id("convention.detekt")
 }
 
 kotlin {

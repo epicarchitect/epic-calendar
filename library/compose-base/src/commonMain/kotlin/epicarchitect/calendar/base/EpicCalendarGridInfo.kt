@@ -11,7 +11,7 @@ data class EpicCalendarGridInfo(
     val dateMatrix: List<List<LocalDate>>,
     val currentMonth: YearMonth,
     val previousMonth: YearMonth,
-    val nextMonth: YearMonth
+    val nextMonth: YearMonth,
 )
 
 fun calculateEpicCalendarGridInfo(
@@ -33,33 +33,35 @@ fun calculateEpicCalendarGridInfo(
     val firstDaysAmountInNextMonth = if (fixedSixWeekGrid) {
         EpicCalendarConstants.GridCellAmount - lastDaysAmountInPreviousMonth - daysAmountInCurrentMonth
     } else {
-        (EpicCalendarConstants.DayOfWeekAmount -
+        (
+            EpicCalendarConstants.DayOfWeekAmount -
                 (lastDaysAmountInPreviousMonth + daysAmountInCurrentMonth) %
-                EpicCalendarConstants.DayOfWeekAmount) %
                 EpicCalendarConstants.DayOfWeekAmount
+            ) %
+            EpicCalendarConstants.DayOfWeekAmount
     }
 
     val dates = ArrayList<LocalDate>(
-        lastDaysAmountInPreviousMonth + daysAmountInCurrentMonth + firstDaysAmountInNextMonth
+        lastDaysAmountInPreviousMonth + daysAmountInCurrentMonth + firstDaysAmountInNextMonth,
     )
 
     repeat(lastDaysAmountInPreviousMonth) {
         dates.add(
             previousMonth.onDay(
-                previousMonth.numberOfDays + it + 1 - lastDaysAmountInPreviousMonth
-            )
+                previousMonth.numberOfDays + it + 1 - lastDaysAmountInPreviousMonth,
+            ),
         )
     }
 
     repeat(daysAmountInCurrentMonth) {
         dates.add(
-            currentMonth.onDay(it + 1)
+            currentMonth.onDay(it + 1),
         )
     }
 
     repeat(firstDaysAmountInNextMonth) {
         dates.add(
-            nextMonth.onDay(it + 1)
+            nextMonth.onDay(it + 1),
         )
     }
 
@@ -67,6 +69,6 @@ fun calculateEpicCalendarGridInfo(
         dateMatrix = dates.chunked(EpicCalendarConstants.DayOfWeekAmount),
         currentMonth = currentMonth,
         previousMonth = previousMonth,
-        nextMonth = nextMonth
+        nextMonth = nextMonth,
     )
 }

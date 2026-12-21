@@ -17,32 +17,35 @@ object EpicMonthCalendarDefaults {
     @Composable
     fun DayContent(
         cell: BaseDayCell,
+        modifier: Modifier = Modifier,
         textStyle: TextStyle = MaterialTheme.typography.bodyMedium,
         contentColor: Color = MaterialTheme.colorScheme.onSurface,
-        adjacentMonthsAlpha: Float = 0.5f
+        adjacentMonthsAlpha: Float = 0.5f,
     ) {
         Text(
-            modifier = Modifier.alpha(
-                if (cell.isInCurrentMonth) 1.0f else adjacentMonthsAlpha
+            modifier = modifier.alpha(
+                if (cell.isInCurrentMonth) 1.0f else adjacentMonthsAlpha,
             ),
             text = cell.date.day.toString(),
             style = textStyle,
-            color = contentColor
+            color = contentColor,
         )
     }
 
     @Composable
     fun DayOfWeekContent(
         dayOfWeek: DayOfWeek,
+        modifier: Modifier = Modifier,
         textStyle: TextStyle = MaterialTheme.typography.labelMedium,
-        contentColor: Color = MaterialTheme.colorScheme.onSurface
+        contentColor: Color = MaterialTheme.colorScheme.onSurface,
     ) {
         val label = remember(dayOfWeek) { dayOfWeek.localizedBySystem() }
 
         Text(
+            modifier = modifier,
             text = label,
             style = textStyle,
-            color = contentColor
+            color = contentColor,
         )
     }
 }

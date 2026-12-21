@@ -6,9 +6,8 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 plugins {
     id("com.android.kotlin.multiplatform.library")
     id("org.jetbrains.kotlin.multiplatform")
+    id("convention.android-base")
 }
-
-apply(plugin = "convention.android-base")
 
 extensions.configure<KotlinMultiplatformExtension> {
     jvmToolchain(Constants.jvmToolchainVersion)
@@ -29,4 +28,10 @@ extensions.configure<KotlinMultiplatformExtension> {
         browser()
         binaries.executable()
     }
+}
+
+// Браузерные тесты JS/Wasm требуют локальный Chrome через CHROME_BIN.
+// Общие тесты запускаются на jvmTest и iosSimulatorArm64Test.
+tasks.matching { it.name == "jsBrowserTest" || it.name == "wasmJsBrowserTest" }.configureEach {
+    enabled = false
 }

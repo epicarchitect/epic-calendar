@@ -20,13 +20,13 @@ class EpicCalendarGridInfoTest {
             val info = calculateEpicCalendarGridInfo(
                 currentMonth = month,
                 fixedSixWeekGrid = true,
-                daysOfWeek = daysOfWeekSortedBy(firstDayOfWeek)
+                daysOfWeek = daysOfWeekSortedBy(firstDayOfWeek),
             )
 
             assertEquals(
                 expected = firstDayOfWeek,
                 actual = info.dateMatrix.first().first().dayOfWeek,
-                message = "Grid must start from $firstDayOfWeek"
+                message = "Grid must start from $firstDayOfWeek",
             )
         }
     }
@@ -38,7 +38,7 @@ class EpicCalendarGridInfoTest {
             val info = calculateEpicCalendarGridInfo(
                 currentMonth = month,
                 fixedSixWeekGrid = true,
-                daysOfWeek = daysOfWeekSortedBy(firstDayOfWeek)
+                daysOfWeek = daysOfWeekSortedBy(firstDayOfWeek),
             )
 
             val flat = info.dateMatrix.flatten()
@@ -58,7 +58,7 @@ class EpicCalendarGridInfoTest {
             val info = calculateEpicCalendarGridInfo(
                 currentMonth = month,
                 fixedSixWeekGrid = true,
-                daysOfWeek = daysOfWeekSortedBy(firstDayOfWeek)
+                daysOfWeek = daysOfWeekSortedBy(firstDayOfWeek),
             )
             val flat = info.dateMatrix.flatten()
 
@@ -75,7 +75,7 @@ class EpicCalendarGridInfoTest {
             val info = calculateEpicCalendarGridInfo(
                 currentMonth = month,
                 fixedSixWeekGrid = false,
-                daysOfWeek = daysOfWeekSortedBy(firstDayOfWeek)
+                daysOfWeek = daysOfWeekSortedBy(firstDayOfWeek),
             )
             val flat = info.dateMatrix.flatten()
 
@@ -83,7 +83,7 @@ class EpicCalendarGridInfoTest {
             assertEquals(0, flat.size % 7)
             assertTrue(
                 (1..month.numberOfDays).all { month.onDay(it) in flat },
-                "Grid must contain all days of month"
+                "Grid must contain all days of month",
             )
             flat.zipWithNext().forEach { (previous, next) ->
                 assertEquals(previous.plus(1, DateTimeUnit.DAY), next)
@@ -98,7 +98,7 @@ class EpicCalendarGridInfoTest {
         val info = calculateEpicCalendarGridInfo(
             currentMonth = month,
             fixedSixWeekGrid = true,
-            daysOfWeek = daysOfWeekSortedBy(firstDayOfWeek)
+            daysOfWeek = daysOfWeekSortedBy(firstDayOfWeek),
         )
 
         assertEquals(firstDayOfWeek, info.dateMatrix.first().first().dayOfWeek)

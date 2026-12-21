@@ -1,0 +1,94 @@
+config:
+  validation: true
+  warningsAsErrors: true
+
+complexity:
+  CognitiveComplexMethod:
+    active: true
+    allowedComplexity: 12
+  LongMethod:
+    allowedLines: 100
+    ignoreAnnotated:
+      - 'Preview'
+  NamedArguments:
+    active: true
+    allowedArguments: 1
+    ignoreMethods:
+      - 'androidx.compose.runtime.LaunchedEffect'
+      - 'androidx.compose.runtime.SideEffect'
+      - 'androidx.compose.runtime.remember'
+      - 'kotlinx.coroutines.flow.combine'
+  NestedBlockDepth:
+    allowedDepth: 3
+  LongParameterList:
+    allowedFunctionParameters: 8
+  TooManyFunctions:
+    ignoreAnnotatedFunctions:
+      - 'Preview'
+
+naming:
+  FunctionNaming:
+    functionPattern: '[a-zA-Z][a-zA-Z0-9]*'
+  TopLevelPropertyNaming:
+    constantPattern: '[A-Z][A-Za-z0-9]*'
+
+coroutines:
+  InjectDispatcher:
+    active: false
+
+potential-bugs:
+  UnsafeCallOnNullableType:
+    active: false
+
+exceptions:
+  TooGenericExceptionCaught:
+    active: false
+
+standard-library:
+  UseOrEmpty:
+    active: false
+
+style:
+  UnnecessaryFullyQualifiedName:
+    active: true
+  UnusedPrivateFunction:
+    allowedNames: '.*Preview'
+
+ktlint:
+  autoCorrect: false
+  ClassSignature:
+    active: false
+  FunctionSignature:
+    forceMultilineWhenParameterCountGreaterOrEqualThan: 2
+  TrailingCommaOnCallSite:
+    active: true
+    useTrailingCommaOnCallSite: true
+  TrailingCommaOnDeclarationSite:
+    active: true
+    useTrailingCommaOnDeclarationSite: true
+  NoUnusedImports:
+    active: true
+  PropertyName:
+    active: false
+
+Custom:
+  NamedSupertypeArguments:
+    active: true
+  NoComposableModifier:
+    active: true
+  NoResultAsErrorContract:
+    active: true
+  NoDefaultArguments:
+    active: true
+  NoCleanArchitecture:
+    active: true
+  NoCallProxy:
+    active: true
+  NoSingleUseAlias:
+    active: true
+  NoContentDescription:
+    active: true
+  NoDeviceChecks:
+    active: true
+  PreviewRequired:
+    active: true

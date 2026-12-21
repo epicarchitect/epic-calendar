@@ -16,7 +16,7 @@ class EpicDayOfWeekTest {
                 assertEquals(
                     expected = expectedIndex,
                     actual = day.index(firstDayOfWeek),
-                    message = "$day must be at index $expectedIndex when $firstDayOfWeek starts the week"
+                    message = "$day must be at index $expectedIndex when $firstDayOfWeek starts the week",
                 )
             }
         }
@@ -61,5 +61,5 @@ private val isoWeek = listOf(
     DayOfWeek.THURSDAY,
     DayOfWeek.FRIDAY,
     DayOfWeek.SATURDAY,
-    DayOfWeek.SUNDAY
+    DayOfWeek.SUNDAY,
 )

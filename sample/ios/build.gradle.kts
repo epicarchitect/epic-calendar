@@ -1,6 +1,7 @@
 plugins {
     id("org.jetbrains.kotlin.multiplatform")
     id("convention.compose")
+    id("convention.detekt")
 }
 
 kotlin {

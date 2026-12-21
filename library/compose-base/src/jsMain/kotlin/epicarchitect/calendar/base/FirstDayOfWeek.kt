@@ -16,21 +16,21 @@ private fun navigatorFirstDayOfWeek(): dynamic = js(
             (typeof locale.getWeekInfo === 'function' ? locale.getWeekInfo() : undefined);
         return info ? info.firstDay : undefined;
     })()
-    """
+    """,
 )
 
-actual fun DayOfWeek.localizedBySystem(): String =
-    Date(year = 2023, month = 4, day = ordinal + 1).toLocaleString(
-        "weekday",
-        dateLocaleOptions {
-            weekday = "short"
-        }
-    )
+actual fun DayOfWeek.localizedBySystem(): String = Date(year = 2023, month = 4, day = ordinal + 1).toLocaleString(
+    "weekday",
+    dateLocaleOptions {
+        weekday = "short"
+    },
+)
 
 actual fun firstDayOfWeekBySystem(): DayOfWeek {
     val isoDayNumber = try {
         navigatorFirstDayOfWeek() as? Int
-    } catch (t: Throwable) {
+    } catch (error: Throwable) {
+        console.warn("Failed to resolve first day of week", error)
         null
     } ?: return DayOfWeek.MONDAY
 

@@ -20,7 +20,7 @@ import kotlinx.datetime.yearMonth
 class BaseMonthCalendarState(
     config: BaseMonthCalendarConfig,
     currentMonth: YearMonth,
-    today: LocalDate
+    today: LocalDate,
 ) {
     var config by mutableStateOf(config)
     var currentMonth by mutableStateOf(currentMonth)
@@ -30,7 +30,7 @@ class BaseMonthCalendarState(
         calculateEpicCalendarGridInfo(
             currentMonth = this.currentMonth,
             fixedSixWeekGrid = this.config.fixedSixWeekGrid,
-            daysOfWeek = this.config.daysOfWeek
+            daysOfWeek = this.config.daysOfWeek,
         )
     }
 }
@@ -39,7 +39,7 @@ class BaseMonthCalendarState(
 fun rememberBaseMonthCalendarState(
     config: BaseMonthCalendarConfig = rememberBaseMonthCalendarConfig(),
     currentMonth: YearMonth = remember { todayBySystem().yearMonth },
-    today: LocalDate? = null
+    today: LocalDate? = null,
 ): BaseMonthCalendarState {
     val resolvedToday = today ?: remember { todayBySystem() }
 
@@ -47,7 +47,7 @@ fun rememberBaseMonthCalendarState(
         BaseMonthCalendarState(
             config = config,
             currentMonth = currentMonth,
-            today = resolvedToday
+            today = resolvedToday,
         )
     }
 

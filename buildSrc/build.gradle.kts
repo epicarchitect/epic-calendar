@@ -13,4 +13,5 @@ dependencies {
     implementation(libs.jetbrains.kotlinGradlePlugin)
     implementation(libs.jetbrains.kotlinComposeCompilerGradlePlugin)
     implementation(libs.jetbrains.composeGradlePlugin)
+    implementation(libs.detekt.gradlePlugin)
 }

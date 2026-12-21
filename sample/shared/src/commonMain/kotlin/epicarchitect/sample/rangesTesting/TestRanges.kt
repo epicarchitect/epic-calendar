@@ -10,9 +10,9 @@ val currentMonth: YearMonth = todayBySystem().yearMonth
 val testRanges = listOf(
     currentMonth.firstDay.let { it..it },
     currentMonth.firstDay.let {
-        it.plus(1, DateTimeUnit.DAY)..it.plus(3, DateTimeUnit.DAY)
+        it.plus(value = 1, unit = DateTimeUnit.DAY)..it.plus(value = 3, unit = DateTimeUnit.DAY)
     },
     currentMonth.firstDay.let {
-        it.plus(13, DateTimeUnit.DAY)..it.plus(55, DateTimeUnit.DAY)
-    }
+        it.plus(value = 13, unit = DateTimeUnit.DAY)..it.plus(value = 55, unit = DateTimeUnit.DAY)
+    },
 )

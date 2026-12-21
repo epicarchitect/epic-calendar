@@ -18,12 +18,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import epicarchitect.calendar.base.compose.month.config.BaseMonthCalendarConfig
 import epicarchitect.calendar.base.compose.month.config.defaultBaseMonthCalendarConfig
@@ -32,47 +33,47 @@ import epicarchitect.sample.datepickerTesting.DatePickerTesting
 import epicarchitect.sample.habitTesting.HabitHistoryTesting
 import epicarchitect.sample.pagerTesting.PagerTesting
 
-private val testingPages = mapOf<String, @Composable (BaseMonthCalendarConfig) -> Unit>(
+private val testingPages = listOf<Pair<String, @Composable (BaseMonthCalendarConfig) -> Unit>>(
     "Basis" to { config -> BasisTesting(config) },
     "Pager" to { config -> PagerTesting(config) },
     "Picker" to { config -> DatePickerTesting(config) },
-    "Habit" to { config -> HabitHistoryTesting(config) }
+    "Habit" to { config -> HabitHistoryTesting(config) },
 )
 
 @Composable
-fun App() {
+fun App(modifier: Modifier = Modifier) {
     MaterialTheme {
         Surface(
-            modifier = Modifier.fillMaxSize(),
-            color = MaterialTheme.colorScheme.background
+            modifier = modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background,
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .windowInsetsPadding(WindowInsets.safeDrawing),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 var currentPage by remember {
-                    mutableStateOf(0)
+                    mutableIntStateOf(0)
                 }
 
                 PrimaryTabRow(
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                     selectedTabIndex = currentPage,
                 ) {
-                    testingPages.keys.forEachIndexed { index, title ->
+                    testingPages.forEachIndexed { index, (title, _) ->
                         Box(
                             modifier = Modifier
                                 .height(40.dp)
                                 .clickable {
                                     currentPage = index
                                 },
-                            contentAlignment = Alignment.Center
+                            contentAlignment = Alignment.Center,
                         ) {
                             Text(
                                 modifier = Modifier.padding(horizontal = 8.dp),
                                 text = title,
-                                textAlign = TextAlign.Center
+                                textAlign = TextAlign.Center,
                             )
                         }
                     }
@@ -80,12 +81,18 @@ fun App() {
 
                 val testingPageBaseConfig = remember {
                     defaultBaseMonthCalendarConfig().copy(
-                        contentPadding = PaddingValues(horizontal = 16.dp)
+                        contentPadding = PaddingValues(horizontal = 16.dp),
                     )
                 }
 
-                testingPages[testingPages.keys.toList()[currentPage]]!!(testingPageBaseConfig)
+                testingPages[currentPage].second(testingPageBaseConfig)
             }
         }
     }
+}
+
+@Preview
+@Composable
+private fun AppPreview() {
+    App()
 }

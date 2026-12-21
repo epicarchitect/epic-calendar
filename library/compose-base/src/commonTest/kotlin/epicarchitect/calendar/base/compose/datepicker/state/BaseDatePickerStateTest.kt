@@ -2,6 +2,7 @@ package epicarchitect.calendar.base.compose.datepicker.state
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.pager.PagerState
+import epicarchitect.calendar.base.compose.month.config.defaultBaseMonthCalendarConfig
 import epicarchitect.calendar.base.compose.pager.state.BaseCalendarPagerState
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
@@ -15,24 +16,28 @@ import kotlin.test.assertTrue
 class BaseDatePickerStateTest {
 
     private fun createState(
-        selectedDates: List<LocalDate> = emptyList(),
-        selectionMode: BaseDatePickerState.SelectionMode =
-            BaseDatePickerState.SelectionMode.Single,
-        selectableDates: SelectableDates = SelectableDates.All
+        selectedDates: List<LocalDate>,
+        selectionMode: BaseDatePickerState.SelectionMode,
+        selectableDates: SelectableDates,
     ) = BaseDatePickerState(
         selectedDates = selectedDates,
         selectionMode = selectionMode,
         selectableDates = selectableDates,
         pagerState = BaseCalendarPagerState(
             monthRange = YearMonth(2026, Month.JANUARY)..YearMonth(2026, Month.DECEMBER),
-            pagerState = PagerState(pageCount = { 12 })
-        )
+            pagerState = PagerState(pageCount = { 12 }),
+            monthConfig = defaultBaseMonthCalendarConfig(),
+        ),
     )
 
     @Test
     fun toggleSelectsAndUpdatesRanges() {
         val date = LocalDate(2026, 10, 1)
-        val state = createState()
+        val state = createState(
+            selectedDates = emptyList(),
+            selectionMode = BaseDatePickerState.SelectionMode.Single,
+            selectableDates = SelectableDates.All,
+        )
 
         state.toggleDateSelection(date)
 
@@ -44,7 +49,11 @@ class BaseDatePickerStateTest {
     @Test
     fun toggleDeselectsAlreadySelectedDate() {
         val date = LocalDate(2026, 10, 1)
-        val state = createState()
+        val state = createState(
+            selectedDates = emptyList(),
+            selectionMode = BaseDatePickerState.SelectionMode.Single,
+            selectableDates = SelectableDates.All,
+        )
 
         state.toggleDateSelection(date)
         state.toggleDateSelection(date)
@@ -58,7 +67,11 @@ class BaseDatePickerStateTest {
     fun singleModeReplacesPreviousSelection() {
         val first = LocalDate(2026, 10, 1)
         val second = LocalDate(2026, 10, 2)
-        val state = createState()
+        val state = createState(
+            selectedDates = emptyList(),
+            selectionMode = BaseDatePickerState.SelectionMode.Single,
+            selectableDates = SelectableDates.All,
+        )
 
         state.toggleDateSelection(first)
         state.toggleDateSelection(second)
@@ -73,7 +86,9 @@ class BaseDatePickerStateTest {
         val second = LocalDate(2026, 10, 2)
         val third = LocalDate(2026, 10, 3)
         val state = createState(
-            selectionMode = BaseDatePickerState.SelectionMode.Multiple(maxSize = 2)
+            selectedDates = emptyList(),
+            selectionMode = BaseDatePickerState.SelectionMode.Multiple(maxSize = 2),
+            selectableDates = SelectableDates.All,
         )
 
         state.toggleDateSelection(first)
@@ -90,14 +105,15 @@ class BaseDatePickerStateTest {
             selectedDates = listOf(
                 LocalDate(2026, 10, 1),
                 LocalDate(2026, 10, 2),
-                LocalDate(2026, 10, 3)
+                LocalDate(2026, 10, 3),
             ),
-            selectionMode = BaseDatePickerState.SelectionMode.Multiple(maxSize = 2)
+            selectionMode = BaseDatePickerState.SelectionMode.Multiple(maxSize = 2),
+            selectableDates = SelectableDates.All,
         )
 
         assertEquals(
             listOf(LocalDate(2026, 10, 2), LocalDate(2026, 10, 3)),
-            state.selectedDates
+            state.selectedDates,
         )
     }
 
@@ -105,9 +121,11 @@ class BaseDatePickerStateTest {
     fun notSelectableDateIsIgnored() {
         val blocked = LocalDate(2026, 10, 1)
         val state = createState(
+            selectedDates = emptyList(),
+            selectionMode = BaseDatePickerState.SelectionMode.Single,
             selectableDates = object : SelectableDates {
                 override fun isSelectableDate(date: LocalDate) = date != blocked
-            }
+            },
         )
 
         state.toggleDateSelection(blocked)
@@ -120,7 +138,11 @@ class BaseDatePickerStateTest {
     fun rangeModeProducesSingleRangeAndUpdatesItAfterToggle() {
         val start = LocalDate(2026, 10, 5)
         val end = LocalDate(2026, 10, 10)
-        val state = createState(selectionMode = BaseDatePickerState.SelectionMode.Range)
+        val state = createState(
+            selectedDates = emptyList(),
+            selectionMode = BaseDatePickerState.SelectionMode.Range,
+            selectableDates = SelectableDates.All,
+        )
 
         state.toggleDateSelection(start)
         state.toggleDateSelection(end)
@@ -137,7 +159,9 @@ class BaseDatePickerStateTest {
     @Test
     fun changingSelectionModeKeepsTrimmingInvariant() {
         val state = createState(
-            selectionMode = BaseDatePickerState.SelectionMode.Multiple(maxSize = 3)
+            selectedDates = emptyList(),
+            selectionMode = BaseDatePickerState.SelectionMode.Multiple(maxSize = 3),
+            selectableDates = SelectableDates.All,
         )
 
         state.toggleDateSelection(LocalDate(2026, 10, 1))
@@ -148,11 +172,11 @@ class BaseDatePickerStateTest {
 
         assertEquals(
             listOf(LocalDate(2026, 10, 1), LocalDate(2026, 10, 3)),
-            state.selectedDates
+            state.selectedDates,
         )
         assertEquals(
             listOf(LocalDate(2026, 10, 1)..LocalDate(2026, 10, 3)),
-            state.selectionRanges
+            state.selectionRanges,
         )
     }
 }

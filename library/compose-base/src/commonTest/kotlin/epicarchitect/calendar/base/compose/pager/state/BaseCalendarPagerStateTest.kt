@@ -1,5 +1,6 @@
 package epicarchitect.calendar.base.compose.pager.state
 
+import epicarchitect.calendar.base.compose.month.config.defaultBaseMonthCalendarConfig
 import kotlinx.datetime.Month
 import kotlinx.datetime.YearMonth
 import kotlin.test.Test
@@ -37,7 +38,8 @@ class BaseCalendarPagerStateTest {
         assertFailsWith<IllegalArgumentException> {
             BaseCalendarPagerState(
                 monthRange = range,
-                pagerState = androidx.compose.foundation.pager.PagerState(pageCount = { 1 })
+                pagerState = androidx.compose.foundation.pager.PagerState(pageCount = { 1 }),
+                monthConfig = defaultBaseMonthCalendarConfig(),
             )
         }
     }

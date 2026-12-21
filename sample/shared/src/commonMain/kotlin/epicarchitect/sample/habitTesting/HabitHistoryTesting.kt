@@ -20,13 +20,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import epicarchitect.calendar.compose.material3.EpicCalendarPager
-import epicarchitect.calendar.compose.material3.defaultEpicCalendarPagerMonthRange
 import epicarchitect.calendar.base.compose.month.config.BaseMonthCalendarConfig
 import epicarchitect.calendar.base.compose.month.config.defaultBaseMonthCalendarConfig
 import epicarchitect.calendar.base.compose.pager.state.BaseCalendarPagerState
 import epicarchitect.calendar.base.compose.pager.state.rememberBaseCalendarPagerState
 import epicarchitect.calendar.base.todayBySystem
+import epicarchitect.calendar.compose.material3.EpicCalendarPager
+import epicarchitect.calendar.compose.material3.defaultEpicCalendarPagerMonthRange
 import epicarchitect.sample.Button
 import epicarchitect.sample.TestingLayout
 import epicarchitect.sample.TestingSection
@@ -39,6 +39,12 @@ import kotlinx.datetime.YearMonth
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 
+private const val AdjacentMonthAlpha = 0.5f
+private const val HistoryDaysBack = 90
+private const val HistoryRangeLimit = 120
+private const val HistoryRangeStep = 3
+private const val HistoryPairOffset = 2
+
 /**
  * Real-world usage sample: habit history is shown as ranges of completed dates.
  */
@@ -46,7 +52,8 @@ import kotlinx.datetime.plus
 fun HabitHistoryTesting(baseConfig: BaseMonthCalendarConfig) {
     var monthConfig by remember(baseConfig) { mutableStateOf(baseConfig) }
     val state = rememberBaseCalendarPagerState(
-        monthRange = remember { defaultEpicCalendarPagerMonthRange() }
+        monthRange = remember { defaultEpicCalendarPagerMonthRange() },
+        monthConfig = monthConfig,
     )
     val historyRanges = remember { habitHistoryRanges(todayBySystem()) }
     val highlightedDates = remember(historyRanges) {
@@ -59,16 +66,15 @@ fun HabitHistoryTesting(baseConfig: BaseMonthCalendarConfig) {
             TestingSection(title = "MonthCalendarConfig") {
                 MonthCalendarConfigControls(
                     config = monthConfig,
-                    onConfigChange = { monthConfig = it }
+                    onConfigChange = { monthConfig = it },
                 )
             }
-        }
+        },
     ) {
         HabitHistoryContent(
             state = state,
-            monthConfig = monthConfig,
             historyRanges = historyRanges,
-            highlightedDates = highlightedDates
+            highlightedDates = highlightedDates,
         )
     }
 }
@@ -76,45 +82,43 @@ fun HabitHistoryTesting(baseConfig: BaseMonthCalendarConfig) {
 @Composable
 private fun HabitHistoryContent(
     state: BaseCalendarPagerState,
-    monthConfig: BaseMonthCalendarConfig,
     historyRanges: List<ClosedRange<LocalDate>>,
     highlightedDates: Set<LocalDate>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Button(
                 onClick = { state.scrollMonths(-1) },
-                text = "<"
+                text = "<",
             )
             Text(
                 text = "${state.currentMonth.year} ${state.currentMonth.month.name}",
-                style = MaterialTheme.typography.titleMedium
+                style = MaterialTheme.typography.titleMedium,
             )
             Button(
                 onClick = { state.scrollMonths(1) },
-                text = ">"
+                text = ">",
             )
         }
 
         EpicCalendarPager(
             state = state,
-            monthConfig = monthConfig,
             ranges = historyRanges,
             rangeColor = MaterialTheme.colorScheme.primaryContainer,
             dayContent = { cell ->
                 Text(
                     modifier = Modifier.alpha(
-                        if (cell.isInCurrentMonth) 1.0f else 0.5f
+                        if (cell.isInCurrentMonth) 1.0f else AdjacentMonthAlpha,
                     ),
                     text = cell.date.day.toString(),
                     style = MaterialTheme.typography.bodyMedium,
@@ -122,33 +126,31 @@ private fun HabitHistoryContent(
                         MaterialTheme.colorScheme.onPrimaryContainer
                     } else {
                         MaterialTheme.colorScheme.onSurface
-                    }
+                    },
                 )
-            }
+            },
         )
     }
 }
 
 private fun habitHistoryRanges(today: LocalDate): List<ClosedRange<LocalDate>> {
-    val firstDate = today.minus(90, DateTimeUnit.DAY)
-    return (0..120 step 3).map { offset ->
-        val start = firstDate.plus(offset, DateTimeUnit.DAY)
-        if (offset % 2 == 0) {
+    val firstDate = today.minus(value = HistoryDaysBack, unit = DateTimeUnit.DAY)
+    return (0..HistoryRangeLimit step HistoryRangeStep).map { offset ->
+        val start = firstDate.plus(value = offset, unit = DateTimeUnit.DAY)
+        if (offset % HistoryPairOffset == 0) {
             start..start
         } else {
-            start..start.plus(1, DateTimeUnit.DAY)
+            start..start.plus(value = 1, unit = DateTimeUnit.DAY)
         }
     }
 }
 
-private fun highlightedDatesOf(
-    ranges: List<ClosedRange<LocalDate>>
-): Set<LocalDate> = buildSet {
+private fun highlightedDatesOf(ranges: List<ClosedRange<LocalDate>>): Set<LocalDate> = buildSet {
     ranges.forEach { range ->
         var date = range.start
         while (date <= range.endInclusive) {
             add(date)
-            date = date.plus(1, DateTimeUnit.DAY)
+            date = date.plus(value = 1, unit = DateTimeUnit.DAY)
         }
     }
 }
@@ -157,27 +159,28 @@ private fun highlightedDatesOf(
     name = "Habit history calendar",
     group = "Habit",
     widthDp = 360,
-    heightDp = 480
+    heightDp = 480,
 )
 @Composable
 private fun HabitHistoryCalendarPreview() {
     MaterialTheme {
         Surface(
             modifier = Modifier.fillMaxSize(),
-            color = MaterialTheme.colorScheme.background
+            color = MaterialTheme.colorScheme.background,
         ) {
             val state = rememberBaseCalendarPagerState(
                 monthRange = remember { defaultEpicCalendarPagerMonthRange() },
-                initialMonth = remember { YearMonth(2026, Month.DECEMBER) }
+                initialMonth = remember { YearMonth(year = 2026, month = Month.DECEMBER) },
             )
-            val ranges = remember { habitHistoryRanges(LocalDate(2026, 12, 20)) }
+            val ranges = remember {
+                habitHistoryRanges(LocalDate(year = 2026, month = 12, day = 20))
+            }
 
             HabitHistoryContent(
                 state = state,
-                monthConfig = remember { defaultBaseMonthCalendarConfig() },
                 historyRanges = ranges,
                 highlightedDates = remember(ranges) { highlightedDatesOf(ranges) },
-                modifier = Modifier.padding(vertical = 8.dp)
+                modifier = Modifier.padding(vertical = 8.dp),
             )
         }
     }
@@ -187,21 +190,21 @@ private fun HabitHistoryCalendarPreview() {
     name = "Habit history screen",
     group = "Habit",
     widthDp = 360,
-    heightDp = 720
+    heightDp = 720,
 )
 @Composable
 private fun HabitHistoryTestingPreview() {
     MaterialTheme {
         Surface(
             modifier = Modifier.fillMaxSize(),
-            color = MaterialTheme.colorScheme.background
+            color = MaterialTheme.colorScheme.background,
         ) {
             HabitHistoryTesting(
                 baseConfig = remember {
                     defaultBaseMonthCalendarConfig().copy(
-                        contentPadding = PaddingValues(horizontal = 16.dp)
+                        contentPadding = PaddingValues(horizontal = 16.dp),
                     )
-                }
+                },
             )
         }
     }

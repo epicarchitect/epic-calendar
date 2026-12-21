@@ -20,7 +20,7 @@ class EpicRangeInfoTest {
     private val gridInfo = calculateEpicCalendarGridInfo(
         currentMonth = month,
         fixedSixWeekGrid = true,
-        daysOfWeek = daysOfWeekSortedBy(firstDayOfWeek)
+        daysOfWeek = daysOfWeekSortedBy(firstDayOfWeek),
     )
 
     @Test
@@ -31,7 +31,7 @@ class EpicRangeInfoTest {
             gridInfo = gridInfo,
             startDate = month.onDay(5),
             endDate = month.onDay(10),
-            firstDayOfWeek = firstDayOfWeek
+            firstDayOfWeek = firstDayOfWeek,
         )!!
 
         // day(5) = offset 3 + 5 - 1 = 7 -> (0, 1), day(10) = offset 12 -> (5, 1)
@@ -48,7 +48,7 @@ class EpicRangeInfoTest {
             gridInfo = gridInfo,
             startDate = month.onDay(1).plus(-60, DateTimeUnit.DAY),
             endDate = month.onDay(1).plus(-50, DateTimeUnit.DAY),
-            firstDayOfWeek = firstDayOfWeek
+            firstDayOfWeek = firstDayOfWeek,
         )
 
         assertNull(info)
@@ -61,7 +61,7 @@ class EpicRangeInfoTest {
             gridInfo = gridInfo,
             startDate = month.minusMonth().firstDay,
             endDate = month.onDay(10),
-            firstDayOfWeek = firstDayOfWeek
+            firstDayOfWeek = firstDayOfWeek,
         )!!
 
         assertFalse(info.isStartInGrid)

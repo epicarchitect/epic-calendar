@@ -7,8 +7,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import epicarchitect.calendar.base.compose.month.BaseDayContent
 import epicarchitect.calendar.base.compose.month.BaseDayOfWeekContent
-import epicarchitect.calendar.base.compose.month.config.BaseMonthCalendarConfig
-import epicarchitect.calendar.base.compose.month.config.rememberBaseMonthCalendarConfig
 import epicarchitect.calendar.base.compose.pager.BaseCalendarPager
 import epicarchitect.calendar.base.compose.pager.state.BaseCalendarPagerState
 import epicarchitect.calendar.base.compose.pager.state.rememberBaseCalendarPagerState
@@ -21,18 +19,26 @@ import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.yearMonth
 
+private const val DefaultPagerMonthRangeYears = 100
 fun defaultEpicCalendarPagerMonthRange(): ClosedRange<YearMonth> {
     val currentMonth = todayBySystem().yearMonth
-    return currentMonth.minus(100, DateTimeUnit.YEAR)..currentMonth.plus(100, DateTimeUnit.YEAR)
+    val rangeStart = currentMonth.minus(
+        value = DefaultPagerMonthRangeYears,
+        unit = DateTimeUnit.YEAR,
+    )
+    val rangeEnd = currentMonth.plus(
+        value = DefaultPagerMonthRangeYears,
+        unit = DateTimeUnit.YEAR,
+    )
+    return rangeStart..rangeEnd
 }
 
 @Composable
 fun EpicCalendarPager(
     modifier: Modifier = Modifier,
     state: BaseCalendarPagerState = rememberBaseCalendarPagerState(
-        monthRange = remember { defaultEpicCalendarPagerMonthRange() }
+        monthRange = remember { defaultEpicCalendarPagerMonthRange() },
     ),
-    monthConfig: BaseMonthCalendarConfig = rememberBaseMonthCalendarConfig(),
     ranges: List<ClosedRange<LocalDate>> = emptyList(),
     rangeColor: Color = MaterialTheme.colorScheme.primaryContainer,
     onDayClick: ((LocalDate) -> Unit)? = null,
@@ -42,15 +48,16 @@ fun EpicCalendarPager(
     },
     dayOfWeekContent: BaseDayOfWeekContent = { dayOfWeek ->
         EpicMonthCalendarDefaults.DayOfWeekContent(dayOfWeek)
-    }
-) = BaseCalendarPager(
-    dayContent = dayContent,
-    dayOfWeekContent = dayOfWeekContent,
-    state = state,
-    modifier = modifier,
-    monthConfig = monthConfig,
-    ranges = ranges,
-    rangeColor = rangeColor,
-    onDayClick = onDayClick,
-    onDayOfWeekClick = onDayOfWeekClick
-)
+    },
+) {
+    BaseCalendarPager(
+        dayContent = dayContent,
+        dayOfWeekContent = dayOfWeekContent,
+        state = state,
+        modifier = modifier,
+        ranges = ranges,
+        rangeColor = rangeColor,
+        onDayClick = onDayClick,
+        onDayOfWeekClick = onDayOfWeekClick,
+    )
+}

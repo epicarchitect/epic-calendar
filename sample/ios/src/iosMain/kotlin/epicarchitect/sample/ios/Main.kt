@@ -10,5 +10,5 @@ fun MainViewController() = ComposeUIViewController(
     },
     content = {
         App()
-    }
+    },
 )

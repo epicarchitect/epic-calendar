@@ -68,23 +68,25 @@ BaseMonthCalendar(
         Text(text = dayOfWeek.localizedBySystem())
     },
     state = rememberBaseMonthCalendarState(
-        config = rememberBaseMonthCalendarConfig(
-            rowsSpacerHeight = 4.dp,
-            dayOfWeekViewHeight = 40.dp,
-            dayOfMonthViewHeight = 40.dp,
-            dayOfWeekShape = RoundedCornerShape(16.dp),
-            dayOfMonthShape = RoundedCornerShape(16.dp),
-            contentPadding = PaddingValues(0.dp),
-            displayDaysOfAdjacentMonths = true,
-            fixedSixWeekGrid = true,
-            displayDaysOfWeek = true
-        )
+        config = rememberBaseMonthCalendarConfig {
+            copy(
+                rowsSpacerHeight = 4.dp,
+                dayOfWeekViewHeight = 40.dp,
+                dayOfMonthViewHeight = 40.dp,
+                dayOfWeekShape = RoundedCornerShape(16.dp),
+                dayOfMonthShape = RoundedCornerShape(16.dp),
+                contentPadding = PaddingValues(0.dp),
+                displayDaysOfAdjacentMonths = true,
+                fixedSixWeekGrid = true,
+                displayDaysOfWeek = true
+            )
+        }
     )
 )
 ```
 
-`rememberBaseMonthCalendarConfig` supports a `base` parameter, so you can build one base config
-and derive another one from it.
+`rememberBaseMonthCalendarConfig` supports a `base` parameter and a `configure` block, so you can
+build one base config and derive another one from it.
 
 Day cells fill their column width, so the calendar adapts to the available width. `fixedSixWeekGrid`
 controls the number of rows (six rows when `true`, complete weeks when `false`), while
@@ -156,18 +158,19 @@ val pagerState = rememberBaseCalendarPagerState(
     monthRange = remember {
         currentMonth.minus(100, DateTimeUnit.YEAR)..currentMonth.plus(100, DateTimeUnit.YEAR)
     },
-    initialMonth = currentMonth
+    initialMonth = currentMonth,
+    monthConfig = rememberBaseMonthCalendarConfig()
 )
 
 BaseCalendarPager(
     dayContent = { /* ... */ },
     dayOfWeekContent = { /* ... */ },
-    state = pagerState,
-    monthConfig = rememberBaseMonthCalendarConfig()
+    state = pagerState
 )
 ```
 
-`BaseCalendarPager` is based on a `BaseMonthCalendar`, so it accepts a `monthConfig`.
+`BaseCalendarPager` is based on a `BaseMonthCalendar`; its `monthConfig` is stored in
+`BaseCalendarPagerState` and can be changed through `state.monthConfig`.
 
 Callers of the base framework create `BaseCalendarPagerState` with an explicit `monthRange`.
 Material 3 components provide a default range spanning 100 years before and after the current
@@ -359,12 +362,14 @@ parameter. To share defaults between screens, create one config at the top of yo
 it down or assign it to state:
 
 ```kotlin
-val appMonthConfig = rememberBaseMonthCalendarConfig(
-    contentPadding = PaddingValues(horizontal = 16.dp),
-    displayDaysOfAdjacentMonths = false,
-    dayOfMonthShape = RoundedCornerShape(8.dp),
-    rowsSpacerHeight = 2.dp
-)
+val appMonthConfig = rememberBaseMonthCalendarConfig {
+    copy(
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        displayDaysOfAdjacentMonths = false,
+        dayOfMonthShape = RoundedCornerShape(8.dp),
+        rowsSpacerHeight = 2.dp
+    )
+}
 
 // framework
 val state = rememberBaseMonthCalendarState(appMonthConfig)
@@ -373,15 +378,15 @@ BaseMonthCalendar(dayContent = ..., dayOfWeekContent = ..., state = state)
 // material 3 (Epic prefixed components, material3 package)
 EpicCalendarPager(
     state = rememberBaseCalendarPagerState(
-        monthRange = remember { defaultEpicCalendarPagerMonthRange() }
-    ),
-    monthConfig = appMonthConfig
+        monthRange = remember { defaultEpicCalendarPagerMonthRange() },
+        monthConfig = appMonthConfig
+    )
 )
 EpicDatePicker(
     state = rememberBaseDatePickerState(
-        monthRange = remember { defaultEpicCalendarPagerMonthRange() }
-    ),
-    monthConfig = appMonthConfig
+        monthRange = remember { defaultEpicCalendarPagerMonthRange() },
+        monthConfig = appMonthConfig
+    )
 )
 ```
 

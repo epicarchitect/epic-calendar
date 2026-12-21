@@ -9,8 +9,6 @@ import androidx.compose.ui.graphics.Color
 import epicarchitect.calendar.base.compose.month.BaseDayContent
 import epicarchitect.calendar.base.compose.month.BaseDayOfWeekContent
 import epicarchitect.calendar.base.compose.month.BaseMonthCalendar
-import epicarchitect.calendar.base.compose.month.config.BaseMonthCalendarConfig
-import epicarchitect.calendar.base.compose.month.config.rememberBaseMonthCalendarConfig
 import epicarchitect.calendar.base.compose.month.state.rememberBaseMonthCalendarState
 import epicarchitect.calendar.base.compose.pager.state.BaseCalendarPagerState
 import epicarchitect.calendar.base.compose.pager.state.monthAt
@@ -24,28 +22,27 @@ fun BaseCalendarPager(
     dayOfWeekContent: BaseDayOfWeekContent,
     state: BaseCalendarPagerState,
     modifier: Modifier = Modifier,
-    monthConfig: BaseMonthCalendarConfig = rememberBaseMonthCalendarConfig(),
     ranges: List<ClosedRange<LocalDate>> = emptyList(),
     rangeColor: Color? = null,
     onDayClick: ((LocalDate) -> Unit)? = null,
-    onDayOfWeekClick: ((DayOfWeek) -> Unit)? = null
+    onDayOfWeekClick: ((DayOfWeek) -> Unit)? = null,
 ) {
     HorizontalPager(
         modifier = modifier,
         state = state.pagerState,
-        verticalAlignment = Alignment.Top
+        verticalAlignment = Alignment.Top,
     ) { page ->
         BaseMonthCalendar(
             dayContent = dayContent,
             dayOfWeekContent = dayOfWeekContent,
             state = rememberBaseMonthCalendarState(
                 currentMonth = state.monthRange.monthAt(page),
-                config = monthConfig
+                config = state.monthConfig,
             ),
             ranges = ranges,
             rangeColor = rangeColor,
             onDayClick = onDayClick,
-            onDayOfWeekClick = onDayOfWeekClick
+            onDayOfWeekClick = onDayOfWeekClick,
         )
     }
 }

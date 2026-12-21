@@ -12,5 +12,5 @@ internal val previewMonthRange =
 internal val previewRanges = listOf(
     LocalDate(year = 2026, month = 12, day = 1)..LocalDate(year = 2026, month = 12, day = 1),
     LocalDate(year = 2026, month = 12, day = 3)..LocalDate(year = 2026, month = 12, day = 5),
-    LocalDate(year = 2026, month = 12, day = 14)..LocalDate(year = 2027, month = 1, day = 10)
+    LocalDate(year = 2026, month = 12, day = 14)..LocalDate(year = 2027, month = 1, day = 10),
 )

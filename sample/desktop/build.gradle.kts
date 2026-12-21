@@ -3,6 +3,7 @@ import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 plugins {
     id("org.jetbrains.kotlin.multiplatform")
     id("convention.compose")
+    id("convention.detekt")
 }
 
 kotlin {

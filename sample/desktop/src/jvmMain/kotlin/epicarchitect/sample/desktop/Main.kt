@@ -7,7 +7,7 @@ import epicarchitect.sample.App
 fun main() = application {
     Window(
         title = "Epic Calendar",
-        onCloseRequest = ::exitApplication
+        onCloseRequest = ::exitApplication,
     ) {
         App()
     }

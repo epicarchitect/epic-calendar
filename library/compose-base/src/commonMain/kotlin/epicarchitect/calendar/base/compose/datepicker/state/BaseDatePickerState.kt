@@ -7,6 +7,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import epicarchitect.calendar.base.compose.month.config.BaseMonthCalendarConfig
+import epicarchitect.calendar.base.compose.month.config.rememberBaseMonthCalendarConfig
 import epicarchitect.calendar.base.compose.pager.state.BaseCalendarPagerState
 import epicarchitect.calendar.base.compose.pager.state.rememberBaseCalendarPagerState
 import epicarchitect.calendar.base.todayBySystem
@@ -19,7 +21,7 @@ class BaseDatePickerState(
     selectedDates: List<LocalDate>,
     selectionMode: SelectionMode,
     selectableDates: SelectableDates,
-    val pagerState: BaseCalendarPagerState
+    val pagerState: BaseCalendarPagerState,
 ) {
     private var _selectionMode by mutableStateOf(selectionMode)
 
@@ -32,19 +34,25 @@ class BaseDatePickerState(
         set(mode) {
             if (mode == _selectionMode) return
             _selectionMode = mode
-            selectedDates = trimmedDateSelection(selectedDates, mode)
+            selectedDates = trimmedDateSelection(dates = selectedDates, mode = mode)
         }
 
     init {
-        this.selectedDates = trimmedDateSelection(this.selectedDates, _selectionMode)
+        this.selectedDates = trimmedDateSelection(
+            dates = this.selectedDates,
+            mode = _selectionMode,
+        )
     }
 
     val selectionRanges by derivedStateOf {
         val dates = this.selectedDates
         when (_selectionMode) {
             is SelectionMode.Range -> {
-                if (dates.isEmpty()) emptyList()
-                else listOf(dates.min()..dates.max())
+                if (dates.isEmpty()) {
+                    emptyList()
+                } else {
+                    listOf(dates.min()..dates.max())
+                }
             }
 
             is SelectionMode.Single, is SelectionMode.Multiple -> {
@@ -87,13 +95,12 @@ class BaseDatePickerState(
         selectedDates = dates
     }
 
-    fun isDateSelected(date: LocalDate): Boolean =
-        selectionRanges.any { date in it }
+    fun isDateSelected(date: LocalDate): Boolean = selectionRanges.any { date in it }
 
     sealed interface SelectionMode {
         data object Single : SelectionMode
 
-        data class Multiple(val maxSize: Int = Int.MAX_VALUE) : SelectionMode {
+        data class Multiple(val maxSize: Int) : SelectionMode {
             init {
                 require(maxSize >= 1) { "maxSize must be >= 1, but was $maxSize" }
             }
@@ -105,7 +112,7 @@ class BaseDatePickerState(
 
 private fun trimmedDateSelection(
     dates: List<LocalDate>,
-    mode: BaseDatePickerState.SelectionMode
+    mode: BaseDatePickerState.SelectionMode,
 ): List<LocalDate> = if (dates.isEmpty()) {
     emptyList()
 } else {
@@ -128,11 +135,13 @@ fun rememberBaseDatePickerState(
     initialSelectedDates: List<LocalDate> = emptyList(),
     initialSelectionMode: BaseDatePickerState.SelectionMode =
         BaseDatePickerState.SelectionMode.Single,
-    initialSelectableDates: SelectableDates = SelectableDates.All
+    initialSelectableDates: SelectableDates = SelectableDates.All,
+    monthConfig: BaseMonthCalendarConfig = rememberBaseMonthCalendarConfig(),
 ): BaseDatePickerState {
     val pagerState = rememberBaseCalendarPagerState(
         monthRange = monthRange,
-        initialMonth = initialMonth
+        initialMonth = initialMonth,
+        monthConfig = monthConfig,
     )
 
     return remember(pagerState) {
@@ -140,7 +149,7 @@ fun rememberBaseDatePickerState(
             selectedDates = initialSelectedDates,
             selectionMode = initialSelectionMode,
             selectableDates = initialSelectableDates,
-            pagerState = pagerState
+            pagerState = pagerState,
         )
     }
 }

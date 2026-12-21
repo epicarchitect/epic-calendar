@@ -29,4 +29,5 @@ include(
     ":sample:ios",
     ":library:compose-base",
     ":library:compose-material3",
+    ":detekt-rules-custom",
 )

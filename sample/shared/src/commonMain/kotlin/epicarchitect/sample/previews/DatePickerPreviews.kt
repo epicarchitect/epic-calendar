@@ -22,21 +22,21 @@ import kotlinx.datetime.LocalDate
     group = "Date picker",
     widthDp = 360,
     heightDp = 480,
-    locale = "en"
+    locale = "en",
 )
 @Preview(
     name = "Russian",
     group = "Date picker",
     widthDp = 360,
     heightDp = 480,
-    locale = "ru"
+    locale = "ru",
 )
 @Composable
-fun EpicDatePickerSinglePreview() {
+private fun EpicDatePickerSinglePreview() {
     MaterialTheme {
         Surface(
             modifier = Modifier.fillMaxSize(),
-            color = MaterialTheme.colorScheme.background
+            color = MaterialTheme.colorScheme.background,
         ) {
             Box(modifier = Modifier.padding(16.dp)) {
                 EpicDatePicker(
@@ -44,9 +44,9 @@ fun EpicDatePickerSinglePreview() {
                     state = rememberBaseDatePickerState(
                         monthRange = previewMonthRange,
                         initialMonth = previewMonth,
-                        initialSelectedDates = listOf(LocalDate(2026, 12, 15)),
-                        initialSelectionMode = BaseDatePickerState.SelectionMode.Single
-                    )
+                        initialSelectedDates = listOf(LocalDate(year = 2026, month = 12, day = 15)),
+                        initialSelectionMode = BaseDatePickerState.SelectionMode.Single,
+                    ),
                 )
             }
         }
@@ -57,14 +57,14 @@ fun EpicDatePickerSinglePreview() {
     name = "Range selection",
     group = "Date picker",
     widthDp = 360,
-    heightDp = 480
+    heightDp = 480,
 )
 @Composable
-fun EpicDatePickerRangePreview() {
+private fun EpicDatePickerRangePreview() {
     MaterialTheme {
         Surface(
             modifier = Modifier.fillMaxSize(),
-            color = MaterialTheme.colorScheme.background
+            color = MaterialTheme.colorScheme.background,
         ) {
             Box(modifier = Modifier.padding(16.dp)) {
                 EpicDatePicker(
@@ -73,11 +73,11 @@ fun EpicDatePickerRangePreview() {
                         monthRange = previewMonthRange,
                         initialMonth = previewMonth,
                         initialSelectedDates = listOf(
-                            LocalDate(2026, 12, 8),
-                            LocalDate(2026, 12, 17)
+                            LocalDate(year = 2026, month = 12, day = 8),
+                            LocalDate(year = 2026, month = 12, day = 17),
                         ),
-                        initialSelectionMode = BaseDatePickerState.SelectionMode.Range
-                    )
+                        initialSelectionMode = BaseDatePickerState.SelectionMode.Range,
+                    ),
                 )
             }
         }
@@ -88,14 +88,14 @@ fun EpicDatePickerRangePreview() {
     name = "Multiple selection",
     group = "Date picker",
     widthDp = 360,
-    heightDp = 480
+    heightDp = 480,
 )
 @Composable
-fun EpicDatePickerMultiplePreview() {
+private fun EpicDatePickerMultiplePreview() {
     MaterialTheme {
         Surface(
             modifier = Modifier.fillMaxSize(),
-            color = MaterialTheme.colorScheme.background
+            color = MaterialTheme.colorScheme.background,
         ) {
             Box(modifier = Modifier.padding(16.dp)) {
                 EpicDatePicker(
@@ -104,14 +104,14 @@ fun EpicDatePickerMultiplePreview() {
                         monthRange = previewMonthRange,
                         initialMonth = previewMonth,
                         initialSelectedDates = listOf(
-                            LocalDate(2026, 12, 3),
-                            LocalDate(2026, 12, 10),
-                            LocalDate(2026, 12, 21)
+                            LocalDate(year = 2026, month = 12, day = 3),
+                            LocalDate(year = 2026, month = 12, day = 10),
+                            LocalDate(year = 2026, month = 12, day = 21),
                         ),
                         initialSelectionMode = BaseDatePickerState.SelectionMode.Multiple(
-                            maxSize = 3
-                        )
-                    )
+                            maxSize = 3,
+                        ),
+                    ),
                 )
             }
         }
@@ -122,14 +122,14 @@ fun EpicDatePickerMultiplePreview() {
     name = "Disabled past dates",
     group = "Date picker",
     widthDp = 360,
-    heightDp = 480
+    heightDp = 480,
 )
 @Composable
-fun EpicDatePickerDisabledDatesPreview() {
+private fun EpicDatePickerDisabledDatesPreview() {
     MaterialTheme {
         Surface(
             modifier = Modifier.fillMaxSize(),
-            color = MaterialTheme.colorScheme.background
+            color = MaterialTheme.colorScheme.background,
         ) {
             Box(modifier = Modifier.padding(16.dp)) {
                 EpicDatePicker(
@@ -137,12 +137,11 @@ fun EpicDatePickerDisabledDatesPreview() {
                     state = rememberBaseDatePickerState(
                         monthRange = previewMonthRange,
                         initialMonth = previewMonth,
-                        initialSelectedDates = listOf(LocalDate(2026, 12, 22)),
+                        initialSelectedDates = listOf(LocalDate(year = 2026, month = 12, day = 22)),
                         initialSelectableDates = object : SelectableDates {
-                            override fun isSelectableDate(date: LocalDate): Boolean =
-                                date >= previewToday
-                        }
-                    )
+                            override fun isSelectableDate(date: LocalDate): Boolean = date >= previewToday
+                        },
+                    ),
                 )
             }
         }
@@ -153,14 +152,14 @@ fun EpicDatePickerDisabledDatesPreview() {
     name = "Custom selection colors",
     group = "Date picker",
     widthDp = 360,
-    heightDp = 480
+    heightDp = 480,
 )
 @Composable
-fun EpicDatePickerCustomColorsPreview() {
+private fun EpicDatePickerCustomColorsPreview() {
     MaterialTheme {
         Surface(
             modifier = Modifier.fillMaxSize(),
-            color = MaterialTheme.colorScheme.background
+            color = MaterialTheme.colorScheme.background,
         ) {
             Box(modifier = Modifier.padding(16.dp)) {
                 EpicDatePicker(
@@ -169,15 +168,15 @@ fun EpicDatePickerCustomColorsPreview() {
                         monthRange = previewMonthRange,
                         initialMonth = previewMonth,
                         initialSelectedDates = listOf(
-                            LocalDate(2026, 12, 5),
-                            LocalDate(2026, 12, 19)
+                            LocalDate(year = 2026, month = 12, day = 5),
+                            LocalDate(year = 2026, month = 12, day = 19),
                         ),
-                        initialSelectionMode = BaseDatePickerState.SelectionMode.Range
+                        initialSelectionMode = BaseDatePickerState.SelectionMode.Range,
                     ),
                     selectionColors = EpicDatePickerDefaults.colors(
                         containerColor = MaterialTheme.colorScheme.tertiary,
-                        contentColor = MaterialTheme.colorScheme.onTertiary
-                    )
+                        contentColor = MaterialTheme.colorScheme.onTertiary,
+                    ),
                 )
             }
         }

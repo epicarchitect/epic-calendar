@@ -16,5 +16,5 @@ fun defaultBaseMonthCalendarConfig() = BaseMonthCalendarConfig(
     displayDaysOfAdjacentMonths = true,
     fixedSixWeekGrid = true,
     displayDaysOfWeek = true,
-    daysOfWeek = daysOfWeekSortedBy(firstDayOfWeekBySystem())
+    daysOfWeek = daysOfWeekSortedBy(firstDayOfWeekBySystem()),
 )

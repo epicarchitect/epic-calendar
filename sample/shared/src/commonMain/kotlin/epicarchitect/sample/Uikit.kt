@@ -29,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import androidx.compose.material3.Switch as MaterialSwitch
@@ -38,7 +39,7 @@ fun Button(
     onClick: suspend () -> Unit,
     text: String,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true
+    enabled: Boolean = true,
 ) {
     val coroutineScope = rememberCoroutineScope()
     Text(
@@ -51,27 +52,27 @@ fun Button(
                         onClick()
                     }
                 }
-                .padding(8.dp)
+                .padding(8.dp),
         ),
         text = text,
-        color = MaterialTheme.colorScheme.onPrimary
+        color = MaterialTheme.colorScheme.onPrimary,
     )
 }
 
 @Composable
 fun Switch(
-    onChanged: (Boolean) -> Unit,
+    onChange: (Boolean) -> Unit,
     checked: Boolean,
     text: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         MaterialSwitch(
-            onCheckedChange = onChanged,
+            onCheckedChange = onChange,
             checked = checked,
         )
 
@@ -84,13 +85,13 @@ fun PrevNextButtons(
     onPrev: suspend () -> Unit,
     onNext: suspend () -> Unit,
     text: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val coroutineScope = rememberCoroutineScope()
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Button(
             text = "prev",
@@ -98,7 +99,7 @@ fun PrevNextButtons(
                 coroutineScope.launch {
                     onPrev()
                 }
-            }
+            },
         )
 
         Button(
@@ -107,11 +108,11 @@ fun PrevNextButtons(
                 coroutineScope.launch {
                     onNext()
                 }
-            }
+            },
         )
 
         Text(
-            text = text
+            text = text,
         )
     }
 }
@@ -120,20 +121,21 @@ fun PrevNextButtons(
 @Composable
 fun TestingLayout(
     controls: @Composable ColumnScope.() -> Unit,
+    modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
     val coroutineScope = rememberCoroutineScope()
     val state = rememberBottomSheetScaffoldState(
         bottomSheetState = rememberStandardBottomSheetState(
-            skipHiddenState = false
-        )
+            skipHiddenState = false,
+        ),
     )
     BottomSheetScaffold(
-        modifier = Modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize(),
         scaffoldState = state,
         sheetContent = {
             Column(
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Row(
                     modifier = Modifier
@@ -149,29 +151,29 @@ fun TestingLayout(
                         }
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
                         text = "Settings",
-                        style = MaterialTheme.typography.labelLarge
+                        style = MaterialTheme.typography.labelLarge,
                     )
 
                     Text(
                         text = getPlatformName(),
-                        style = MaterialTheme.typography.labelLarge
+                        style = MaterialTheme.typography.labelLarge,
                     )
                 }
                 Column(
                     modifier = Modifier
                         .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(rememberScrollState()),
                 ) {
                     controls()
                 }
             }
         },
         sheetPeekHeight = 150.dp,
-        sheetShadowElevation = 16.dp
+        sheetShadowElevation = 16.dp,
     ) {
         content()
     }
@@ -180,12 +182,13 @@ fun TestingLayout(
 @Composable
 fun TestingSection(
     title: String,
-    content: @Composable ColumnScope.() -> Unit
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
 ) {
     var isExpanded by remember { mutableStateOf(false) }
 
     Card(
-        modifier = Modifier.padding(vertical = 4.dp),
+        modifier = modifier.padding(vertical = 4.dp),
     ) {
         Text(
             modifier = Modifier
@@ -194,14 +197,57 @@ fun TestingSection(
                     isExpanded = !isExpanded
                 }
                 .padding(8.dp),
-            text = title
+            text = title,
         )
 
         AnimatedVisibility(visible = isExpanded) {
             Column(
                 modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp),
-                content = content
+                content = content,
             )
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun UikitPreview() {
+    MaterialTheme {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Button(
+                onClick = {},
+                text = "Button",
+            )
+            Switch(
+                onChange = {},
+                checked = true,
+                text = "Switch",
+            )
+            PrevNextButtons(
+                onPrev = {},
+                onNext = {},
+                text = "1 / 3",
+            )
+            TestingSection(title = "Section") {
+                Text(text = "Content")
+            }
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun TestingLayoutPreview() {
+    MaterialTheme {
+        TestingLayout(
+            controls = {
+                Text(text = "Controls")
+            },
+        ) {
+            Text(text = "Content")
         }
     }
 }

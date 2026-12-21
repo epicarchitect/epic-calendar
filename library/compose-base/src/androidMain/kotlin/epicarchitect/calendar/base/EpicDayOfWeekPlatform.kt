@@ -1,9 +1,9 @@
 package epicarchitect.calendar.base
 
+import kotlinx.datetime.DayOfWeek
 import java.time.format.TextStyle
 import java.time.temporal.WeekFields
 import java.util.Locale
-import kotlinx.datetime.DayOfWeek
 import java.time.DayOfWeek as JavaDayOfWeek
 
 actual fun firstDayOfWeekBySystem(): DayOfWeek =

@@ -3,6 +3,7 @@ import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 plugins {
     id("org.jetbrains.kotlin.multiplatform")
     id("convention.compose")
+    id("convention.detekt")
 }
 
 @OptIn(ExperimentalWasmDsl::class)
