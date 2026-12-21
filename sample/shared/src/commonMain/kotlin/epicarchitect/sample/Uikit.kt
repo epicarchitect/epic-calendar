@@ -87,7 +87,6 @@ fun PrevNextButtons(
     text: String,
     modifier: Modifier = Modifier,
 ) {
-    val coroutineScope = rememberCoroutineScope()
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -95,20 +94,12 @@ fun PrevNextButtons(
     ) {
         Button(
             text = "prev",
-            onClick = {
-                coroutineScope.launch {
-                    onPrev()
-                }
-            },
+            onClick = onPrev,
         )
 
         Button(
             text = "next",
-            onClick = {
-                coroutineScope.launch {
-                    onNext()
-                }
-            },
+            onClick = onNext,
         )
 
         Text(

@@ -43,7 +43,7 @@ class BaseDatePickerStateTest {
 
         assertEquals(listOf(date), state.selectedDates)
         assertEquals(listOf(date..date), state.selectionRanges)
-        assertTrue(state.isDateSelected(date))
+        assertTrue(state.selectionRanges.any { date in it })
     }
 
     @Test
@@ -60,7 +60,7 @@ class BaseDatePickerStateTest {
 
         assertEquals(emptyList(), state.selectedDates)
         assertEquals(emptyList(), state.selectionRanges)
-        assertFalse(state.isDateSelected(date))
+        assertFalse(state.selectionRanges.any { date in it })
     }
 
     @Test
@@ -77,7 +77,7 @@ class BaseDatePickerStateTest {
         state.toggleDateSelection(second)
 
         assertEquals(listOf(second), state.selectedDates)
-        assertFalse(state.isDateSelected(first))
+        assertFalse(state.selectionRanges.any { first in it })
     }
 
     @Test
@@ -96,7 +96,7 @@ class BaseDatePickerStateTest {
         state.toggleDateSelection(third)
 
         assertEquals(listOf(second, third), state.selectedDates)
-        assertFalse(state.isDateSelected(first))
+        assertFalse(state.selectionRanges.any { first in it })
     }
 
     @Test
@@ -131,7 +131,7 @@ class BaseDatePickerStateTest {
         state.toggleDateSelection(blocked)
 
         assertEquals(emptyList(), state.selectedDates)
-        assertFalse(state.isDateSelected(blocked))
+        assertFalse(state.selectionRanges.any { blocked in it })
     }
 
     @Test
@@ -148,7 +148,7 @@ class BaseDatePickerStateTest {
         state.toggleDateSelection(end)
 
         assertEquals(listOf(start..end), state.selectionRanges)
-        assertTrue(state.isDateSelected(LocalDate(2026, 10, 7)))
+        assertTrue(state.selectionRanges.any { LocalDate(2026, 10, 7) in it })
 
         val newEnd = LocalDate(2026, 10, 20)
         state.toggleDateSelection(newEnd)

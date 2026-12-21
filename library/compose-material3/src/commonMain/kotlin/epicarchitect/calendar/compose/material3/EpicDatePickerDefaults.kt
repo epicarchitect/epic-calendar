@@ -30,7 +30,7 @@ object EpicDatePickerDefaults {
         textStyle: TextStyle = MaterialTheme.typography.bodyMedium,
         contentColor: Color = MaterialTheme.colorScheme.onSurface,
     ) {
-        val isSelected = state.isDateSelected(cell.date)
+        val isSelected = state.selectionRanges.any { cell.date in it }
         val isSelectable = state.selectableDates.isSelectableDate(cell.date)
         val alpha = when {
             !isSelectable -> 0.4f

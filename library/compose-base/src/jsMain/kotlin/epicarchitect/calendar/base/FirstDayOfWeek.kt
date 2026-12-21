@@ -27,13 +27,8 @@ actual fun DayOfWeek.localizedBySystem(): String = Date(year = 2023, month = 4, 
 )
 
 actual fun firstDayOfWeekBySystem(): DayOfWeek {
-    val isoDayNumber = try {
-        navigatorFirstDayOfWeek() as? Int
-    } catch (error: Throwable) {
-        console.warn("Failed to resolve first day of week", error)
-        null
-    } ?: return DayOfWeek.MONDAY
+    val isoDayNumber = navigatorFirstDayOfWeek() as? Int
+        ?: error("Failed to resolve first day of week")
 
-    return DayOfWeek.entries.firstOrNull { it.isoDayNumber == isoDayNumber }
-        ?: DayOfWeek.MONDAY
+    return DayOfWeek.entries.first { it.isoDayNumber == isoDayNumber }
 }

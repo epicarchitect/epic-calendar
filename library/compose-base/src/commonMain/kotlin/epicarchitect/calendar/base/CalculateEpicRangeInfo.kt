@@ -11,8 +11,16 @@ fun calculateEpicRangeInfo(
     endDate: LocalDate,
     firstDayOfWeek: DayOfWeek,
 ): EpicRangeInfo? {
-    val startDateOfGrid = gridInfo.startDateOfGrid(displayDaysOfAdjacentMonths)
-    val endDateOfGrid = gridInfo.endDateOfGrid(displayDaysOfAdjacentMonths)
+    val startDateOfGrid = if (displayDaysOfAdjacentMonths) {
+        gridInfo.dateMatrix.first().first()
+    } else {
+        gridInfo.currentMonth.firstDay
+    }
+    val endDateOfGrid = if (displayDaysOfAdjacentMonths) {
+        gridInfo.dateMatrix.last().last()
+    } else {
+        gridInfo.currentMonth.lastDay
+    }
 
     if (startDate > endDateOfGrid || endDate < startDateOfGrid) return null
 
@@ -50,20 +58,6 @@ fun calculateEpicRangeInfo(
         isEndInGrid = isEndInGrid,
     )
 }
-
-private fun EpicCalendarGridInfo.startDateOfGrid(displayDaysOfAdjacentMonths: Boolean): LocalDate =
-    if (displayDaysOfAdjacentMonths) {
-        dateMatrix.first().first()
-    } else {
-        currentMonth.firstDay
-    }
-
-private fun EpicCalendarGridInfo.endDateOfGrid(displayDaysOfAdjacentMonths: Boolean): LocalDate =
-    if (displayDaysOfAdjacentMonths) {
-        dateMatrix.last().last()
-    } else {
-        currentMonth.lastDay
-    }
 
 private fun startGridItemOffset(
     displayDaysOfAdjacentMonths: Boolean,

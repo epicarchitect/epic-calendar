@@ -95,8 +95,6 @@ class BaseDatePickerState(
         selectedDates = dates
     }
 
-    fun isDateSelected(date: LocalDate): Boolean = selectionRanges.any { date in it }
-
     sealed interface SelectionMode {
         data object Single : SelectionMode
 

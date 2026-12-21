@@ -199,7 +199,7 @@ val pickerState = rememberBaseDatePickerState(
 
 BaseCalendarPager(
     dayContent = { cell ->
-        // pickerState.isDateSelected(cell.date) -> your visuals
+        // pickerState.selectionRanges.any { cell.date in it } -> your visuals
     },
     dayOfWeekContent = { /* ... */ },
     state = pickerState.pagerState,

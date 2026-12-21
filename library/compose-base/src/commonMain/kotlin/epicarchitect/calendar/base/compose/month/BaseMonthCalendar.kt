@@ -21,10 +21,10 @@ import epicarchitect.calendar.base.compose.month.config.BaseMonthCalendarConfig
 import epicarchitect.calendar.base.compose.month.state.BaseMonthCalendarState
 import epicarchitect.calendar.base.compose.month.state.rememberBaseMonthCalendarState
 import epicarchitect.calendar.base.compose.ranges.drawBaseRanges
-import epicarchitect.calendar.base.contains
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
+import kotlinx.datetime.yearMonth
 
 @Composable
 fun BaseMonthCalendar(
@@ -151,7 +151,7 @@ private fun BaseMonthCalendarWeekRow(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         rowDates.forEach { date ->
-            val isInCurrentMonth = date in currentMonth
+            val isInCurrentMonth = date.yearMonth == currentMonth
             val isToday = date == today
 
             Box(

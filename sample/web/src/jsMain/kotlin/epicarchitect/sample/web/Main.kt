@@ -8,7 +8,6 @@ import org.jetbrains.skiko.wasm.onWasmReady
 
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
-    console.log("hello")
     onWasmReady {
         val body = document.body ?: return@onWasmReady
         ComposeViewport(body) {

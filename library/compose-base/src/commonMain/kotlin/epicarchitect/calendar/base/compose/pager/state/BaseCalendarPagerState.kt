@@ -66,10 +66,6 @@ fun rememberBaseCalendarPagerState(
     initialMonth: YearMonth = remember { todayBySystem().yearMonth },
     monthConfig: BaseMonthCalendarConfig = rememberBaseMonthCalendarConfig(),
 ): BaseCalendarPagerState {
-    require(monthRange.start <= monthRange.endInclusive) {
-        "monthRange start must be <= endInclusive"
-    }
-
     val pageCount = remember(monthRange) { { monthRange.monthCount() } }
 
     val pagerState = rememberPagerState(
