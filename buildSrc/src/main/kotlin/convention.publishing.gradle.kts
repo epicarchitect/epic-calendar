@@ -7,7 +7,7 @@ import org.gradle.plugins.signing.SigningExtension
 
 plugins {
     `maven-publish`
-    `signing`
+    signing
 }
 
 group = "io.github.epicarchitect"
@@ -60,7 +60,7 @@ extensions.configure<PublishingExtension>("publishing") {
                 developer {
                     id.set("epicarchitect")
                     name.set("Alexander Kolmachikhin")
-                    email.set("alexander.kolmachikhin@gmail.com")
+                    email.set("alexanderkolmachikhin@gmail.com")
                 }
             }
             scm {
