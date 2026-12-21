@@ -2,10 +2,14 @@ package epicarchitect.sample.pagerTesting
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import epicarchitect.calendar.compose.material3.EpicCalendarPager
-import epicarchitect.calendar.compose.month.config.BaseMonthCalendarConfig
-import epicarchitect.sample.rememberMutableMonthCalendarConfig
-import epicarchitect.calendar.compose.pager.state.rememberBaseCalendarPagerState
+import epicarchitect.calendar.compose.material3.defaultEpicCalendarPagerMonthRange
+import epicarchitect.calendar.base.compose.month.config.BaseMonthCalendarConfig
+import epicarchitect.calendar.base.compose.pager.state.rememberBaseCalendarPagerState
 import epicarchitect.sample.TestingLayout
 import epicarchitect.sample.TestingSection
 import epicarchitect.sample.basisTesting.MonthCalendarConfigControls
@@ -16,14 +20,19 @@ import epicarchitect.sample.rangesTesting.testRanges
  */
 @Composable
 fun PagerTesting(baseConfig: BaseMonthCalendarConfig) {
-    val monthConfig = rememberMutableMonthCalendarConfig(base = baseConfig)
-    val state = rememberBaseCalendarPagerState()
+    var monthConfig by remember(baseConfig) { mutableStateOf(baseConfig) }
+    val state = rememberBaseCalendarPagerState(
+        monthRange = remember { defaultEpicCalendarPagerMonthRange() }
+    )
 
     TestingLayout(
         controls = {
             PagerStateControls(state)
             TestingSection(title = "MonthCalendarConfig") {
-                MonthCalendarConfigControls(monthConfig)
+                MonthCalendarConfigControls(
+                    config = monthConfig,
+                    onConfigChange = { monthConfig = it }
+                )
             }
         }
     ) {

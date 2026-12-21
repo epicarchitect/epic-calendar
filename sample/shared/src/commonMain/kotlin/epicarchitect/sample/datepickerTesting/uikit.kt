@@ -12,24 +12,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import epicarchitect.calendar.compose.datepicker.state.BaseDatePickerState
+import epicarchitect.calendar.base.compose.datepicker.state.BaseDatePickerState
 import epicarchitect.sample.TestingSection
 
 private val testModes = listOf(
-    BaseDatePickerState.SelectionMode.Single(1),
-    BaseDatePickerState.SelectionMode.Single(3),
+    BaseDatePickerState.SelectionMode.Single,
+    BaseDatePickerState.SelectionMode.Multiple(3),
     BaseDatePickerState.SelectionMode.Range
 )
+
+private fun BaseDatePickerState.SelectionMode.label(): String = when (this) {
+    BaseDatePickerState.SelectionMode.Single -> "Single"
+    is BaseDatePickerState.SelectionMode.Multiple -> "Multiple($maxSize)"
+    BaseDatePickerState.SelectionMode.Range -> "Range"
+}
 
 @Composable
 fun DatePickerStateControls(state: BaseDatePickerState) {
     TestingSection(
-        "selectionMode: ${
-            when (val mode = state.selectionMode) {
-                BaseDatePickerState.SelectionMode.Range -> "Range"
-                is BaseDatePickerState.SelectionMode.Single -> "Single(${mode.maxSize})"
-            }
-        }"
+        "selectionMode: ${state.selectionMode.label()}"
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -51,10 +52,7 @@ fun DatePickerStateControls(state: BaseDatePickerState) {
                 ) {
                     Text(
                         modifier = Modifier.padding(8.dp),
-                        text = when (val mode = it) {
-                            BaseDatePickerState.SelectionMode.Range -> "Range"
-                            is BaseDatePickerState.SelectionMode.Single -> "Single(${mode.maxSize})"
-                        }
+                        text = it.label()
                     )
                 }
             }

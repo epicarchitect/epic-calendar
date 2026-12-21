@@ -18,7 +18,8 @@ This library is super experimental!
 - Date ranges as a simple parameter (`ranges`, `rangeColor`)
 - Date picker with single / multiple / range selection modes
 - Any first day of week (detected from the system locale on Android, JVM, iOS; from `Intl.Locale` on JS; Monday-first default on WasmJs)
-- Optimized hot paths: cached range drawing, no per-frame allocations during scrolling, unit tested date and grid math
+- Standard `kotlinx.datetime.YearMonth` for calendar months
+- Cached range drawing and unit tested grid and range math
 
 ### Kotlin Multiplatform supported targets
 
@@ -71,11 +72,11 @@ BaseMonthCalendar(
             rowsSpacerHeight = 4.dp,
             dayOfWeekViewHeight = 40.dp,
             dayOfMonthViewHeight = 40.dp,
-            columnWidth = 40.dp,
             dayOfWeekShape = RoundedCornerShape(16.dp),
             dayOfMonthShape = RoundedCornerShape(16.dp),
             contentPadding = PaddingValues(0.dp),
             displayDaysOfAdjacentMonths = true,
+            fixedSixWeekGrid = true,
             displayDaysOfWeek = true
         )
     )
@@ -85,11 +86,20 @@ BaseMonthCalendar(
 `rememberBaseMonthCalendarConfig` supports a `base` parameter, so you can build one base config
 and derive another one from it.
 
-`ImmutableBaseMonthCalendarConfig` is a data class, so dynamic changes are expressed by deriving a
-new config with `copy()` and passing it down. If you need an observable config (for example for a
-settings screen), implement the `BaseMonthCalendarConfig` interface and back its properties with
-Compose state — the sample app does exactly that with `MutableMonthCalendarConfig`. To change the
-state dynamically, mutate it: `state.currentMonth = ...`, `state.today = ...`.
+Day cells fill their column width, so the calendar adapts to the available width. `fixedSixWeekGrid`
+controls the number of rows (six rows when `true`, complete weeks when `false`), while
+`displayDaysOfAdjacentMonths` only controls whether adjacent month days are rendered.
+
+`BaseMonthCalendarConfig` is a data class, so dynamic changes are expressed with `copy()`:
+
+```kotlin
+state.config = state.config.copy(displayDaysOfAdjacentMonths = false)
+state.currentMonth = state.currentMonth.plus(1, DateTimeUnit.MONTH)
+state.today = todayBySystem()
+```
+
+`rememberBaseMonthCalendarState` applies new `config`, `currentMonth` and `today` parameters to
+the existing state without resetting other mutable properties.
 
 ### State
 
@@ -97,9 +107,15 @@ Each component has a single concrete state class (no interfaces): `BaseMonthCale
 `BaseCalendarPagerState`, `BaseDatePickerState`. All of them expose `var` properties backed by
 Compose snapshot state, so they react to changes and can be created directly in previews or tests.
 
-The `remember*State` functions keep their state instance across recompositions. New values of
-`selectedDates`, `selectionMode` and `selectableDates` are applied to the existing state instead of
-recreating it, so the user selection is never lost.
+Parameters of `remember*State` describe the initial state. Later changes are made through state
+properties:
+
+- `BaseCalendarPagerState`: `monthRange` is set when the state is created; use `scrollMonths`,
+  `scrollYears` and `scrollToMonth`
+- `BaseDatePickerState`: change `selectedDates`, `selectionMode` or `selectableDates`
+
+Months use `kotlinx.datetime.YearMonth`. Month ranges are `ClosedRange<YearMonth>` created with
+the standard `start..endInclusive` operator.
 
 ### Custom day cells
 
@@ -135,15 +151,35 @@ BaseMonthCalendar(
 ### Pager calendar setup (framework)
 
 ```kotlin
+val currentMonth = remember { todayBySystem().yearMonth }
+val pagerState = rememberBaseCalendarPagerState(
+    monthRange = remember {
+        currentMonth.minus(100, DateTimeUnit.YEAR)..currentMonth.plus(100, DateTimeUnit.YEAR)
+    },
+    initialMonth = currentMonth
+)
+
 BaseCalendarPager(
     dayContent = { /* ... */ },
     dayOfWeekContent = { /* ... */ },
-    state = rememberBaseCalendarPagerState(),
+    state = pagerState,
     monthConfig = rememberBaseMonthCalendarConfig()
 )
 ```
 
-The `BaseCalendarPager` is based on a `BaseMonthCalendar` so it accepts a `monthConfig`.
+`BaseCalendarPager` is based on a `BaseMonthCalendar`, so it accepts a `monthConfig`.
+
+Callers of the base framework create `BaseCalendarPagerState` with an explicit `monthRange`.
+Material 3 components provide a default range spanning 100 years before and after the current
+month:
+
+```kotlin
+EpicCalendarPager(
+    state = rememberBaseCalendarPagerState(
+        monthRange = remember { defaultEpicCalendarPagerMonthRange() }
+    )
+)
+```
 
 ### Date picker setup (framework)
 
@@ -152,7 +188,10 @@ The framework has no date picker component: `BaseDatePickerState` (selection beh
 
 ```kotlin
 val pickerState = rememberBaseDatePickerState(
-    selectionMode = BaseDatePickerState.SelectionMode.Range
+    monthRange = remember {
+        currentMonth.minus(100, DateTimeUnit.YEAR)..currentMonth.plus(100, DateTimeUnit.YEAR)
+    },
+    initialSelectionMode = BaseDatePickerState.SelectionMode.Range
 )
 
 BaseCalendarPager(
@@ -219,45 +258,50 @@ Date picker has 3 features to pick dates:
 
 ```kotlin
 // import epicarchitect.calendar.compose.material3.EpicDatePicker
-EpicDatePicker(
-    state = rememberBaseDatePickerState(
-        // for range
-        selectionMode = BaseDatePickerState.SelectionMode.Range,
-        // or for single date
-        selectionMode = BaseDatePickerState.SelectionMode.Single(),
-        // or for multiselect
-        selectionMode = BaseDatePickerState.SelectionMode.Single(maxSize = 5)
-    )
+val pickerState = rememberBaseDatePickerState(
+    monthRange = remember { defaultEpicCalendarPagerMonthRange() },
+    // for range
+    initialSelectionMode = BaseDatePickerState.SelectionMode.Range
+    // or for single date
+    // initialSelectionMode = BaseDatePickerState.SelectionMode.Single
+    // or for multiselect
+    // initialSelectionMode = BaseDatePickerState.SelectionMode.Multiple(maxSize = 5)
 )
+EpicDatePicker(state = pickerState)
 ```
 
-Selected dates can be obtained from `state.selectedDates`.
+Selected dates can be obtained from `state.selectedDates`. Mode and selection can be changed later
+through `state.selectionMode` and `state.selectedDates`.
 
 ### Selectable dates
 
 Restrict which dates can be selected (for example, only future dates):
 
 ```kotlin
-// import epicarchitect.calendar.compose.material3.EpicDatePicker
-EpicDatePicker(
-    state = rememberBaseDatePickerState(
-        selectableDates = object : SelectableDates {
-            override fun isSelectableDate(date: LocalDate): Boolean = date >= today
-        }
-    )
+val pickerState = rememberBaseDatePickerState(
+    monthRange = remember { defaultEpicCalendarPagerMonthRange() },
+    initialSelectableDates = object : SelectableDates {
+        override fun isSelectableDate(date: LocalDate): Boolean = date >= today
+    }
 )
+EpicDatePicker(state = pickerState)
 ```
 
-Non-selectable dates are not clickable and rendered semi-transparent by the Material 3 defaults.
+Non-selectable dates are rendered semi-transparent by the Material 3 defaults, and clicks on them
+are ignored by `BaseDatePickerState`.
 
 ### Draw ranges
 
 Ranges are a parameter of the framework components (`BaseMonthCalendar`, `BaseCalendarPager`) and
-of the Material 3 components:
+of the Material 3 components.
+
+In the base framework `rangeColor` is nullable: ranges are drawn only when both `ranges` and
+`rangeColor` are provided. Material 3 components use `MaterialTheme.colorScheme.primaryContainer`
+by default.
 
 ```Kotlin
 val myRanges: List<ClosedRange<kotlinx.datetime.LocalDate>>
-val myRangeColor: androidx.compose.ui.graphics.Color
+val myRangeColor: androidx.compose.ui.graphics.Color?
 
 // framework
 BaseMonthCalendar(
@@ -271,15 +315,48 @@ BaseMonthCalendar(
 // import epicarchitect.calendar.compose.material3.EpicMonthCalendar
 EpicMonthCalendar(
     ranges = myRanges,
-    rangeColor = myRangeColor
+    rangeColor = myRangeColor ?: MaterialTheme.colorScheme.primaryContainer
 )
 ```
+
+### Habit history example
+
+A typical usage is showing completed habit days as ranges of dates. The `Habit` tab in the sample
+app shows this scenario:
+
+```kotlin
+val calendarState = rememberBaseCalendarPagerState(
+    monthRange = remember { defaultEpicCalendarPagerMonthRange() }
+)
+val ranges: List<ClosedRange<LocalDate>> // completed dates
+val highlightedDates: Set<LocalDate> // the same dates for day text styling
+
+EpicCalendarPager(
+    state = calendarState,
+    ranges = ranges,
+    rangeColor = MaterialTheme.colorScheme.primaryContainer,
+    dayContent = { cell ->
+        Text(
+            modifier = Modifier.alpha(if (cell.isInCurrentMonth) 1f else 0.5f),
+            text = cell.date.day.toString(),
+            color = if (cell.date in highlightedDates) {
+                MaterialTheme.colorScheme.onPrimaryContainer
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            }
+        )
+    }
+)
+```
+
+The month title can read `calendarState.currentMonth` (`YearMonth`), and month navigation can call
+`calendarState.scrollMonths(-1)` / `calendarState.scrollMonths(1)`.
 
 ### Global defaults
 
 There are no implicit configuration sources: every calendar receives its config as an explicit
 parameter. To share defaults between screens, create one config at the top of your app and pass
-it down:
+it down or assign it to state:
 
 ```kotlin
 val appMonthConfig = rememberBaseMonthCalendarConfig(
@@ -294,8 +371,18 @@ val state = rememberBaseMonthCalendarState(appMonthConfig)
 BaseMonthCalendar(dayContent = ..., dayOfWeekContent = ..., state = state)
 
 // material 3 (Epic prefixed components, material3 package)
-EpicCalendarPager(state = pagerState, monthConfig = appMonthConfig)
-EpicDatePicker(state = datePickerState, monthConfig = appMonthConfig)
+EpicCalendarPager(
+    state = rememberBaseCalendarPagerState(
+        monthRange = remember { defaultEpicCalendarPagerMonthRange() }
+    ),
+    monthConfig = appMonthConfig
+)
+EpicDatePicker(
+    state = rememberBaseDatePickerState(
+        monthRange = remember { defaultEpicCalendarPagerMonthRange() }
+    ),
+    monthConfig = appMonthConfig
+)
 ```
 
 ### On roadmap

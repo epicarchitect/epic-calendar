@@ -15,14 +15,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import epicarchitect.calendar.addMonths
-import epicarchitect.calendar.addYears
-import epicarchitect.calendar.compose.month.config.defaultBaseMonthCalendarConfig
-import epicarchitect.calendar.compose.month.state.BaseMonthCalendarState
+import epicarchitect.calendar.base.compose.month.config.BaseMonthCalendarConfig
+import epicarchitect.calendar.base.compose.month.config.defaultBaseMonthCalendarConfig
+import epicarchitect.calendar.base.compose.month.state.BaseMonthCalendarState
 import epicarchitect.sample.Button
-import epicarchitect.sample.MutableMonthCalendarConfig
 import epicarchitect.sample.Switch
 import epicarchitect.sample.TestingSection
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 
 private val testShapes = listOf(
     defaultBaseMonthCalendarConfig().dayOfMonthShape,
@@ -31,17 +32,32 @@ private val testShapes = listOf(
 )
 
 @Composable
-fun MonthCalendarConfigControls(config: MutableMonthCalendarConfig) {
+fun MonthCalendarConfigControls(
+    config: BaseMonthCalendarConfig,
+    onConfigChange: (BaseMonthCalendarConfig) -> Unit
+) {
 
     TestingSection(
         title = "displayDaysOfAdjacentMonths: ${config.displayDaysOfAdjacentMonths}"
     ) {
         Switch(
             onChanged = {
-                config.displayDaysOfAdjacentMonths = it
+                onConfigChange(config.copy(displayDaysOfAdjacentMonths = it))
             },
             checked = config.displayDaysOfAdjacentMonths,
             text = "displayDaysOfAdjacentMonths"
+        )
+    }
+
+    TestingSection(
+        title = "fixedSixWeekGrid: ${config.fixedSixWeekGrid}"
+    ) {
+        Switch(
+            onChanged = {
+                onConfigChange(config.copy(fixedSixWeekGrid = it))
+            },
+            checked = config.fixedSixWeekGrid,
+            text = "fixedSixWeekGrid"
         )
     }
 
@@ -50,7 +66,7 @@ fun MonthCalendarConfigControls(config: MutableMonthCalendarConfig) {
     ) {
         Switch(
             onChanged = {
-                config.displayDaysOfWeek = it
+                onConfigChange(config.copy(displayDaysOfWeek = it))
             },
             checked = config.displayDaysOfWeek,
             text = "displayDaysOfWeek"
@@ -82,7 +98,7 @@ fun MonthCalendarConfigControls(config: MutableMonthCalendarConfig) {
                                 MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f)
                             }
                         ).clickable {
-                            config.dayOfMonthShape = shape
+                            onConfigChange(config.copy(dayOfMonthShape = shape))
                         }
                 )
             }
@@ -94,7 +110,9 @@ fun MonthCalendarConfigControls(config: MutableMonthCalendarConfig) {
     ) {
         Slider(
             value = config.rowsSpacerHeight.value,
-            onValueChange = { config.rowsSpacerHeight = it.dp },
+            onValueChange = {
+                onConfigChange(config.copy(rowsSpacerHeight = it.dp))
+            },
             valueRange = 0f..100f
         )
     }
@@ -104,7 +122,9 @@ fun MonthCalendarConfigControls(config: MutableMonthCalendarConfig) {
     ) {
         Slider(
             value = config.dayOfMonthViewHeight.value,
-            onValueChange = { config.dayOfMonthViewHeight = it.dp },
+            onValueChange = {
+                onConfigChange(config.copy(dayOfMonthViewHeight = it.dp))
+            },
             valueRange = 0f..100f
         )
     }
@@ -114,7 +134,9 @@ fun MonthCalendarConfigControls(config: MutableMonthCalendarConfig) {
     ) {
         Slider(
             value = config.dayOfWeekViewHeight.value,
-            onValueChange = { config.dayOfWeekViewHeight = it.dp },
+            onValueChange = {
+                onConfigChange(config.copy(dayOfWeekViewHeight = it.dp))
+            },
             valueRange = 0f..100f
         )
     }
@@ -131,28 +153,28 @@ fun MonthCalendarStateControls(state: BaseMonthCalendarState) {
         ) {
             Button(
                 onClick = {
-                    state.currentMonth = state.currentMonth.addMonths(-1)
+                    state.currentMonth = state.currentMonth.minus(1, DateTimeUnit.MONTH)
                 },
                 text = "-1 month"
             )
 
             Button(
                 onClick = {
-                    state.currentMonth = state.currentMonth.addMonths(1)
+                    state.currentMonth = state.currentMonth.plus(1, DateTimeUnit.MONTH)
                 },
                 text = "+1 month"
             )
 
             Button(
                 onClick = {
-                    state.currentMonth = state.currentMonth.addYears(-1)
+                    state.currentMonth = state.currentMonth.minus(1, DateTimeUnit.YEAR)
                 },
                 text = "-1 year"
             )
 
             Button(
                 onClick = {
-                    state.currentMonth = state.currentMonth.addYears(1)
+                    state.currentMonth = state.currentMonth.plus(1, DateTimeUnit.YEAR)
                 },
                 text = "+1 year"
             )

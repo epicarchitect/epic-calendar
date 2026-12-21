@@ -1,17 +1,11 @@
 plugins {
-    alias(libs.plugins.android.application)
-    alias(libs.plugins.jetbrains.composeCompiler)
-    alias(libs.plugins.jetbrains.compose)
+    id("com.android.application")
+    id("convention.android-base")
+    id("convention.compose")
 }
 
 android {
-    namespace = "epicarchitect.calendar.compose.sample"
-    compileSdk = Constants.androidCompileSdk
-
     defaultConfig {
-        applicationId = "epicarchitect.calendar.compose.sample"
-        minSdk = Constants.androidMinSdk
-        targetSdk = Constants.androidCompileSdk
         versionCode = 1
         versionName = "1.0"
     }

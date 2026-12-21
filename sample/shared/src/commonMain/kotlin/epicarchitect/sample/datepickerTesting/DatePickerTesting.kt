@@ -1,13 +1,17 @@
 package epicarchitect.sample.datepickerTesting
 
 import androidx.compose.runtime.Composable
-import epicarchitect.calendar.compose.datepicker.state.rememberBaseDatePickerState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import epicarchitect.calendar.base.compose.datepicker.state.rememberBaseDatePickerState
 import epicarchitect.calendar.compose.material3.EpicDatePicker
 import epicarchitect.calendar.compose.material3.EpicDatePickerDefaults
-import epicarchitect.calendar.compose.month.config.BaseMonthCalendarConfig
+import epicarchitect.calendar.compose.material3.defaultEpicCalendarPagerMonthRange
+import epicarchitect.calendar.base.compose.month.config.BaseMonthCalendarConfig
 import epicarchitect.sample.TestingLayout
 import epicarchitect.sample.TestingSection
-import epicarchitect.sample.rememberMutableMonthCalendarConfig
 import epicarchitect.sample.basisTesting.MonthCalendarConfigControls
 import epicarchitect.sample.pagerTesting.PagerStateControls
 
@@ -16,15 +20,20 @@ import epicarchitect.sample.pagerTesting.PagerStateControls
  */
 @Composable
 fun DatePickerTesting(baseConfig: BaseMonthCalendarConfig) {
-    val monthConfig = rememberMutableMonthCalendarConfig(base = baseConfig)
-    val state = rememberBaseDatePickerState()
+    var monthConfig by remember(baseConfig) { mutableStateOf(baseConfig) }
+    val state = rememberBaseDatePickerState(
+        monthRange = remember { defaultEpicCalendarPagerMonthRange() }
+    )
 
     TestingLayout(
         controls = {
             PagerStateControls(state.pagerState)
             DatePickerStateControls(state)
             TestingSection(title = "MonthCalendarConfig") {
-                MonthCalendarConfigControls(monthConfig)
+                MonthCalendarConfigControls(
+                    config = monthConfig,
+                    onConfigChange = { monthConfig = it }
+                )
             }
         }
     ) {

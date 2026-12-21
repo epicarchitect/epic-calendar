@@ -3,14 +3,17 @@ package epicarchitect.sample.basisTesting
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import epicarchitect.calendar.compose.month.BaseMonthCalendar
-import epicarchitect.calendar.compose.month.config.BaseMonthCalendarConfig
-import epicarchitect.calendar.compose.month.state.rememberBaseMonthCalendarState
-import epicarchitect.calendar.localizedBySystem
+import epicarchitect.calendar.base.compose.month.BaseMonthCalendar
+import epicarchitect.calendar.base.compose.month.config.BaseMonthCalendarConfig
+import epicarchitect.calendar.base.compose.month.state.rememberBaseMonthCalendarState
+import epicarchitect.calendar.base.localizedBySystem
 import epicarchitect.sample.TestingLayout
-import epicarchitect.sample.rememberMutableMonthCalendarConfig
 import epicarchitect.sample.rangesTesting.testRanges
 
 /**
@@ -18,13 +21,16 @@ import epicarchitect.sample.rangesTesting.testRanges
  */
 @Composable
 fun BasisTesting(baseConfig: BaseMonthCalendarConfig) {
-    val config = rememberMutableMonthCalendarConfig(base = baseConfig)
+    var config by remember(baseConfig) { mutableStateOf(baseConfig) }
     val state = rememberBaseMonthCalendarState(config)
 
     TestingLayout(
         controls = {
             MonthCalendarStateControls(state)
-            MonthCalendarConfigControls(config)
+            MonthCalendarConfigControls(
+                config = config,
+                onConfigChange = { config = it }
+            )
         }
     ) {
         BaseMonthCalendar(
