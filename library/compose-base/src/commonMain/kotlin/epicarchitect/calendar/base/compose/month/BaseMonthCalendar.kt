@@ -14,8 +14,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import epicarchitect.calendar.base.EpicCalendarGridInfo
-import epicarchitect.calendar.base.EpicRangeInfo
 import epicarchitect.calendar.base.calculateEpicRangeInfo
 import epicarchitect.calendar.base.compose.month.config.BaseMonthCalendarConfig
 import epicarchitect.calendar.base.compose.month.state.BaseMonthCalendarState
@@ -45,11 +43,16 @@ fun BaseMonthCalendar(
         config.displayDaysOfAdjacentMonths,
         config.daysOfWeek,
     ) {
-        calculateRangeInfoList(
-            ranges = ranges,
-            config = config,
-            gridInfo = gridInfo,
-        )
+        val firstDayOfWeek = config.daysOfWeek.first()
+        ranges.mapNotNull {
+            calculateEpicRangeInfo(
+                displayDaysOfAdjacentMonths = config.displayDaysOfAdjacentMonths,
+                gridInfo = gridInfo,
+                startDate = it.start,
+                endDate = it.endInclusive,
+                firstDayOfWeek = firstDayOfWeek,
+            )
+        }
     }
 
     Column(
@@ -80,23 +83,6 @@ fun BaseMonthCalendar(
                 dayContent = dayContent,
             )
         }
-    }
-}
-
-private fun calculateRangeInfoList(
-    ranges: List<ClosedRange<LocalDate>>,
-    config: BaseMonthCalendarConfig,
-    gridInfo: EpicCalendarGridInfo,
-): List<EpicRangeInfo> {
-    val firstDayOfWeek = config.daysOfWeek.first()
-    return ranges.mapNotNull {
-        calculateEpicRangeInfo(
-            displayDaysOfAdjacentMonths = config.displayDaysOfAdjacentMonths,
-            gridInfo = gridInfo,
-            startDate = it.start,
-            endDate = it.endInclusive,
-            firstDayOfWeek = firstDayOfWeek,
-        )
     }
 }
 
