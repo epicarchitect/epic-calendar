@@ -6,6 +6,11 @@ plugins {
 }
 
 kotlin {
+    android {
+        optimization {
+            consumerKeepRules.file("consumer-rules.pro")
+        }
+    }
     sourceSets {
         commonMain.dependencies {
             api(libs.jetbrains.datetime)

@@ -9,7 +9,11 @@ pluginManager.withPlugin("com.android.kotlin.multiplatform.library") {
     extensions.configure<KotlinMultiplatformExtension> {
         (this as ExtensionAware).extensions.configure<KotlinMultiplatformAndroidLibraryTarget>("android") {
             namespace = moduleNamespace()
-            compileSdk = Constants.androidCompileSdk
+            compileSdk {
+                version = release(Constants.androidCompileSdk) {
+                    minorApiLevel = Constants.androidCompileSdkMinor
+                }
+            }
             minSdk = Constants.androidMinSdk
         }
     }
@@ -18,7 +22,11 @@ pluginManager.withPlugin("com.android.kotlin.multiplatform.library") {
 pluginManager.withPlugin("com.android.application") {
     extensions.configure<ApplicationExtension> {
         namespace = moduleNamespace()
-        compileSdk = Constants.androidCompileSdk
+        compileSdk {
+            version = release(Constants.androidCompileSdk) {
+                minorApiLevel = Constants.androidCompileSdkMinor
+            }
+        }
         defaultConfig {
             applicationId = moduleNamespace()
             minSdk = Constants.androidMinSdk
