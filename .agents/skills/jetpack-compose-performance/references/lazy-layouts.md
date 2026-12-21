@@ -15,9 +15,10 @@ dropped frames during scrolling.
 
 Always provide a stable `key` and a `contentType` for all items.
 
-- **`key`**: Enables Compose to maintain item state across reorderings and list updates without recreating item compositions from scratch.
-- **`contentType`**: Enables Compose to reuse item compositions and node slots when recycling items of the same visual type, significantly reducing layout inflation overhead during fast scrolling.
-
+- **`key`**: Enables Compose to maintain item state across reorderings and list updates without
+  recreating item compositions from scratch.
+- **`contentType`**: Enables Compose to reuse item compositions and node slots when recycling items
+  of the same visual type, significantly reducing layout inflation overhead during fast scrolling.
 
 ```kotlin
 LazyColumn {
@@ -33,11 +34,17 @@ LazyColumn {
 
 <br />
 
-- **Ensure Keys are Bundle-Saveable** : Keys must be saveable in an Android `Bundle` because `LazyColumn` uses `rememberSaveable` internally to persist scroll states and item state across configuration changes and process death.
-  - **Do NOT** use custom data classes as keys unless they implement `Parcelable` or `Serializable`.
-  - **Do** use unique primitive types (like `Int` or `Long`). If needed, combine fields into a unique string: `key = { "${it.id}_${it.timestamp}"
+- **Ensure Keys are Bundle-Saveable** : Keys must be saveable in an Android `Bundle` because
+  `LazyColumn` uses `rememberSaveable` internally to persist scroll states and item state across
+  configuration changes and process death.
+    - **Do NOT** use custom data classes as keys unless they implement `Parcelable` or
+      `Serializable`.
+    - **Do** use unique primitive types (like `Int` or `Long`). If needed, combine fields into a
+      unique string: `key = { "${it.id}_${it.timestamp}"
     }`. Prefer `Int` and `Long` over `String` for minimal memory and hashing overhead.
-- **Avoid Duplicate and Unstable Keys** : Ensure keys are globally unique and deterministic. Never use `hashCode()` or list indexes as keys, as they change when items are reordered, inserted, or filtered.
+- **Avoid Duplicate and Unstable Keys** : Ensure keys are globally unique and deterministic. Never
+  use `hashCode()` or list indexes as keys, as they change when items are reordered, inserted, or
+  filtered.
 
 ### 2. Avoid in-item collection searches and observable state queries
 
@@ -50,8 +57,7 @@ queries inside item layout blocks or outer list item scopes:
   `IndexOutOfBoundsException` during asynchronous mutations. Use
   `itemsIndexed` instead.
 
-  - **Bad (`O(N²)` linear scan per item)**:
-
+    - **Bad (`O(N²)` linear scan per item)**:
 
     ```kotlin
     LazyColumn {
@@ -65,8 +71,7 @@ queries inside item layout blocks or outer list item scopes:
 
     <br />
 
-  - **Optimized (Direct index passing with `itemsIndexed`)**:
-
+- **Optimized (Direct index passing with `itemsIndexed`)**:
 
     ```kotlin
     LazyColumn {
@@ -93,9 +98,8 @@ queries inside item layout blocks or outer list item scopes:
   recomposition of all visible items. Defer the state read to the leaf item
   composable by passing a lambda provider (`isSelected: () -> Boolean`).
 
-  - **Bad (`mutableStateListOf` `O(N)` lookups and reading state in outer
-    `items` scope triggers full list or grid recomposition on toggle)**:
-
+    - **Bad (`mutableStateListOf` `O(N)` lookups and reading state in outer
+      `items` scope triggers full list or grid recomposition on toggle)**:
 
     ```kotlin
     @Composable
@@ -129,10 +133,9 @@ queries inside item layout blocks or outer list item scopes:
 
     <br />
 
-  - **Optimized (Use `Set<String>` (`mutableStateOf(emptySet())` or
-    `mutableStateSetOf()`) for `O(1)` lookup and pass lambda to leaf
-    composable to isolate recomposition to the clicked item)**:
-
+- **Optimized (Use `Set<String>` (`mutableStateOf(emptySet())` or
+  `mutableStateSetOf()`) for `O(1)` lookup and pass lambda to leaf
+  composable to isolate recomposition to the clicked item)**:
 
     ```kotlin
     @Composable
@@ -208,7 +211,6 @@ Benchmark this change before applying broad changes to code.
 
 - **Bad (Lazy virtualization overhead for tiny static list)**:
 
-
   ```kotlin
   LazyRow {
       items(items = listOf("Work", "Personal", "Family")) { tag ->
@@ -220,7 +222,6 @@ Benchmark this change before applying broad changes to code.
   <br />
 
 - **Optimized (Standard Row with forEach)**:
-
 
   ```kotlin
   Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -251,7 +252,6 @@ down to the individual item composables.
 - **Bad (Each visible item creates an independent subscription to the shared
   timer)**:
 
-
   ```kotlin
   @Composable
   fun FeedItem(item: Post) {
@@ -277,7 +277,6 @@ down to the individual item composables.
 
 - **Optimized (Hoist subscription once above LazyColumn, pass stable value
   down)**:
-
 
   ```kotlin
   @Composable
@@ -316,7 +315,6 @@ parameters.
 
 - **Bad (Querying scopes and context per item)**:
 
-
   ```kotlin
   @Composable
   fun SnackItem(snack: Snack) {
@@ -330,7 +328,6 @@ parameters.
   <br />
 
 - **Optimized (Pass resolved dependencies down as parameters)**:
-
 
   ```kotlin
   @Composable
