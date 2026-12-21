@@ -6,12 +6,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -23,10 +26,13 @@ import epicarchitect.calendar.base.compose.month.config.defaultBaseMonthCalendar
 import epicarchitect.calendar.base.compose.month.config.rememberBaseMonthCalendarConfig
 import epicarchitect.calendar.base.compose.month.state.BaseMonthCalendarState
 import epicarchitect.calendar.base.compose.month.state.rememberBaseMonthCalendarState
+import epicarchitect.calendar.base.daysOfWeekSortedBy
+import epicarchitect.calendar.base.localizedBySystem
 import epicarchitect.sample.Button
 import epicarchitect.sample.Switch
 import epicarchitect.sample.TestingSection
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
 import kotlinx.datetime.YearMonth
@@ -82,6 +88,11 @@ fun MonthCalendarConfigControls(
             )
         }
 
+        FirstDayOfWeekControl(
+            config = config,
+            onConfigChange = onConfigChange,
+        )
+
         DayOfMonthShapeControl(
             config = config,
             onConfigChange = onConfigChange,
@@ -121,6 +132,59 @@ fun MonthCalendarConfigControls(
                 },
                 valueRange = 0f..100f,
             )
+        }
+    }
+}
+
+@Composable
+private fun FirstDayOfWeekControl(
+    config: BaseMonthCalendarConfig,
+    onConfigChange: (BaseMonthCalendarConfig) -> Unit,
+) {
+    val firstDayOfWeek = config.daysOfWeek.first()
+
+    TestingSection(
+        title = "firstDayOfWeek: $firstDayOfWeek",
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            DayOfWeek.entries.forEach { dayOfWeek ->
+                val isSelected = dayOfWeek == firstDayOfWeek
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(36.dp)
+                        .clip(CircleShape)
+                        .background(
+                            if (isSelected) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f)
+                            },
+                        )
+                        .clickable {
+                            onConfigChange(
+                                config.copy(
+                                    daysOfWeek = daysOfWeekSortedBy(dayOfWeek),
+                                ),
+                            )
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = dayOfWeek.localizedBySystem(),
+                        color = if (isSelected) {
+                            MaterialTheme.colorScheme.onPrimary
+                        } else {
+                            MaterialTheme.colorScheme.onSecondary
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                }
+            }
         }
     }
 }
