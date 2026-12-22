@@ -39,6 +39,7 @@ fun BasisTesting(
         modifier = modifier,
         controls = {
             MonthCalendarStateControls(state)
+            CalendarModeControls(state)
             MonthCalendarConfigControls(
                 config = config,
                 onConfigChange = { config = it },

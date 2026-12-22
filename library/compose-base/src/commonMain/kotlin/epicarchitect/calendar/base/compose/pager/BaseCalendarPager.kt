@@ -10,11 +10,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import epicarchitect.calendar.base.CalendarZoomModes
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarPageLayout
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarRanges
 import epicarchitect.calendar.base.compose.calendar.BaseDayContent
 import epicarchitect.calendar.base.compose.calendar.BaseDayOfWeekContent
+import epicarchitect.calendar.base.compose.calendar.ModeZoomTransition
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarConfig
 import epicarchitect.calendar.base.compose.pager.state.BaseCalendarPagerState
 import epicarchitect.calendar.base.todayBySystem
@@ -40,35 +42,42 @@ fun BaseCalendarPager(
             .collect(state::syncFocusedDate)
     }
 
-    key(state.pagerState) {
-        HorizontalPager(
-            modifier = modifier,
-            state = state.pagerState,
-            verticalAlignment = Alignment.Top,
-            key = { pageIndex -> state.mapping.pageKey(pageIndex) },
-        ) { pageIndex ->
-            val page = remember(
-                pageIndex,
-                state.mapping,
-                state.calendarState.firstDayOfWeek,
-                config.fixedSixWeekGrid,
-            ) {
-                state.mapping.pageAt(
-                    index = pageIndex,
-                    fixedSixWeekGrid = config.fixedSixWeekGrid,
+    ModeZoomTransition(
+        target = state,
+        modeOf = { it.calendarState.mode },
+        zoomModes = CalendarZoomModes,
+        onModeChange = { state.calendarState.mode = it },
+    ) { targetState ->
+        key(targetState.pagerState) {
+            HorizontalPager(
+                modifier = modifier,
+                state = targetState.pagerState,
+                verticalAlignment = Alignment.Top,
+                key = { pageIndex -> targetState.mapping.pageKey(pageIndex) },
+            ) { pageIndex ->
+                val page = remember(
+                    pageIndex,
+                    targetState.mapping,
+                    targetState.calendarState.firstDayOfWeek,
+                    config.fixedSixWeekGrid,
+                ) {
+                    targetState.mapping.pageAt(
+                        index = pageIndex,
+                        fixedSixWeekGrid = config.fixedSixWeekGrid,
+                    )
+                }
+
+                BaseCalendarPageLayout(
+                    page = page,
+                    config = config,
+                    today = today,
+                    dayContent = dayContent,
+                    dayOfWeekContent = dayOfWeekContent,
+                    modifier = Modifier.fillMaxWidth(),
+                    ranges = ranges,
+                    onDayClick = onDayClick,
                 )
             }
-
-            BaseCalendarPageLayout(
-                page = page,
-                config = config,
-                today = today,
-                dayContent = dayContent,
-                dayOfWeekContent = dayOfWeekContent,
-                modifier = Modifier.fillMaxWidth(),
-                ranges = ranges,
-                onDayClick = onDayClick,
-            )
         }
     }
 }

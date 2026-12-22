@@ -10,6 +10,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import epicarchitect.calendar.base.TimelineEvent
+import epicarchitect.calendar.base.TimelineZoomModes
 import epicarchitect.calendar.base.isSupportedTimelineMode
 import epicarchitect.calendar.base.localDateTimeBySystem
 import kotlinx.datetime.LocalDateTime
@@ -49,36 +50,43 @@ fun BaseTimelinePager(
         )
     }
 
-    key(state.pagerState.pagerState) {
-        HorizontalPager(
-            modifier = modifier,
-            state = state.pagerState.pagerState,
-            key = { pageIndex ->
-                state.pagerState.mapping.pageKey(pageIndex)
-            },
-        ) { pageIndex ->
-            val dates = remember(
-                pageIndex,
-                state.pagerState,
-                state.calendarState.firstDayOfWeek,
-            ) {
-                state.pagerState.mapping.pageAt(
-                    index = pageIndex,
-                    fixedSixWeekGrid = false,
-                ).rows.flatten()
-            }
+    ModeZoomTransition(
+        target = state,
+        modeOf = { it.calendarState.mode },
+        zoomModes = TimelineZoomModes,
+        onModeChange = { state.calendarState.mode = it },
+    ) { targetState ->
+        key(targetState.pagerState.pagerState) {
+            HorizontalPager(
+                modifier = modifier,
+                state = targetState.pagerState.pagerState,
+                key = { pageIndex ->
+                    targetState.pagerState.mapping.pageKey(pageIndex)
+                },
+            ) { pageIndex ->
+                val dates = remember(
+                    pageIndex,
+                    targetState.pagerState,
+                    targetState.calendarState.firstDayOfWeek,
+                ) {
+                    targetState.pagerState.mapping.pageAt(
+                        index = pageIndex,
+                        fixedSixWeekGrid = false,
+                    ).rows.flatten()
+                }
 
-            BaseTimelinePageLayout(
-                scrollState = timeScrollState,
-                dates = dates,
-                events = events,
-                eventKey = eventKey,
-                config = config,
-                now = now,
-                eventContent = eventContent,
-                dayHeaderContent = dayHeaderContent,
-                timeLabelContent = timeLabelContent,
-            )
+                BaseTimelinePageLayout(
+                    scrollState = targetState.timeScrollState,
+                    dates = dates,
+                    events = events,
+                    eventKey = eventKey,
+                    config = config,
+                    now = now,
+                    eventContent = eventContent,
+                    dayHeaderContent = dayHeaderContent,
+                    timeLabelContent = timeLabelContent,
+                )
+            }
         }
     }
 }

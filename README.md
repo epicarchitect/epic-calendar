@@ -18,6 +18,7 @@ This library is super experimental!
 - Selectable dates support (`SelectableDates`)
 - Date ranges as a single `BaseCalendarRanges` parameter with their color
 - Public date-grid modes: month, two weeks, week, three days and custom day counts
+- Animated zoom-style transitions between modes and two-finger pinch zoom to switch them
 - Timeline pager with day / multi-day / week modes, events, overlaps, all-day lane and current-time indicator
 - Date picker with single / multiple / range selection modes
 - Any first day of week (resolved from the locale on Android, JVM, iOS and JS/WasmJs)
@@ -139,6 +140,11 @@ calendarState.mode = EpicCalendarMode.Days(3)
 
 `BaseCalendar` and `BaseCalendarPager` rebuild their pages around the same `focusedDate`. Pager mapping is
 recreated when a mode changes; visual config changes do not reset navigation.
+
+Mode changes animate with a zoom-style transition around the gesture center. Two-finger pinch
+gestures switch modes like zoom in/out: spread fingers to move toward `Days(1)`, pinch to move
+toward `Month`. The calendar ladder is `Month`, `Weeks(2)`, `Weeks(1)`, `Days(3)`, `Days(1)`.
+The timeline uses `Weeks(1)`, `Days(3)`, `Days(1)`.
 
 ### Custom day cells
 
@@ -333,6 +339,7 @@ Timeline behavior:
 - all-day events are rendered in a separate sticky lane
 - `now` controls the current-time indicator; pass a fixed value in previews/tests
 - `scrollToTime` can move the shared vertical time position programmatically
+- mode changes and two-finger pinch zoom animate between day, three-day and week views
 
 The framework component is `BaseTimelinePager`. It defines layout, scrolling, event clipping and
 overlap geometry, while `eventContent`, `dayHeaderContent` and `timeLabelContent` define all visible
@@ -622,11 +629,10 @@ The public API is date-based:
 
 ### On roadmap
 
-- Animated transitions between date-grid display modes
 - Timeline interactions: event click/drag, resize, creation and time-slot selection
 - Recurrence and time-zone adapters on top of expanded timeline occurrences
-- Gestures and continuous zoom between year / month / week / day views (Google Calendar style) with
-  desktop & web alternatives (wheel, keyboard, mode switcher)
+- Continuous zoom between year / month / week / day views with desktop & web alternatives
+  (wheel, keyboard, mode switcher)
 - Agenda / schedule list view
 - Canvas based year overview
 

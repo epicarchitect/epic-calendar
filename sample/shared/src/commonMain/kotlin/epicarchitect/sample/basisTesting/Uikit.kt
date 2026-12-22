@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import epicarchitect.calendar.base.EpicCalendarMode
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarState
 import epicarchitect.calendar.base.compose.calendar.defaultBaseCalendarConfig
@@ -272,6 +273,43 @@ fun MonthCalendarStateControls(
                     )
                 },
                 text = "+1 year",
+            )
+        }
+    }
+}
+
+@Composable
+fun CalendarModeControls(
+    state: BaseCalendarState,
+    modifier: Modifier = Modifier,
+) {
+    TestingSection(
+        modifier = modifier,
+        title = "mode: ${state.mode}",
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Button(
+                onClick = { state.mode = EpicCalendarMode.Month },
+                text = "Month",
+            )
+            Button(
+                onClick = { state.mode = EpicCalendarMode.Weeks(2) },
+                text = "2 weeks",
+            )
+            Button(
+                onClick = { state.mode = EpicCalendarMode.Weeks(1) },
+                text = "Week",
+            )
+            Button(
+                onClick = { state.mode = EpicCalendarMode.Days(3) },
+                text = "3 days",
+            )
+            Button(
+                onClick = { state.mode = EpicCalendarMode.Days(1) },
+                text = "Day",
             )
         }
     }

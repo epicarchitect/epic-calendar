@@ -15,6 +15,7 @@ import epicarchitect.calendar.base.compose.pager.state.BaseCalendarPagerState
 import epicarchitect.calendar.base.compose.pager.state.rememberBaseCalendarPagerState
 import epicarchitect.sample.Button
 import epicarchitect.sample.TestingSection
+import epicarchitect.sample.basisTesting.CalendarModeControls
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
 import kotlinx.datetime.yearMonth
@@ -33,8 +34,12 @@ fun PagerStateControls(
 ) {
     val currentMonth = state.currentRange.start.yearMonth
 
-    TestingSection(
+    CalendarModeControls(
         modifier = modifier,
+        state = state.calendarState,
+    )
+
+    TestingSection(
         title = "currentRange: ${currentMonth.year} ${currentMonth.month.name}",
     ) {
         Row(

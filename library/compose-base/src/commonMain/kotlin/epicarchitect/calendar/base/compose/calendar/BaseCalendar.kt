@@ -3,6 +3,7 @@ package epicarchitect.calendar.base.compose.calendar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import epicarchitect.calendar.base.CalendarZoomModes
 import epicarchitect.calendar.base.calculateEpicCalendarPage
 import epicarchitect.calendar.base.todayBySystem
 import kotlinx.datetime.LocalDate
@@ -38,14 +39,21 @@ fun BaseCalendar(
         )
     }
 
-    BaseCalendarPageLayout(
-        page = page,
-        config = config,
-        today = today,
-        dayContent = dayContent,
-        dayOfWeekContent = dayOfWeekContent,
-        modifier = modifier,
-        ranges = ranges,
-        onDayClick = onDayClick,
-    )
+    ModeZoomTransition(
+        target = state.mode to page,
+        modeOf = { it.first },
+        zoomModes = CalendarZoomModes,
+        onModeChange = { state.mode = it },
+    ) { [_, targetPage] ->
+        BaseCalendarPageLayout(
+            page = targetPage,
+            config = config,
+            today = today,
+            dayContent = dayContent,
+            dayOfWeekContent = dayOfWeekContent,
+            modifier = modifier,
+            ranges = ranges,
+            onDayClick = onDayClick,
+        )
+    }
 }
