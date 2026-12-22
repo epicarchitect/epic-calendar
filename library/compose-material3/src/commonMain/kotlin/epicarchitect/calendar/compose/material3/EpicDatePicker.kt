@@ -10,7 +10,7 @@ import epicarchitect.calendar.base.compose.calendar.BaseDayOfWeekContent
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
 import epicarchitect.calendar.base.compose.datepicker.state.BaseDatePickerState
-import epicarchitect.calendar.base.compose.datepicker.state.rememberBaseDatePickerState
+import epicarchitect.calendar.base.compose.datepicker.state.rememberSingleDatePickerState
 import epicarchitect.calendar.base.compose.pager.BaseCalendarPager
 import epicarchitect.calendar.base.compose.pager.state.BaseCalendarPagerState
 import epicarchitect.calendar.base.compose.pager.state.rememberBaseCalendarPagerState
@@ -21,7 +21,7 @@ import kotlinx.datetime.TimeZoneContext
 @Composable
 fun EpicDatePicker(
     modifier: Modifier = Modifier,
-    state: BaseDatePickerState = rememberBaseDatePickerState(),
+    state: BaseDatePickerState = rememberSingleDatePickerState(),
     today: LocalDate = remember {
         todayBySystem(TimeZoneContext.System.currentTimeZone())
     },

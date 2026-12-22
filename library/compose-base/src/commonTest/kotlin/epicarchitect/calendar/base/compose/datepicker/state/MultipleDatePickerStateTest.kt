@@ -1,0 +1,137 @@
+package epicarchitect.calendar.base.compose.datepicker.state
+
+import kotlinx.datetime.LocalDate
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class MultipleDatePickerStateTest {
+
+    @Test
+    fun toggleAddsAndRemovesDates() {
+        val first = LocalDate(2026, 10, 1)
+        val second = LocalDate(2026, 10, 2)
+        val state = MultipleDatePickerState(
+            selectedDates = emptyList(),
+            maxSize = null,
+            selectableDates = SelectableDates.All,
+        )
+
+        state.toggleDateSelection(first)
+        state.toggleDateSelection(second)
+
+        assertEquals(listOf(first, second), state.selectedDates)
+        assertEquals(listOf(first..first, second..second), state.selectionRanges)
+        assertTrue(state.selectionRanges.any { first in it })
+
+        state.toggleDateSelection(first)
+
+        assertEquals(listOf(second), state.selectedDates)
+        assertFalse(state.selectionRanges.any { first in it })
+    }
+
+    @Test
+    fun maxSizeKeepsOnlyLastSelectedDates() {
+        val first = LocalDate(2026, 10, 1)
+        val second = LocalDate(2026, 10, 2)
+        val third = LocalDate(2026, 10, 3)
+        val state = MultipleDatePickerState(
+            selectedDates = emptyList(),
+            maxSize = 2,
+            selectableDates = SelectableDates.All,
+        )
+
+        state.toggleDateSelection(first)
+        state.toggleDateSelection(second)
+        state.toggleDateSelection(third)
+
+        assertEquals(listOf(second, third), state.selectedDates)
+        assertFalse(state.selectionRanges.any { first in it })
+    }
+
+    @Test
+    fun unlimitedSelectionKeepsAllDates() {
+        val dates = listOf(
+            LocalDate(2026, 10, 1),
+            LocalDate(2026, 10, 2),
+            LocalDate(2026, 10, 3),
+        )
+        val state = MultipleDatePickerState(
+            selectedDates = emptyList(),
+            maxSize = null,
+            selectableDates = SelectableDates.All,
+        )
+
+        dates.forEach(state::toggleDateSelection)
+
+        assertEquals(dates, state.selectedDates)
+    }
+
+    @Test
+    fun seededSelectionIsTrimmedToMaxSize() {
+        val state = MultipleDatePickerState(
+            selectedDates = listOf(
+                LocalDate(2026, 10, 1),
+                LocalDate(2026, 10, 2),
+                LocalDate(2026, 10, 3),
+            ),
+            maxSize = 2,
+            selectableDates = SelectableDates.All,
+        )
+
+        assertEquals(
+            listOf(LocalDate(2026, 10, 2), LocalDate(2026, 10, 3)),
+            state.selectedDates,
+        )
+    }
+
+    @Test
+    fun settingSelectionKeepsMaxSizeInvariant() {
+        val state = MultipleDatePickerState(
+            selectedDates = emptyList(),
+            maxSize = 2,
+            selectableDates = SelectableDates.All,
+        )
+
+        state.selectedDates = listOf(
+            LocalDate(2026, 10, 1),
+            LocalDate(2026, 10, 2),
+            LocalDate(2026, 10, 3),
+        )
+
+        assertEquals(
+            listOf(LocalDate(2026, 10, 2), LocalDate(2026, 10, 3)),
+            state.selectedDates,
+        )
+    }
+
+    @Test
+    fun zeroMaxSizeIsRejected() {
+        assertFailsWith<IllegalArgumentException> {
+            MultipleDatePickerState(
+                selectedDates = emptyList(),
+                maxSize = 0,
+                selectableDates = SelectableDates.All,
+            )
+        }
+    }
+
+    @Test
+    fun notSelectableDateIsIgnored() {
+        val blocked = LocalDate(2026, 10, 1)
+        val state = MultipleDatePickerState(
+            selectedDates = emptyList(),
+            maxSize = null,
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(date: LocalDate) = date != blocked
+            },
+        )
+
+        state.toggleDateSelection(blocked)
+
+        assertEquals(emptyList(), state.selectedDates)
+        assertFalse(state.selectionRanges.any { blocked in it })
+    }
+}

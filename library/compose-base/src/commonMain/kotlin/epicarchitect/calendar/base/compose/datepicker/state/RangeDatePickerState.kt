@@ -1,0 +1,116 @@
+package epicarchitect.calendar.base.compose.datepicker.state
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import kotlinx.datetime.LocalDate
+
+@Stable
+class RangeDatePickerState(
+    selectedStartDate: LocalDate?,
+    selectedEndDate: LocalDate?,
+    selectableDates: SelectableDates,
+) : BaseDatePickerState(selectableDates) {
+    private var _selectedStartDate by mutableStateOf<LocalDate?>(null)
+    private var _selectedEndDate by mutableStateOf<LocalDate?>(null)
+
+    val selectedStartDate: LocalDate?
+        get() = _selectedStartDate
+
+    val selectedEndDate: LocalDate?
+        get() = _selectedEndDate
+
+    init {
+        setSelection(
+            startDate = selectedStartDate,
+            endDate = selectedEndDate,
+        )
+    }
+
+    override val selectionRanges by derivedStateOf {
+        val start = this.selectedStartDate
+        if (start == null) {
+            emptyList()
+        } else {
+            listOf(start..(this.selectedEndDate ?: start))
+        }
+    }
+
+    override fun toggleDateSelection(date: LocalDate) {
+        if (!selectableDates.isSelectableDate(date)) return
+
+        when {
+            selectedStartDate == null -> setSelection(
+                startDate = date,
+                endDate = null,
+            )
+
+            selectedEndDate == null && selectedStartDate == date -> setSelection(
+                startDate = null,
+                endDate = null,
+            )
+
+            selectedEndDate == null -> {
+                val start = selectedStartDate!!
+                if (date < start) {
+                    setSelection(
+                        startDate = date,
+                        endDate = start,
+                    )
+                } else {
+                    setSelection(
+                        startDate = start,
+                        endDate = date,
+                    )
+                }
+            }
+
+            selectedStartDate == date -> setSelection(
+                startDate = selectedEndDate,
+                endDate = null,
+            )
+
+            selectedEndDate == date -> setSelection(
+                startDate = selectedStartDate,
+                endDate = null,
+            )
+
+            else -> setSelection(
+                startDate = date,
+                endDate = null,
+            )
+        }
+    }
+
+    fun setSelection(
+        startDate: LocalDate?,
+        endDate: LocalDate?,
+    ) {
+        require(startDate != null || endDate == null) {
+            "endDate cannot be set without startDate"
+        }
+        require(startDate == null || endDate == null || startDate <= endDate) {
+            "startDate must be <= endDate"
+        }
+
+        _selectedStartDate = startDate
+        _selectedEndDate = endDate
+    }
+}
+
+@Composable
+fun rememberRangeDatePickerState(
+    initialSelectedStartDate: LocalDate? = null,
+    initialSelectedEndDate: LocalDate? = null,
+    initialSelectableDates: SelectableDates = SelectableDates.All,
+): RangeDatePickerState = remember {
+    RangeDatePickerState(
+        selectedStartDate = initialSelectedStartDate,
+        selectedEndDate = initialSelectedEndDate,
+        selectableDates = initialSelectableDates,
+    )
+}

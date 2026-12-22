@@ -1,0 +1,186 @@
+package epicarchitect.calendar.base.compose.datepicker.state
+
+import kotlinx.datetime.LocalDate
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class RangeDatePickerStateTest {
+
+    @Test
+    fun twoTapsProduceRange() {
+        val start = LocalDate(2026, 10, 5)
+        val end = LocalDate(2026, 10, 10)
+        val state = RangeDatePickerState(
+            selectedStartDate = null,
+            selectedEndDate = null,
+            selectableDates = SelectableDates.All,
+        )
+
+        state.toggleDateSelection(start)
+
+        assertEquals(start, state.selectedStartDate)
+        assertNull(state.selectedEndDate)
+        assertEquals(listOf(start..start), state.selectionRanges)
+
+        state.toggleDateSelection(end)
+
+        assertEquals(start, state.selectedStartDate)
+        assertEquals(end, state.selectedEndDate)
+        assertEquals(listOf(start..end), state.selectionRanges)
+        assertTrue(state.selectionRanges.any { LocalDate(2026, 10, 7) in it })
+    }
+
+    @Test
+    fun earlierSecondTapBecomesStart() {
+        val end = LocalDate(2026, 10, 10)
+        val start = LocalDate(2026, 10, 5)
+        val state = RangeDatePickerState(
+            selectedStartDate = null,
+            selectedEndDate = null,
+            selectableDates = SelectableDates.All,
+        )
+
+        state.toggleDateSelection(end)
+        state.toggleDateSelection(start)
+
+        assertEquals(start, state.selectedStartDate)
+        assertEquals(end, state.selectedEndDate)
+        assertEquals(listOf(start..end), state.selectionRanges)
+    }
+
+    @Test
+    fun thirdTapStartsNewRange() {
+        val start = LocalDate(2026, 10, 5)
+        val end = LocalDate(2026, 10, 10)
+        val newStart = LocalDate(2026, 10, 20)
+        val state = RangeDatePickerState(
+            selectedStartDate = null,
+            selectedEndDate = null,
+            selectableDates = SelectableDates.All,
+        )
+
+        state.toggleDateSelection(start)
+        state.toggleDateSelection(end)
+        state.toggleDateSelection(newStart)
+
+        assertEquals(newStart, state.selectedStartDate)
+        assertNull(state.selectedEndDate)
+        assertEquals(listOf(newStart..newStart), state.selectionRanges)
+    }
+
+    @Test
+    fun tappingEndCollapsesRangeToStart() {
+        val start = LocalDate(2026, 10, 5)
+        val end = LocalDate(2026, 10, 10)
+        val state = RangeDatePickerState(
+            selectedStartDate = null,
+            selectedEndDate = null,
+            selectableDates = SelectableDates.All,
+        )
+
+        state.toggleDateSelection(start)
+        state.toggleDateSelection(end)
+        state.toggleDateSelection(end)
+
+        assertEquals(start, state.selectedStartDate)
+        assertNull(state.selectedEndDate)
+        assertEquals(listOf(start..start), state.selectionRanges)
+    }
+
+    @Test
+    fun tappingStartCollapsesRangeToEnd() {
+        val start = LocalDate(2026, 10, 5)
+        val end = LocalDate(2026, 10, 10)
+        val state = RangeDatePickerState(
+            selectedStartDate = null,
+            selectedEndDate = null,
+            selectableDates = SelectableDates.All,
+        )
+
+        state.toggleDateSelection(start)
+        state.toggleDateSelection(end)
+        state.toggleDateSelection(start)
+
+        assertEquals(end, state.selectedStartDate)
+        assertNull(state.selectedEndDate)
+        assertEquals(listOf(end..end), state.selectionRanges)
+    }
+
+    @Test
+    fun seededRangeExposesRange() {
+        val start = LocalDate(2026, 10, 5)
+        val end = LocalDate(2026, 10, 10)
+        val state = RangeDatePickerState(
+            selectedStartDate = start,
+            selectedEndDate = end,
+            selectableDates = SelectableDates.All,
+        )
+
+        assertEquals(listOf(start..end), state.selectionRanges)
+    }
+
+    @Test
+    fun invalidSeededRangeIsRejected() {
+        val start = LocalDate(2026, 10, 5)
+        val end = LocalDate(2026, 10, 10)
+
+        assertFailsWith<IllegalArgumentException> {
+            RangeDatePickerState(
+                selectedStartDate = null,
+                selectedEndDate = end,
+                selectableDates = SelectableDates.All,
+            )
+        }
+        assertFailsWith<IllegalArgumentException> {
+            RangeDatePickerState(
+                selectedStartDate = end,
+                selectedEndDate = start,
+                selectableDates = SelectableDates.All,
+            )
+        }
+    }
+
+    @Test
+    fun setSelectionUpdatesRangeAndValidatesOrder() {
+        val start = LocalDate(2026, 10, 5)
+        val end = LocalDate(2026, 10, 10)
+        val state = RangeDatePickerState(
+            selectedStartDate = null,
+            selectedEndDate = null,
+            selectableDates = SelectableDates.All,
+        )
+
+        state.setSelection(startDate = start, endDate = end)
+
+        assertEquals(listOf(start..end), state.selectionRanges)
+
+        assertFailsWith<IllegalArgumentException> {
+            state.setSelection(startDate = end, endDate = start)
+        }
+        assertFailsWith<IllegalArgumentException> {
+            state.setSelection(startDate = null, endDate = end)
+        }
+    }
+
+    @Test
+    fun notSelectableDateIsIgnored() {
+        val blocked = LocalDate(2026, 10, 5)
+        val state = RangeDatePickerState(
+            selectedStartDate = null,
+            selectedEndDate = null,
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(date: LocalDate) = date != blocked
+            },
+        )
+
+        state.toggleDateSelection(blocked)
+
+        assertNull(state.selectedStartDate)
+        assertNull(state.selectedEndDate)
+        assertFalse(state.selectionRanges.any { blocked in it })
+    }
+}

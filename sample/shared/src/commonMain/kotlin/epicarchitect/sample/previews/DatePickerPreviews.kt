@@ -11,9 +11,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
-import epicarchitect.calendar.base.compose.datepicker.state.BaseDatePickerState
 import epicarchitect.calendar.base.compose.datepicker.state.SelectableDates
-import epicarchitect.calendar.base.compose.datepicker.state.rememberBaseDatePickerState
+import epicarchitect.calendar.base.compose.datepicker.state.rememberMultipleDatePickerState
+import epicarchitect.calendar.base.compose.datepicker.state.rememberRangeDatePickerState
+import epicarchitect.calendar.base.compose.datepicker.state.rememberSingleDatePickerState
 import epicarchitect.calendar.base.compose.pager.state.rememberBaseCalendarPagerState
 import epicarchitect.calendar.compose.material3.EpicDatePicker
 import epicarchitect.calendar.compose.material3.EpicDatePickerDefaults
@@ -43,9 +44,8 @@ private fun EpicDatePickerSinglePreview() {
             Box(modifier = Modifier.padding(16.dp)) {
                 EpicDatePicker(
                     modifier = Modifier.fillMaxWidth(),
-                    state = rememberBaseDatePickerState(
-                        initialSelectedDates = listOf(LocalDate(year = 2026, month = 12, day = 15)),
-                        initialSelectionMode = BaseDatePickerState.SelectionMode.Single,
+                    state = rememberSingleDatePickerState(
+                        initialSelectedDate = LocalDate(year = 2026, month = 12, day = 15),
                     ),
                     calendarState = rememberBaseCalendarPagerState(
                         dateRange = previewDateRange,
@@ -76,12 +76,9 @@ private fun EpicDatePickerRangePreview() {
             Box(modifier = Modifier.padding(16.dp)) {
                 EpicDatePicker(
                     modifier = Modifier.fillMaxWidth(),
-                    state = rememberBaseDatePickerState(
-                        initialSelectedDates = listOf(
-                            LocalDate(year = 2026, month = 12, day = 8),
-                            LocalDate(year = 2026, month = 12, day = 17),
-                        ),
-                        initialSelectionMode = BaseDatePickerState.SelectionMode.Range,
+                    state = rememberRangeDatePickerState(
+                        initialSelectedStartDate = LocalDate(year = 2026, month = 12, day = 8),
+                        initialSelectedEndDate = LocalDate(year = 2026, month = 12, day = 17),
                     ),
                     calendarState = rememberBaseCalendarPagerState(
                         dateRange = previewDateRange,
@@ -112,15 +109,13 @@ private fun EpicDatePickerMultiplePreview() {
             Box(modifier = Modifier.padding(16.dp)) {
                 EpicDatePicker(
                     modifier = Modifier.fillMaxWidth(),
-                    state = rememberBaseDatePickerState(
+                    state = rememberMultipleDatePickerState(
                         initialSelectedDates = listOf(
                             LocalDate(year = 2026, month = 12, day = 3),
                             LocalDate(year = 2026, month = 12, day = 10),
                             LocalDate(year = 2026, month = 12, day = 21),
                         ),
-                        initialSelectionMode = BaseDatePickerState.SelectionMode.Multiple(
-                            maxSize = 3,
-                        ),
+                        maxSize = 3,
                     ),
                     calendarState = rememberBaseCalendarPagerState(
                         dateRange = previewDateRange,
@@ -151,8 +146,8 @@ private fun EpicDatePickerDisabledDatesPreview() {
             Box(modifier = Modifier.padding(16.dp)) {
                 EpicDatePicker(
                     modifier = Modifier.fillMaxWidth(),
-                    state = rememberBaseDatePickerState(
-                        initialSelectedDates = listOf(LocalDate(year = 2026, month = 12, day = 22)),
+                    state = rememberSingleDatePickerState(
+                        initialSelectedDate = LocalDate(year = 2026, month = 12, day = 22),
                         initialSelectableDates = object : SelectableDates {
                             override fun isSelectableDate(date: LocalDate): Boolean = date >= previewToday
                         },
@@ -186,12 +181,9 @@ private fun EpicDatePickerCustomColorsPreview() {
             Box(modifier = Modifier.padding(16.dp)) {
                 EpicDatePicker(
                     modifier = Modifier.fillMaxWidth(),
-                    state = rememberBaseDatePickerState(
-                        initialSelectedDates = listOf(
-                            LocalDate(year = 2026, month = 12, day = 5),
-                            LocalDate(year = 2026, month = 12, day = 19),
-                        ),
-                        initialSelectionMode = BaseDatePickerState.SelectionMode.Range,
+                    state = rememberRangeDatePickerState(
+                        initialSelectedStartDate = LocalDate(year = 2026, month = 12, day = 5),
+                        initialSelectedEndDate = LocalDate(year = 2026, month = 12, day = 19),
                     ),
                     calendarState = rememberBaseCalendarPagerState(
                         dateRange = previewDateRange,

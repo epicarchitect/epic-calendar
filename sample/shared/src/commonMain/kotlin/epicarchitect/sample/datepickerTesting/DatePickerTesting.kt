@@ -15,7 +15,10 @@ import androidx.compose.ui.unit.dp
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.defaultBaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
-import epicarchitect.calendar.base.compose.datepicker.state.rememberBaseDatePickerState
+import epicarchitect.calendar.base.compose.datepicker.state.BaseDatePickerState
+import epicarchitect.calendar.base.compose.datepicker.state.rememberMultipleDatePickerState
+import epicarchitect.calendar.base.compose.datepicker.state.rememberRangeDatePickerState
+import epicarchitect.calendar.base.compose.datepicker.state.rememberSingleDatePickerState
 import epicarchitect.calendar.base.compose.pager.state.rememberBaseCalendarPagerState
 import epicarchitect.calendar.base.todayBySystem
 import epicarchitect.calendar.compose.material3.EpicDatePicker
@@ -33,7 +36,15 @@ import kotlinx.datetime.TimeZoneContext
 @Composable
 fun DatePickerTesting(baseConfig: BaseCalendarConfig) {
     var calendarConfig by remember(baseConfig) { mutableStateOf(baseConfig) }
-    val state = rememberBaseDatePickerState()
+    var pickerVariant by remember { mutableStateOf(DatePickerVariant.Single) }
+    val singleState = rememberSingleDatePickerState()
+    val multipleState = rememberMultipleDatePickerState(maxSize = 3)
+    val rangeState = rememberRangeDatePickerState()
+    val state: BaseDatePickerState = when (pickerVariant) {
+        DatePickerVariant.Single -> singleState
+        DatePickerVariant.Multiple -> multipleState
+        DatePickerVariant.Range -> rangeState
+    }
     val calendarState = rememberBaseCalendarState()
     val today = remember { todayBySystem(TimeZoneContext.System.currentTimeZone()) }
     val pagerState = rememberBaseCalendarPagerState(
@@ -44,7 +55,10 @@ fun DatePickerTesting(baseConfig: BaseCalendarConfig) {
     TestingLayout(
         controls = {
             PagerStateControls(pagerState)
-            DatePickerStateControls(state)
+            DatePickerStateControls(
+                selected = pickerVariant,
+                onSelectedChange = { pickerVariant = it },
+            )
             TestingSection(title = "CalendarConfig") {
                 MonthCalendarConfigControls(
                     config = calendarConfig,

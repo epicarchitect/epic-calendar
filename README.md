@@ -117,15 +117,17 @@ share the same appearance.
 
 ### State
 
-Each component has a single concrete state class (no interfaces):
+Each component exposes a hoistable state:
 
 - `BaseCalendarState` owns the logical `focusedDate` and `firstDayOfWeek`.
 - `BaseCalendarPagerState` binds a `BaseCalendarState` to a `dateRange` and a Compose pager.
-- `BaseDatePickerState` owns selection mode, selected dates and selectable dates.
+- Date picker selection is represented by the `BaseDatePickerState` contract with three
+  implementations: `SingleDatePickerState`, `MultipleDatePickerState` and `RangeDatePickerState`.
 
 All expose snapshot-backed properties, so they react to changes and can be created directly in
-previews or tests. Parameters of `rememberBaseCalendarState` and `rememberBaseDatePickerState`
-describe the initial state. Later changes are made through state properties.
+previews or tests. Parameters of `rememberBaseCalendarState`, `rememberSingleDatePickerState`,
+`rememberMultipleDatePickerState` and `rememberRangeDatePickerState` describe the initial state.
+Later changes are made through state properties.
 
 `BaseCalendarPagerState` requires `calendarState.focusedDate` to be inside `dateRange`.
 
@@ -352,9 +354,7 @@ Selection state is independent from the pager. The framework has no date picker 
 explicitly.
 
 ```kotlin
-val pickerState = rememberBaseDatePickerState(
-    initialSelectionMode = BaseDatePickerState.SelectionMode.Range,
-)
+val pickerState = rememberRangeDatePickerState()
 val timeZone = TimeZoneContext.System.currentTimeZone()
 val today = remember { todayBySystem(timeZone) }
 val calendarState = rememberBaseCalendarState(
@@ -430,24 +430,23 @@ BaseCalendar(
 )
 ```
 
-### Date picker selection mode
+### Date picker selection
 
-Date picker has 3 features to pick dates:
+Date picker has three selection state types:
 
-- Single date selection
-- Multiple date selection
-- Date range selection
+- `SingleDatePickerState` — one selected date (`selectedDate`).
+- `MultipleDatePickerState` — a set of dates (`selectedDates`) with an optional `maxSize`.
+- `RangeDatePickerState` — a date range (`selectedStartDate` and `selectedEndDate`).
+
+Choose the state type when creating the picker:
 
 ```kotlin
 // import epicarchitect.calendar.compose.material3.EpicDatePicker
-val pickerState = rememberBaseDatePickerState(
-    // for range
-    initialSelectionMode = BaseDatePickerState.SelectionMode.Range,
-    // or for single date
-    // initialSelectionMode = BaseDatePickerState.SelectionMode.Single,
-    // or for multiselect
-    // initialSelectionMode = BaseDatePickerState.SelectionMode.Multiple(maxSize = 5),
-)
+val pickerState = rememberSingleDatePickerState()
+// or
+// val pickerState = rememberMultipleDatePickerState(maxSize = 5)
+// or
+// val pickerState = rememberRangeDatePickerState()
 val timeZone = TimeZoneContext.System.currentTimeZone()
 val today = remember { todayBySystem(timeZone) }
 val calendarState = rememberBaseCalendarState(
@@ -465,16 +464,18 @@ EpicDatePicker(
 )
 ```
 
-Selected dates can be obtained from `pickerState.selectedDates`. Mode and selection can be changed
-later through `pickerState.selectionMode` and `pickerState.selectedDates`. Changing the display
-does not reset selection.
+Each state stores its own selection type and exposes `selectionRanges` for rendering. Selection can
+be changed through `selectedDate` (single), `selectedDates` (multiple), or
+`setSelection(startDate, endDate)` (range). `MultipleDatePickerState` with `maxSize = null` has no
+limit; with a limit, it keeps the latest dates when the limit is reached. `RangeDatePickerState`
+validates that `startDate <= endDate`. Changing the display does not reset selection.
 
 ### Selectable dates
 
 Restrict which dates can be selected (for example, only future dates):
 
 ```kotlin
-val pickerState = rememberBaseDatePickerState(
+val pickerState = rememberSingleDatePickerState(
     initialSelectableDates = object : SelectableDates {
         override fun isSelectableDate(date: LocalDate): Boolean = date >= today
     },
@@ -486,7 +487,7 @@ EpicDatePicker(
 ```
 
 Non-selectable dates are rendered semi-transparent by the Material 3 defaults, and clicks on them
-are ignored by `BaseDatePickerState`.
+are ignored by the picker states.
 
 ### Draw ranges
 
@@ -598,7 +599,7 @@ EpicCalendarPager(
     config = appConfig,
 )
 EpicDatePicker(
-    state = rememberBaseDatePickerState(),
+    state = rememberSingleDatePickerState(),
     calendarState = rememberBaseCalendarPagerState(
         dateRange = remember { defaultEpicCalendarPagerDateRange(today) },
     ),
@@ -622,6 +623,10 @@ The public API is date-based:
 - `ranges` and `rangeColor` became one `ranges: BaseCalendarRanges?` parameter.
 - `onDayOfWeekClick` was removed; make the `dayOfWeekContent` slot clickable when needed.
 - `BaseDatePickerState` no longer owns a pager. Pass `calendarState` separately to `EpicDatePicker`.
+- `BaseDatePickerState.SelectionMode` and `rememberBaseDatePickerState` were replaced by
+  `SingleDatePickerState`, `MultipleDatePickerState` and `RangeDatePickerState` with
+  `rememberSingleDatePickerState`, `rememberMultipleDatePickerState` and
+  `rememberRangeDatePickerState`.
 - `EpicMonthCalendarDefaults` was replaced by `EpicCalendarDefaults`.
 - `defaultEpicCalendarPagerMonthRange()` was replaced by `defaultEpicCalendarPagerDateRange(today)`.
 - `EpicCalendarMode` is public and `BaseCalendarState.mode` can switch between date-grid modes.
