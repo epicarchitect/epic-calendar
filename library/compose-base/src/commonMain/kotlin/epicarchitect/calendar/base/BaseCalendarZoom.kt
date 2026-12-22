@@ -1,8 +1,13 @@
 package epicarchitect.calendar.base
 
+import androidx.compose.animation.core.Easing
+import androidx.compose.animation.core.FastOutSlowInEasing
+
 data class BaseCalendarZoom(
     val modes: List<EpicCalendarMode>,
-    val pinchEnabled: Boolean,
+    val animationDurationMillis: Int,
+    val animationEasing: Easing,
+    val animationScale: Float,
 ) {
     init {
         require(modes.isNotEmpty()) {
@@ -11,12 +16,20 @@ data class BaseCalendarZoom(
         require(modes.distinct().size == modes.size) {
             "zoom modes must not contain duplicates"
         }
+        require(animationDurationMillis >= 0) {
+            "animationDurationMillis must be >= 0"
+        }
+        require(animationScale >= 0f && animationScale < 1f) {
+            "animationScale must be in [0, 1)"
+        }
     }
 }
 
 fun defaultBaseCalendarZoom(): BaseCalendarZoom = BaseCalendarZoom(
     modes = DefaultZoomModes,
-    pinchEnabled = true,
+    animationDurationMillis = DefaultZoomAnimationDurationMillis,
+    animationEasing = DefaultZoomAnimationEasing,
+    animationScale = DefaultZoomAnimationScale,
 )
 
 private val DefaultZoomModes = listOf(
@@ -27,23 +40,12 @@ private val DefaultZoomModes = listOf(
     EpicCalendarMode.Days(1),
 )
 
-internal fun nextZoomMode(
-    current: EpicCalendarMode,
-    zoomIn: Boolean,
-    modes: List<EpicCalendarMode>,
-): EpicCalendarMode? {
-    val currentRank = current.zoomRank()
-    return if (zoomIn) {
-        modes.filter { it.zoomRank() > currentRank }
-            .minByOrNull { it.zoomRank() }
-    } else {
-        modes.filter { it.zoomRank() < currentRank }
-            .maxByOrNull { it.zoomRank() }
-    }
-}
-
 internal fun EpicCalendarMode.zoomRank(): Float = when (this) {
     EpicCalendarMode.Month -> 0f
     is EpicCalendarMode.Weeks -> 1f + 1f / count
     is EpicCalendarMode.Days -> 3f + 1f / count
 }
+
+private const val DefaultZoomAnimationDurationMillis = 360
+private const val DefaultZoomAnimationScale = 0.1f
+private val DefaultZoomAnimationEasing: Easing = FastOutSlowInEasing

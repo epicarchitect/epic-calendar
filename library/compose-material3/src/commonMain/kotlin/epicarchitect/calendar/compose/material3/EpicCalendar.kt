@@ -27,7 +27,6 @@ import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarTimeline
 import epicarchitect.calendar.base.compose.calendar.rememberBaseTimelineConfig
 import epicarchitect.calendar.base.compose.datepicker.state.BaseDatePickerState
 import epicarchitect.calendar.base.defaultBaseCalendarDateRange
-import epicarchitect.calendar.base.defaultBaseCalendarZoom
 import epicarchitect.calendar.base.localDateTimeBySystem
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -87,7 +86,7 @@ fun EpicCalendar(
     },
     state: BaseCalendarState = rememberDefaultEpicCalendarState(now),
     userScrollEnabled: Boolean = true,
-    zoom: EpicCalendarZoom = remember { defaultBaseCalendarZoom() },
+    zoom: EpicCalendarZoom? = null,
     config: BaseCalendarConfig = rememberBaseCalendarConfig(),
     selection: EpicCalendarSelection? = null,
     dayContent: BaseDayContent = remember(selection) { defaultEpicDayContent(selection) },

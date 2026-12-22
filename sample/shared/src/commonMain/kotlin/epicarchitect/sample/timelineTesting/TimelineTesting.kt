@@ -21,13 +21,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import epicarchitect.calendar.base.BaseCalendarZoom
 import epicarchitect.calendar.base.EpicCalendarMode
 import epicarchitect.calendar.base.TimelineEvent
 import epicarchitect.calendar.base.TimelineEventSegment
 import epicarchitect.calendar.base.compose.calendar.BaseTimeSelectionState
 import epicarchitect.calendar.base.compose.calendar.defaultBaseTimelineConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
+import epicarchitect.calendar.base.defaultBaseCalendarZoom
 import epicarchitect.calendar.base.localDateTimeBySystem
 import epicarchitect.calendar.compose.material3.EpicCalendar
 import epicarchitect.calendar.compose.material3.EpicCalendarZoomSwitcher
@@ -76,13 +76,12 @@ fun TimelineTesting(
     var selectedEvent by remember { mutableStateOf<EpicTimelineEvent?>(null) }
     val timeSelection = remember { BaseTimeSelectionState() }
     val zoom = remember {
-        BaseCalendarZoom(
+        defaultBaseCalendarZoom().copy(
             modes = listOf(
                 EpicCalendarMode.Weeks(1),
                 EpicCalendarMode.Days(3),
                 EpicCalendarMode.Days(1),
             ),
-            pinchEnabled = true,
         )
     }
     val timeline = rememberEpicCalendarTimeline(

@@ -1,13 +1,10 @@
 package epicarchitect.calendar.base
 
 import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertNull
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class EpicCalendarModeZoomTest {
-
-    private val modes = defaultBaseCalendarZoom().modes
 
     @Test
     fun zoomRankOrdersModesFromMonthToSingleDay() {
@@ -18,27 +15,15 @@ class EpicCalendarModeZoomTest {
     }
 
     @Test
-    fun nextZoomModeWalksCalendarLadderInBothDirections() {
-        assertEquals(EpicCalendarMode.Weeks(2), nextZoomMode(EpicCalendarMode.Month, true, modes))
-        assertEquals(EpicCalendarMode.Weeks(1), nextZoomMode(EpicCalendarMode.Weeks(2), true, modes))
-        assertEquals(EpicCalendarMode.Days(3), nextZoomMode(EpicCalendarMode.Weeks(1), true, modes))
-        assertEquals(EpicCalendarMode.Days(1), nextZoomMode(EpicCalendarMode.Days(3), true, modes))
-        assertNull(nextZoomMode(EpicCalendarMode.Days(1), true, modes))
-
-        assertEquals(EpicCalendarMode.Days(3), nextZoomMode(EpicCalendarMode.Days(1), false, modes))
-        assertEquals(EpicCalendarMode.Weeks(1), nextZoomMode(EpicCalendarMode.Days(3), false, modes))
-        assertEquals(EpicCalendarMode.Weeks(2), nextZoomMode(EpicCalendarMode.Weeks(1), false, modes))
-        assertEquals(EpicCalendarMode.Month, nextZoomMode(EpicCalendarMode.Weeks(2), false, modes))
-        assertNull(nextZoomMode(EpicCalendarMode.Month, false, modes))
-    }
-
-    @Test
-    fun nextZoomModeSnapsCustomCountsToNearestLadderStep() {
-        assertEquals(EpicCalendarMode.Weeks(2), nextZoomMode(EpicCalendarMode.Weeks(5), true, modes))
-        assertEquals(EpicCalendarMode.Month, nextZoomMode(EpicCalendarMode.Weeks(5), false, modes))
-        assertEquals(EpicCalendarMode.Days(3), nextZoomMode(EpicCalendarMode.Days(5), true, modes))
-        assertEquals(EpicCalendarMode.Weeks(1), nextZoomMode(EpicCalendarMode.Days(5), false, modes))
-        assertEquals(EpicCalendarMode.Days(1), nextZoomMode(EpicCalendarMode.Days(2), true, modes))
-        assertEquals(EpicCalendarMode.Days(3), nextZoomMode(EpicCalendarMode.Days(2), false, modes))
+    fun zoomConfigRequiresValidAnimationSettings() {
+        assertFailsWith<IllegalArgumentException> {
+            defaultBaseCalendarZoom().copy(animationDurationMillis = -1)
+        }
+        assertFailsWith<IllegalArgumentException> {
+            defaultBaseCalendarZoom().copy(animationScale = -0.1f)
+        }
+        assertFailsWith<IllegalArgumentException> {
+            defaultBaseCalendarZoom().copy(animationScale = 1f)
+        }
     }
 }

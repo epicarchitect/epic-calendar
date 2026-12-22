@@ -152,23 +152,23 @@ In `Month` and `Weeks(2)` the timeline section is simply hidden.
 `userScrollEnabled = false` disables user gestures but keeps the same state: programmatic changes of
 `focusedDate` and `scrollToDate` still navigate between pages.
 
-Mode changes animate with a zoom-style transition around the gesture center and focus the date
-under that center. Two-finger pinch gestures switch modes like zoom in/out: spread fingers to
-move toward `Days(1)`, pinch to move toward `Month`. The default ladder is `Month`, `Weeks(2)`,
-`Weeks(1)`, `Days(3)`, `Days(1)`.
-
-Zoom behavior is configured with an explicit `BaseCalendarZoom` / `EpicCalendarZoom` object:
+Mode changes animate with a zoom-style transition. The animation is opt-in: pass an explicit
+`BaseCalendarZoom` / `EpicCalendarZoom` config; when `zoom` is omitted (`null`), mode changes
+switch without animation. The default ladder is `Month`, `Weeks(2)`, `Weeks(1)`, `Days(3)`,
+`Days(1)`.
 
 ```kotlin
 val zoom = remember {
-    EpicCalendarZoom(
+    defaultBaseCalendarZoom().copy(
         modes = listOf(
             EpicCalendarMode.Month,
             EpicCalendarMode.Weeks(1),
             EpicCalendarMode.Days(3),
             EpicCalendarMode.Days(1),
         ),
-        pinchEnabled = true,
+        animationDurationMillis = 360,
+        animationEasing = FastOutSlowInEasing,
+        animationScale = 0.1f,
     )
 }
 
@@ -183,9 +183,11 @@ EpicCalendar(
 )
 ```
 
-`modes` defines the zoom ladder and `pinchEnabled` controls the two-finger gesture. The Material 3
-switcher can be placed anywhere around the calendar, while base users can drive `state.mode`
-directly or render their own control from `zoom.modes`.
+`modes` defines the zoom ladder. `animationDurationMillis`, `animationEasing` and
+`animationScale` tune the mode transition; entering and exiting content scale around
+`1 ± animationScale`. `defaultBaseCalendarZoom()` returns the default ladder with the default
+animation settings. The Material 3 switcher can be placed anywhere around the calendar, while base
+users can drive `state.mode` directly or render their own control from `zoom.modes`.
 
 Navigation is available through suspend functions:
 
@@ -311,8 +313,7 @@ Timeline behavior:
 - all-day events are rendered in a separate lane
 - `now` drives today highlighting and the timeline current-time indicator; pass a fixed `LocalDateTime` in previews/tests
 - `timeScrollState` and `initialScrollTime` control the vertical time position
-- mode changes and two-finger pinch zoom animate between day, three-day and week views and focus
-  the date under the gesture
+- mode changes animate between day, three-day and week views when zoom is configured
 - the timeline section is hidden for `Month` and `Weeks(2)`
 - dynamic data can be read inside slots; the `now` provider is read only by the current-time indicator, so ticking it does not recompose the whole timeline
 
@@ -525,8 +526,8 @@ The public API is date-based and has one calendar component per layer:
 - `EpicDatePickerDefaults` was replaced by `EpicSelectionDefaults`.
 - `defaultEpicCalendarPagerDateRange` was replaced by `defaultBaseCalendarDateRange`.
 - Time selection is available through `BaseTimeSelectionState` inside the timeline feature.
-- Zoom modes and pinch behavior are configured through `BaseCalendarZoom` / `EpicCalendarZoom`, and
-  Material 3 provides `EpicCalendarZoomSwitcher`.
+- Zoom is opt-in and configured through `BaseCalendarZoom` / `EpicCalendarZoom` (mode ladder and
+  transition animation); Material 3 provides `EpicCalendarZoomSwitcher`.
 
 ### On roadmap
 

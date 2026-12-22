@@ -17,12 +17,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import epicarchitect.calendar.base.BaseCalendarZoom
 import epicarchitect.calendar.base.EpicCalendarPage
-import epicarchitect.calendar.base.defaultBaseCalendarZoom
 import epicarchitect.calendar.base.localDateTimeBySystem
 import epicarchitect.calendar.base.supportsTimeline
 import kotlinx.datetime.LocalDate
@@ -43,14 +39,12 @@ fun BaseCalendar(
         localDateTimeBySystem(TimeZoneContext.System.currentTimeZone())
     },
     userScrollEnabled: Boolean = true,
-    zoom: BaseCalendarZoom = defaultBaseCalendarZoom(),
+    zoom: BaseCalendarZoom? = null,
     config: BaseCalendarConfig = rememberBaseCalendarConfig(),
     ranges: BaseCalendarRangesContent = { null },
     onDayClick: ((LocalDate) -> Unit)? = null,
     timeline: BaseCalendarTimeline? = null,
 ) {
-    val density = LocalDensity.current
-    val layoutDirection = LocalLayoutDirection.current
     val currentNow = rememberUpdatedState(now)
     val nowProvider = remember { { currentNow.value } }
     val today = remember { derivedStateOf { currentNow.value.date } }.value
@@ -71,27 +65,6 @@ fun BaseCalendar(
         target = state,
         modeOf = { it.mode },
         zoom = zoom,
-        onModeChange = { nextMode, gesturePosition, size ->
-            val layoutWidth = size.width.toFloat()
-            val (pageIndex, pageXFraction) = state.pagePositionAt(
-                xFraction = gesturePosition.x / layoutWidth,
-            )
-            val page = state.mapping.pageAt(
-                index = pageIndex,
-                fixedSixWeekGrid = config.fixedSixWeekGrid,
-            )
-            state.focusedDate = page.dateAt(
-                position = Offset(
-                    x = pageXFraction * layoutWidth,
-                    y = gesturePosition.y,
-                ),
-                layoutWidth = layoutWidth,
-                config = config,
-                density = density,
-                layoutDirection = layoutDirection,
-            )
-            state.mode = nextMode
-        },
     ) { targetState ->
         key(targetState.pagerState) {
             HorizontalPager(
