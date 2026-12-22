@@ -1,11 +1,20 @@
 import com.android.build.api.dsl.ApplicationExtension
 import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget
+import com.android.build.api.dsl.Lint
 import org.gradle.api.plugins.ExtensionAware
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
 fun moduleNamespace() = "epicarchitect.calendar." + project.name.replace('-', '.')
 
+fun Lint.configureProjectLint() {
+    warningsAsErrors = true
+    checkDependencies = true
+    disable.addAll(listOf("GradleDependency", "NewerVersionAvailable"))
+}
+
 pluginManager.withPlugin("com.android.kotlin.multiplatform.library") {
+    pluginManager.apply("com.android.lint")
+
     extensions.configure<KotlinMultiplatformExtension> {
         (this as ExtensionAware).extensions.configure<KotlinMultiplatformAndroidLibraryTarget>("android") {
             namespace = moduleNamespace()
@@ -15,7 +24,14 @@ pluginManager.withPlugin("com.android.kotlin.multiplatform.library") {
                 }
             }
             minSdk = Constants.androidMinSdk
+            lint {
+                configureProjectLint()
+            }
         }
+    }
+
+    extensions.configure<Lint>("lint") {
+        configureProjectLint()
     }
 }
 
@@ -31,6 +47,9 @@ pluginManager.withPlugin("com.android.application") {
             applicationId = moduleNamespace()
             minSdk = Constants.androidMinSdk
             targetSdk = Constants.androidCompileSdk
+        }
+        lint {
+            configureProjectLint()
         }
     }
 }
