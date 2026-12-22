@@ -3,6 +3,8 @@ package epicarchitect.calendar.base.compose.calendar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import epicarchitect.calendar.base.CalendarZoomModes
 import epicarchitect.calendar.base.calculateEpicCalendarPage
 import epicarchitect.calendar.base.todayBySystem
@@ -25,6 +27,8 @@ fun BaseCalendar(
     val focusedDate = state.focusedDate
     val firstDayOfWeek = state.firstDayOfWeek
     val mode = state.mode
+    val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
     val page = remember(
         focusedDate,
         firstDayOfWeek,
@@ -43,7 +47,16 @@ fun BaseCalendar(
         target = mode to page,
         modeOf = { it.first },
         zoomModes = CalendarZoomModes,
-        onModeChange = { state.mode = it },
+        onModeChange = { nextMode, gesturePosition, size ->
+            state.focusedDate = page.dateAt(
+                position = gesturePosition,
+                layoutWidth = size.width.toFloat(),
+                config = config,
+                density = density,
+                layoutDirection = layoutDirection,
+            )
+            state.mode = nextMode
+        },
     ) { [_, targetPage] ->
         BaseCalendarPageLayout(
             page = targetPage,

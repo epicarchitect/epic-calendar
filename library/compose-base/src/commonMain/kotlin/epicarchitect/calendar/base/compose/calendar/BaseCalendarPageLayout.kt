@@ -14,6 +14,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import epicarchitect.calendar.base.EpicCalendarPage
 import epicarchitect.calendar.base.calculateEpicRangeInfo
 import epicarchitect.calendar.base.compose.ranges.drawBaseRanges
@@ -71,6 +74,48 @@ internal fun BaseCalendarPageLayout(
             )
         }
     }
+}
+
+internal fun EpicCalendarPage.dateAt(
+    position: Offset,
+    layoutWidth: Float,
+    config: BaseCalendarConfig,
+    density: Density,
+    layoutDirection: LayoutDirection,
+): LocalDate {
+    val paddingLeft = with(density) {
+        config.contentPadding.calculateLeftPadding(layoutDirection).toPx()
+    }
+    val paddingRight = with(density) {
+        config.contentPadding.calculateRightPadding(layoutDirection).toPx()
+    }
+    val contentWidth = layoutWidth - paddingLeft - paddingRight
+    val visualColumn = ((position.x - paddingLeft) / contentWidth * columnCount)
+        .toInt()
+        .coerceIn(minimumValue = 0, maximumValue = columnCount - 1)
+    val column = if (layoutDirection == LayoutDirection.Rtl) {
+        columnCount - 1 - visualColumn
+    } else {
+        visualColumn
+    }
+
+    val rowsTop = with(density) {
+        val paddingTop = config.contentPadding.calculateTopPadding().toPx()
+        val headerHeight = if (config.displayDaysOfWeek) {
+            config.dayOfWeekViewHeight.toPx() + config.rowsSpacerHeight.toPx()
+        } else {
+            0f
+        }
+        paddingTop + headerHeight
+    }
+    val rowStep = with(density) {
+        (config.dayViewHeight + config.rowsSpacerHeight).toPx()
+    }
+    val row = ((position.y - rowsTop) / rowStep)
+        .toInt()
+        .coerceIn(minimumValue = 0, maximumValue = rows.lastIndex)
+
+    return rows[row][column]
 }
 
 @Composable

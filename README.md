@@ -143,10 +143,10 @@ calendarState.mode = EpicCalendarMode.Days(3)
 `BaseCalendar` and `BaseCalendarPager` rebuild their pages around the same `focusedDate`. Pager mapping is
 recreated when a mode changes; visual config changes do not reset navigation.
 
-Mode changes animate with a zoom-style transition around the gesture center. Two-finger pinch
-gestures switch modes like zoom in/out: spread fingers to move toward `Days(1)`, pinch to move
-toward `Month`. The calendar ladder is `Month`, `Weeks(2)`, `Weeks(1)`, `Days(3)`, `Days(1)`.
-The timeline uses `Weeks(1)`, `Days(3)`, `Days(1)`.
+Mode changes animate with a zoom-style transition around the gesture center and focus the date
+under that center. Two-finger pinch gestures switch modes like zoom in/out: spread fingers to
+move toward `Days(1)`, pinch to move toward `Month`. The calendar ladder is `Month`, `Weeks(2)`,
+`Weeks(1)`, `Days(3)`, `Days(1)`. The timeline uses `Weeks(1)`, `Days(3)`, `Days(1)`.
 
 ### Custom day cells
 
@@ -341,7 +341,8 @@ Timeline behavior:
 - all-day events are rendered in a separate sticky lane
 - `now` controls the current-time indicator; pass a fixed value in previews/tests
 - `scrollToTime` can move the shared vertical time position programmatically
-- mode changes and two-finger pinch zoom animate between day, three-day and week views
+- mode changes and two-finger pinch zoom animate between day, three-day and week views and focus
+  the date under the gesture
 
 The framework component is `BaseTimelinePager`. It defines layout, scrolling, event clipping and
 overlap geometry, while `eventContent`, `dayHeaderContent` and `timeLabelContent` define all visible

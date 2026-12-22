@@ -12,6 +12,7 @@ import epicarchitect.calendar.base.EpicCalendarPageMapping
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarState
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
 import kotlinx.datetime.LocalDate
+import kotlin.math.floor
 
 @Stable
 @OptIn(ExperimentalFoundationApi::class)
@@ -64,6 +65,16 @@ class BaseCalendarPagerState internal constructor(
 
         pagerState.animateScrollToPage(targetIndex)
         syncFocusedDate(targetIndex)
+    }
+
+    internal fun pagePositionAt(xFraction: Float): Pair<Int, Float> {
+        val position = pagerState.currentPage + pagerState.currentPageOffsetFraction + xFraction
+        val pageIndex = floor(position).toInt()
+            .coerceIn(minimumValue = 0, maximumValue = mapping.pageCount - 1)
+        val pageFraction = (position - pageIndex)
+            .coerceIn(minimumValue = 0f, maximumValue = 1f)
+
+        return pageIndex to pageFraction
     }
 
     fun syncFocusedDate(settledPage: Int) {

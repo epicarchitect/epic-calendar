@@ -10,6 +10,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import epicarchitect.calendar.base.CalendarZoomModes
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarPageLayout
@@ -17,6 +20,7 @@ import epicarchitect.calendar.base.compose.calendar.BaseCalendarRanges
 import epicarchitect.calendar.base.compose.calendar.BaseDayContent
 import epicarchitect.calendar.base.compose.calendar.BaseDayOfWeekContent
 import epicarchitect.calendar.base.compose.calendar.ModeZoomTransition
+import epicarchitect.calendar.base.compose.calendar.dateAt
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarConfig
 import epicarchitect.calendar.base.compose.pager.state.BaseCalendarPagerState
 import epicarchitect.calendar.base.todayBySystem
@@ -37,6 +41,9 @@ fun BaseCalendarPager(
     ranges: BaseCalendarRanges? = null,
     onDayClick: ((LocalDate) -> Unit)? = null,
 ) {
+    val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
+
     LaunchedEffect(state) {
         snapshotFlow { state.pagerState.settledPage }
             .collect(state::syncFocusedDate)
@@ -46,7 +53,27 @@ fun BaseCalendarPager(
         target = state,
         modeOf = { it.calendarState.mode },
         zoomModes = CalendarZoomModes,
-        onModeChange = { state.calendarState.mode = it },
+        onModeChange = { nextMode, gesturePosition, size ->
+            val layoutWidth = size.width.toFloat()
+            val (pageIndex, pageXFraction) = state.pagePositionAt(
+                xFraction = gesturePosition.x / layoutWidth,
+            )
+            val page = state.mapping.pageAt(
+                index = pageIndex,
+                fixedSixWeekGrid = config.fixedSixWeekGrid,
+            )
+            state.calendarState.focusedDate = page.dateAt(
+                position = Offset(
+                    x = pageXFraction * layoutWidth,
+                    y = gesturePosition.y,
+                ),
+                layoutWidth = layoutWidth,
+                config = config,
+                density = density,
+                layoutDirection = layoutDirection,
+            )
+            state.calendarState.mode = nextMode
+        },
     ) { targetState ->
         key(targetState.pagerState) {
             HorizontalPager(

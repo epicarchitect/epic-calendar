@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.IntSize
 import epicarchitect.calendar.base.EpicCalendarMode
 import epicarchitect.calendar.base.nextZoomMode
 import epicarchitect.calendar.base.zoomRank
@@ -32,7 +33,7 @@ internal fun <T> ModeZoomTransition(
     target: T,
     modeOf: (T) -> EpicCalendarMode,
     zoomModes: List<EpicCalendarMode>,
-    onModeChange: (EpicCalendarMode) -> Unit,
+    onModeChange: (EpicCalendarMode, gesturePosition: Offset, size: IntSize) -> Unit,
     content: @Composable (T) -> Unit,
 ) {
     val currentMode by rememberUpdatedState(modeOf(target))
@@ -64,7 +65,9 @@ internal fun <T> ModeZoomTransition(
                         current = currentMode,
                         zoomIn = zoomIn,
                         modes = zoomModes,
-                    )?.let(currentOnModeChange)
+                    )?.let { mode ->
+                        currentOnModeChange(mode, centroid, size)
+                    }
                 }
                 zoomOrigin = TransformOrigin.Center
             }

@@ -120,6 +120,44 @@ class BaseCalendarPagerStateTest {
     }
 
     @Test
+    fun pagePositionAtMapsViewportFractionWithCurrentPageOffset() {
+        val mapping = EpicCalendarPageMapping(
+            dateRange = LocalDate(2024, 1, 1)..LocalDate(2024, 12, 31),
+            mode = EpicCalendarMode.Month,
+            firstDayOfWeek = DayOfWeek.MONDAY,
+        )
+        val samePage = BaseCalendarPagerState(
+            mapping = mapping,
+            calendarState = calendarState(
+                focusedDate = LocalDate(2024, 2, 15),
+                initialMode = EpicCalendarMode.Month,
+            ),
+            pagerState = PagerState(
+                currentPage = 5,
+                currentPageOffsetFraction = 0.25f,
+                pageCount = { mapping.pageCount },
+            ),
+        )
+        assertEquals(5 to 0.25f, samePage.pagePositionAt(0f))
+        assertEquals(5 to 0.75f, samePage.pagePositionAt(0.5f))
+        assertEquals(6 to 0.125f, samePage.pagePositionAt(0.875f))
+
+        val previousPage = BaseCalendarPagerState(
+            mapping = mapping,
+            calendarState = calendarState(
+                focusedDate = LocalDate(2024, 2, 15),
+                initialMode = EpicCalendarMode.Month,
+            ),
+            pagerState = PagerState(
+                currentPage = 5,
+                currentPageOffsetFraction = -0.25f,
+                pageCount = { mapping.pageCount },
+            ),
+        )
+        assertEquals(4 to 0.75f, previousPage.pagePositionAt(0f))
+    }
+
+    @Test
     fun syncFocusedDateMovesFocusUsingMapping() {
         val dateRange = LocalDate(2024, 1, 1)..LocalDate(2024, 12, 31)
         val calendarState = calendarState(

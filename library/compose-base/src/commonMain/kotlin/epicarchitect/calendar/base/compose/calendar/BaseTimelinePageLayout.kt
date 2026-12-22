@@ -23,7 +23,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import epicarchitect.calendar.base.TimelineDayLayout
 import epicarchitect.calendar.base.TimelineEvent
@@ -122,6 +124,28 @@ internal fun BaseTimelinePageLayout(
             }
         }
     }
+}
+
+internal fun List<LocalDate>.timelineDateAt(
+    x: Float,
+    layoutWidth: Float,
+    config: BaseTimelineConfig,
+    density: Density,
+    layoutDirection: LayoutDirection,
+): LocalDate {
+    val axisWidth = with(density) { config.timeAxisWidth.toPx() }
+    val contentWidth = layoutWidth - axisWidth
+    val contentStart = if (layoutDirection == LayoutDirection.Rtl) 0f else axisWidth
+    val visualColumn = ((x - contentStart) / contentWidth * size)
+        .toInt()
+        .coerceIn(minimumValue = 0, maximumValue = lastIndex)
+    val column = if (layoutDirection == LayoutDirection.Rtl) {
+        lastIndex - visualColumn
+    } else {
+        visualColumn
+    }
+
+    return this[column]
 }
 
 @Composable

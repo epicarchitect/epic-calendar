@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import epicarchitect.calendar.base.TimelineEvent
 import epicarchitect.calendar.base.TimelineZoomModes
 import epicarchitect.calendar.base.isSupportedTimelineMode
@@ -35,6 +36,7 @@ fun BaseTimelinePager(
         "Timeline supports Days(1..7) and Weeks(1) modes"
     }
     val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
     val timeScrollState = state.timeScrollState
 
     LaunchedEffect(state) {
@@ -54,7 +56,24 @@ fun BaseTimelinePager(
         target = state,
         modeOf = { it.calendarState.mode },
         zoomModes = TimelineZoomModes,
-        onModeChange = { state.calendarState.mode = it },
+        onModeChange = { nextMode, gesturePosition, size ->
+            val layoutWidth = size.width.toFloat()
+            val (pageIndex, pageXFraction) = state.pagerState.pagePositionAt(
+                xFraction = gesturePosition.x / layoutWidth,
+            )
+            val dates = state.pagerState.mapping.pageAt(
+                index = pageIndex,
+                fixedSixWeekGrid = false,
+            ).rows.flatten()
+            state.calendarState.focusedDate = dates.timelineDateAt(
+                x = pageXFraction * layoutWidth,
+                layoutWidth = layoutWidth,
+                config = config,
+                density = density,
+                layoutDirection = layoutDirection,
+            )
+            state.calendarState.mode = nextMode
+        },
     ) { targetState ->
         key(targetState.pagerState.pagerState) {
             HorizontalPager(
