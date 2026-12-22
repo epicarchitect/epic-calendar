@@ -7,21 +7,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import epicarchitect.calendar.base.compose.month.config.BaseMonthCalendarConfig
-import epicarchitect.calendar.base.compose.month.config.rememberBaseMonthCalendarConfig
-import epicarchitect.calendar.base.compose.pager.state.BaseCalendarPagerState
-import epicarchitect.calendar.base.compose.pager.state.rememberBaseCalendarPagerState
-import epicarchitect.calendar.base.todayBySystem
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.YearMonth
-import kotlinx.datetime.yearMonth
 
 @Stable
 class BaseDatePickerState(
     selectedDates: List<LocalDate>,
     selectionMode: SelectionMode,
     selectableDates: SelectableDates,
-    val pagerState: BaseCalendarPagerState,
 ) {
     private var _selectionMode by mutableStateOf(selectionMode)
 
@@ -128,26 +120,14 @@ private fun trimmedDateSelection(
 
 @Composable
 fun rememberBaseDatePickerState(
-    monthRange: ClosedRange<YearMonth>,
-    initialMonth: YearMonth = remember { todayBySystem().yearMonth },
     initialSelectedDates: List<LocalDate> = emptyList(),
     initialSelectionMode: BaseDatePickerState.SelectionMode =
         BaseDatePickerState.SelectionMode.Single,
     initialSelectableDates: SelectableDates = SelectableDates.All,
-    monthConfig: BaseMonthCalendarConfig = rememberBaseMonthCalendarConfig(),
-): BaseDatePickerState {
-    val pagerState = rememberBaseCalendarPagerState(
-        monthRange = monthRange,
-        initialMonth = initialMonth,
-        monthConfig = monthConfig,
+): BaseDatePickerState = remember {
+    BaseDatePickerState(
+        selectedDates = initialSelectedDates,
+        selectionMode = initialSelectionMode,
+        selectableDates = initialSelectableDates,
     )
-
-    return remember(pagerState) {
-        BaseDatePickerState(
-            selectedDates = initialSelectedDates,
-            selectionMode = initialSelectionMode,
-            selectableDates = initialSelectableDates,
-            pagerState = pagerState,
-        )
-    }
 }

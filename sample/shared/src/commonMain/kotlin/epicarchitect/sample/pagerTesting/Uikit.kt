@@ -10,24 +10,32 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
 import epicarchitect.calendar.base.compose.pager.state.BaseCalendarPagerState
 import epicarchitect.calendar.base.compose.pager.state.rememberBaseCalendarPagerState
 import epicarchitect.sample.Button
 import epicarchitect.sample.TestingSection
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
-import kotlinx.datetime.YearMonth
+import kotlinx.datetime.yearMonth
 
-private val PreviewMonth = YearMonth(year = 2026, month = Month.DECEMBER)
-private val PreviewMonthRange = YearMonth(year = 2026, month = Month.JANUARY)..PreviewMonth
+private const val MonthsPerYear = 12
+
+private val PreviewFocusedDate = LocalDate(year = 2026, month = Month.DECEMBER, day = 1)
+private val PreviewDateRangeStart = LocalDate(year = 2026, month = Month.JANUARY, day = 1)
+private val PreviewDateRangeEnd = LocalDate(year = 2026, month = Month.DECEMBER, day = 31)
+private val PreviewDateRange = PreviewDateRangeStart..PreviewDateRangeEnd
 
 @Composable
 fun PagerStateControls(
     state: BaseCalendarPagerState,
     modifier: Modifier = Modifier,
 ) {
+    val currentMonth = state.currentRange.start.yearMonth
+
     TestingSection(
         modifier = modifier,
-        title = "currentMonth: " + state.currentMonth.year.toString() + " " + state.currentMonth.month.name,
+        title = "currentRange: ${currentMonth.year} ${currentMonth.month.name}",
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -35,28 +43,28 @@ fun PagerStateControls(
         ) {
             Button(
                 onClick = {
-                    state.scrollMonths(-1)
+                    state.scrollPages(-1)
                 },
                 text = "-1 month",
             )
 
             Button(
                 onClick = {
-                    state.scrollMonths(1)
+                    state.scrollPages(1)
                 },
                 text = "+1 month",
             )
 
             Button(
                 onClick = {
-                    state.scrollYears(-1)
+                    state.scrollPages(-MonthsPerYear)
                 },
                 text = "-1 year",
             )
 
             Button(
                 onClick = {
-                    state.scrollYears(1)
+                    state.scrollPages(MonthsPerYear)
                 },
                 text = "+1 year",
             )
@@ -71,8 +79,10 @@ private fun PagerStateControlsPreview() {
         Column(modifier = Modifier.padding(16.dp)) {
             PagerStateControls(
                 state = rememberBaseCalendarPagerState(
-                    monthRange = PreviewMonthRange,
-                    initialMonth = PreviewMonth,
+                    dateRange = PreviewDateRange,
+                    calendarState = rememberBaseCalendarState(
+                        initialFocusedDate = PreviewFocusedDate,
+                    ),
                 ),
             )
         }

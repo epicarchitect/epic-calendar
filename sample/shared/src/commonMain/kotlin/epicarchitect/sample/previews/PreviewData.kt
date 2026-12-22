@@ -2,12 +2,12 @@ package epicarchitect.sample.previews
 
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
-import kotlinx.datetime.YearMonth
 
-internal val previewMonth = YearMonth(year = 2026, month = Month.DECEMBER)
+internal val previewFocusedDate = LocalDate(year = 2026, month = Month.DECEMBER, day = 1)
 internal val previewToday = LocalDate(year = 2026, month = 12, day = 20)
-internal val previewMonthRange =
-    YearMonth(year = 2026, month = Month.JUNE)..YearMonth(year = 2027, month = Month.MAY)
+private val previewDateRangeStart = LocalDate(year = 2026, month = Month.JUNE, day = 1)
+private val previewDateRangeEnd = LocalDate(year = 2027, month = Month.MAY, day = 31)
+internal val previewDateRange = previewDateRangeStart..previewDateRangeEnd
 
 internal val previewRanges = listOf(
     LocalDate(year = 2026, month = 12, day = 1)..LocalDate(year = 2026, month = 12, day = 1),

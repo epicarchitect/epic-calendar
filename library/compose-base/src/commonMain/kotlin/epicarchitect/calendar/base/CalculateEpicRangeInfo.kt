@@ -1,129 +1,44 @@
 package epicarchitect.calendar.base
 
-import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.yearMonth
+import kotlinx.datetime.daysUntil
 
 fun calculateEpicRangeInfo(
-    displayDaysOfAdjacentMonths: Boolean,
-    gridInfo: EpicCalendarGridInfo,
+    displayOutsideDays: Boolean,
+    page: EpicCalendarPage,
     startDate: LocalDate,
     endDate: LocalDate,
-    firstDayOfWeek: DayOfWeek,
 ): EpicRangeInfo? {
-    val startDateOfGrid = if (displayDaysOfAdjacentMonths) {
-        gridInfo.dateMatrix.first().first()
-    } else {
-        gridInfo.currentMonth.firstDay
-    }
-    val endDateOfGrid = if (displayDaysOfAdjacentMonths) {
-        gridInfo.dateMatrix.last().last()
-    } else {
-        gridInfo.currentMonth.lastDay
-    }
+    val visibleStartDate = if (displayOutsideDays) page.firstDate else page.currentRange.start
+    val visibleEndDate = if (displayOutsideDays) page.lastDate else page.currentRange.endInclusive
 
-    if (startDate > endDateOfGrid || endDate < startDateOfGrid) return null
+    if (startDate > visibleEndDate || endDate < visibleStartDate) return null
 
-    val startGridOffset = if (displayDaysOfAdjacentMonths) {
-        0
-    } else {
-        startDateOfGrid.dayOfWeek.index(firstDayOfWeek)
-    }
-
-    val isStartInGrid = startDate >= startDateOfGrid
-    val isEndInGrid = endDate <= endDateOfGrid
-
-    val startGridItemOffset = startGridItemOffset(
-        displayDaysOfAdjacentMonths = displayDaysOfAdjacentMonths,
-        gridInfo = gridInfo,
-        startDate = startDate,
-        firstDayOfWeek = firstDayOfWeek,
-        startGridOffset = startGridOffset,
-        isStartInGrid = isStartInGrid,
-    )
-
-    val endGridItemOffset = endGridItemOffset(
-        displayDaysOfAdjacentMonths = displayDaysOfAdjacentMonths,
-        gridInfo = gridInfo,
-        endDate = endDate,
-        firstDayOfWeek = firstDayOfWeek,
-        startGridOffset = startGridOffset,
-        isEndInGrid = isEndInGrid,
-    )
+    val isStartInGrid = startDate >= visibleStartDate
+    val isEndInGrid = endDate <= visibleEndDate
+    val clippedStartDate = if (startDate > visibleStartDate) startDate else visibleStartDate
+    val clippedEndDate = if (endDate < visibleEndDate) endDate else visibleEndDate
+    val startOffset = page.firstDate.daysUntil(clippedStartDate)
+    val endOffset = page.firstDate.daysUntil(clippedEndDate)
 
     return EpicRangeInfo(
-        startCoordinates = gridCoordinatesAt(startGridItemOffset),
-        endCoordinates = gridCoordinatesAt(endGridItemOffset),
+        startCoordinates = gridCoordinatesAt(
+            offset = startOffset,
+            columnCount = page.columnCount,
+        ),
+        endCoordinates = gridCoordinatesAt(
+            offset = endOffset,
+            columnCount = page.columnCount,
+        ),
         isStartInGrid = isStartInGrid,
         isEndInGrid = isEndInGrid,
     )
 }
 
-private fun startGridItemOffset(
-    displayDaysOfAdjacentMonths: Boolean,
-    gridInfo: EpicCalendarGridInfo,
-    startDate: LocalDate,
-    firstDayOfWeek: DayOfWeek,
-    startGridOffset: Int,
-    isStartInGrid: Boolean,
-): Int = when {
-    !isStartInGrid -> startGridOffset
-
-    displayDaysOfAdjacentMonths -> gridInfo.dateGridOffset(
-        date = startDate,
-        firstDayOfWeek = firstDayOfWeek,
-        fallback = 0,
-    )
-
-    else -> startGridOffset + startDate.day - 1
-}
-
-private fun endGridItemOffset(
-    displayDaysOfAdjacentMonths: Boolean,
-    gridInfo: EpicCalendarGridInfo,
-    endDate: LocalDate,
-    firstDayOfWeek: DayOfWeek,
-    startGridOffset: Int,
-    isEndInGrid: Boolean,
-): Int = when {
-    !isEndInGrid && displayDaysOfAdjacentMonths -> EpicCalendarConstants.GridCellAmount - 1
-
-    !isEndInGrid -> startGridOffset + gridInfo.currentMonth.numberOfDays - 1
-
-    displayDaysOfAdjacentMonths -> gridInfo.dateGridOffset(
-        date = endDate,
-        firstDayOfWeek = firstDayOfWeek,
-        fallback = EpicCalendarConstants.GridCellAmount - 1,
-    )
-
-    else -> startGridOffset + endDate.day - 1
-}
-
-private fun EpicCalendarGridInfo.dateGridOffset(
-    date: LocalDate,
-    firstDayOfWeek: DayOfWeek,
-    fallback: Int,
-): Int = when (date.yearMonth) {
-    currentMonth -> {
-        currentMonth.firstDay.dayOfWeek.index(firstDayOfWeek) + date.day - 1
-    }
-
-    previousMonth -> {
-        date.dayOfWeek.index(firstDayOfWeek)
-    }
-
-    nextMonth -> {
-        currentMonth.firstDay.dayOfWeek.index(firstDayOfWeek) +
-            currentMonth.numberOfDays +
-            date.day - 1
-    }
-
-    else -> {
-        fallback
-    }
-}
-
-private fun gridCoordinatesAt(offset: Int): EpicGridCoordinates = EpicGridCoordinates(
-    x = offset % EpicCalendarConstants.DayOfWeekAmount,
-    y = offset / EpicCalendarConstants.DayOfWeekAmount,
+private fun gridCoordinatesAt(
+    offset: Int,
+    columnCount: Int,
+): EpicGridCoordinates = EpicGridCoordinates(
+    x = offset % columnCount,
+    y = offset / columnCount,
 )

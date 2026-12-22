@@ -17,17 +17,12 @@ import androidx.compose.ui.unit.dp
 import epicarchitect.calendar.base.compose.datepicker.state.BaseDatePickerState
 import epicarchitect.calendar.base.compose.datepicker.state.rememberBaseDatePickerState
 import epicarchitect.sample.TestingSection
-import kotlinx.datetime.Month
-import kotlinx.datetime.YearMonth
 
 private val testModes = listOf(
     BaseDatePickerState.SelectionMode.Single,
     BaseDatePickerState.SelectionMode.Multiple(3),
     BaseDatePickerState.SelectionMode.Range,
 )
-
-private val PreviewMonth = YearMonth(year = 2026, month = Month.DECEMBER)
-private val PreviewMonthRange = YearMonth(year = 2026, month = Month.JANUARY)..PreviewMonth
 
 private fun BaseDatePickerState.SelectionMode.label(): String = when (this) {
     BaseDatePickerState.SelectionMode.Single -> "Single"
@@ -78,10 +73,7 @@ private fun DatePickerStateControlsPreview() {
     MaterialTheme {
         Column(modifier = Modifier.padding(16.dp)) {
             DatePickerStateControls(
-                state = rememberBaseDatePickerState(
-                    monthRange = PreviewMonthRange,
-                    initialMonth = PreviewMonth,
-                ),
+                state = rememberBaseDatePickerState(),
             )
         }
     }

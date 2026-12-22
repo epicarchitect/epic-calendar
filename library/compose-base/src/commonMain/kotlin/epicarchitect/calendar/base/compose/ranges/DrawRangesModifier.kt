@@ -7,10 +7,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.unit.Density
 import epicarchitect.calendar.base.EpicRangeInfo
-import epicarchitect.calendar.base.compose.month.config.BaseMonthCalendarConfig
+import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
 
 internal fun Modifier.drawBaseRanges(
-    config: BaseMonthCalendarConfig,
+    config: BaseCalendarConfig,
+    columnCount: Int,
     rangeInfoList: List<EpicRangeInfo>,
     color: Color?,
 ): Modifier {
@@ -22,13 +23,13 @@ internal fun Modifier.drawBaseRanges(
         val contentPaddingRightPx = config.contentPadding.calculateRightPadding(layoutDirection).toPx()
         val contentPaddingBottomPx = config.contentPadding.calculateBottomPadding().toPx()
         val dayOfWeekHeightPx = config.dayOfWeekViewHeight.toPx()
-        val dayOfMonthViewHeightPx = config.dayOfMonthViewHeight.toPx()
+        val dayViewHeightPx = config.dayViewHeight.toPx()
         val rowsSpacerHeightPx = config.rowsSpacerHeight.toPx()
         val itemSize = Size(
-            width = (size.width - contentPaddingLeftPx - contentPaddingRightPx) / 7f,
-            height = dayOfMonthViewHeightPx,
+            width = (size.width - contentPaddingLeftPx - contentPaddingRightPx) / columnCount.toFloat(),
+            height = dayViewHeightPx,
         )
-        val itemShapeOutline = config.dayOfMonthShape.createOutline(
+        val itemShapeOutline = config.dayShape.createOutline(
             size = itemSize,
             layoutDirection = layoutDirection,
             density = Density(density),

@@ -26,16 +26,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import epicarchitect.calendar.base.compose.month.config.BaseMonthCalendarConfig
-import epicarchitect.calendar.base.compose.month.config.defaultBaseMonthCalendarConfig
+import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
+import epicarchitect.calendar.base.compose.calendar.defaultBaseCalendarConfig
 import epicarchitect.sample.basisTesting.BasisTesting
 import epicarchitect.sample.datepickerTesting.DatePickerTesting
 import epicarchitect.sample.pagerTesting.PagerTesting
+import epicarchitect.sample.timelineTesting.TimelineTesting
 
-private val testingPages = listOf<Pair<String, @Composable (BaseMonthCalendarConfig) -> Unit>>(
+private val testingPages = listOf<Pair<String, @Composable (BaseCalendarConfig) -> Unit>>(
     "Basis" to { config -> BasisTesting(config) },
     "Pager" to { config -> PagerTesting(config) },
     "Picker" to { config -> DatePickerTesting(config) },
+    "Timeline" to { _ -> TimelineTesting() },
 )
 
 @Composable
@@ -78,7 +80,7 @@ fun App(modifier: Modifier = Modifier) {
                 }
 
                 val testingPageBaseConfig = remember {
-                    defaultBaseMonthCalendarConfig().copy(
+                    defaultBaseCalendarConfig().copy(
                         contentPadding = PaddingValues(horizontal = 16.dp),
                     )
                 }

@@ -20,13 +20,14 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import epicarchitect.calendar.base.compose.month.BaseDayCell
-import epicarchitect.calendar.base.compose.month.BaseMonthCalendar
-import epicarchitect.calendar.base.compose.month.config.defaultBaseMonthCalendarConfig
-import epicarchitect.calendar.base.compose.month.state.rememberBaseMonthCalendarState
+import epicarchitect.calendar.base.compose.calendar.BaseCalendar
+import epicarchitect.calendar.base.compose.calendar.BaseCalendarRanges
+import epicarchitect.calendar.base.compose.calendar.BaseDayCell
+import epicarchitect.calendar.base.compose.calendar.defaultBaseCalendarConfig
+import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
 import epicarchitect.calendar.base.localizedBySystem
-import epicarchitect.calendar.compose.material3.EpicMonthCalendar
-import epicarchitect.calendar.compose.material3.EpicMonthCalendarDefaults
+import epicarchitect.calendar.compose.material3.EpicCalendar
+import epicarchitect.calendar.compose.material3.EpicCalendarDefaults
 
 private const val AdjacentMonthAlpha = 0.5f
 
@@ -45,20 +46,23 @@ private const val AdjacentMonthAlpha = 0.5f
     locale = "ru",
 )
 @Composable
-private fun EpicMonthCalendarPreview() {
+private fun EpicCalendarPreview() {
     MaterialTheme {
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background,
         ) {
             Box(modifier = Modifier.padding(16.dp)) {
-                EpicMonthCalendar(
+                EpicCalendar(
                     modifier = Modifier.fillMaxWidth(),
-                    state = rememberBaseMonthCalendarState(
-                        currentMonth = previewMonth,
-                        today = previewToday,
+                    state = rememberBaseCalendarState(
+                        initialFocusedDate = previewFocusedDate,
                     ),
-                    ranges = previewRanges,
+                    today = previewToday,
+                    ranges = BaseCalendarRanges(
+                        values = previewRanges,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                    ),
                 )
             }
         }
@@ -72,32 +76,35 @@ private fun EpicMonthCalendarPreview() {
     heightDp = 480,
 )
 @Composable
-private fun EpicMonthCalendarCustomPreview() {
+private fun EpicCalendarCustomPreview() {
     MaterialTheme {
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background,
         ) {
-            val config = defaultBaseMonthCalendarConfig().copy(
+            val config = defaultBaseCalendarConfig().copy(
                 rowsSpacerHeight = 2.dp,
                 dayOfWeekShape = RoundedCornerShape(8.dp),
-                dayOfMonthShape = CircleShape,
+                dayShape = CircleShape,
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                displayDaysOfAdjacentMonths = false,
+                displayOutsideDays = false,
                 fixedSixWeekGrid = false,
             )
 
             Box(modifier = Modifier.padding(8.dp)) {
-                EpicMonthCalendar(
+                EpicCalendar(
                     modifier = Modifier.fillMaxWidth(),
-                    state = rememberBaseMonthCalendarState(
-                        config = config,
-                        currentMonth = previewMonth,
-                        today = previewToday,
+                    state = rememberBaseCalendarState(
+                        initialFocusedDate = previewFocusedDate,
                     ),
-                    ranges = previewRanges,
+                    config = config,
+                    today = previewToday,
+                    ranges = BaseCalendarRanges(
+                        values = previewRanges,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                    ),
                     dayContent = { cell ->
-                        EpicMonthCalendarCustomDay(cell)
+                        EpicCalendarCustomDay(cell)
                     },
                 )
             }
@@ -106,11 +113,11 @@ private fun EpicMonthCalendarCustomPreview() {
 }
 
 @Composable
-private fun EpicMonthCalendarCustomDay(cell: BaseDayCell) {
+private fun EpicCalendarCustomDay(cell: BaseDayCell) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             modifier = Modifier.alpha(
-                if (cell.isInCurrentMonth) 1f else AdjacentMonthAlpha,
+                if (cell.isInCurrentRange) 1f else AdjacentMonthAlpha,
             ),
             text = cell.date.day.toString(),
             style = MaterialTheme.typography.bodyMedium,
@@ -132,23 +139,23 @@ private fun EpicMonthCalendarCustomDay(cell: BaseDayCell) {
 }
 
 @Preview(
-    name = "BaseMonthCalendar",
+    name = "BaseCalendar",
     group = "Month calendar",
     widthDp = 360,
     heightDp = 480,
 )
 @Composable
-private fun BaseMonthCalendarPreview() {
+private fun BaseCalendarPreview() {
     MaterialTheme {
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background,
         ) {
             Box(modifier = Modifier.padding(16.dp)) {
-                BaseMonthCalendar(
+                BaseCalendar(
                     modifier = Modifier.fillMaxWidth(),
                     dayContent = { cell ->
-                        EpicMonthCalendarDefaults.DayContent(cell)
+                        EpicCalendarDefaults.DayContent(cell)
                     },
                     dayOfWeekContent = { dayOfWeek ->
                         Text(
@@ -157,12 +164,14 @@ private fun BaseMonthCalendarPreview() {
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                     },
-                    state = rememberBaseMonthCalendarState(
-                        currentMonth = previewMonth,
-                        today = previewToday,
+                    state = rememberBaseCalendarState(
+                        initialFocusedDate = previewFocusedDate,
                     ),
-                    ranges = previewRanges,
-                    rangeColor = MaterialTheme.colorScheme.secondaryContainer,
+                    today = previewToday,
+                    ranges = BaseCalendarRanges(
+                        values = previewRanges,
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                    ),
                 )
             }
         }
@@ -170,26 +179,26 @@ private fun BaseMonthCalendarPreview() {
 }
 
 @Preview(
-    name = "BaseMonthCalendar variable rows",
+    name = "BaseCalendar variable rows",
     group = "Month calendar",
     widthDp = 360,
     heightDp = 440,
 )
 @Composable
-private fun BaseMonthCalendarVariableRowsPreview() {
+private fun BaseCalendarVariableRowsPreview() {
     MaterialTheme {
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background,
         ) {
-            val config = defaultBaseMonthCalendarConfig().copy(
-                displayDaysOfAdjacentMonths = false,
+            val config = defaultBaseCalendarConfig().copy(
+                displayOutsideDays = false,
                 fixedSixWeekGrid = false,
-                dayOfMonthShape = RoundedCornerShape(12.dp),
+                dayShape = RoundedCornerShape(12.dp),
             )
 
             Box(modifier = Modifier.padding(16.dp)) {
-                BaseMonthCalendar(
+                BaseCalendar(
                     modifier = Modifier.fillMaxWidth(),
                     dayContent = { cell ->
                         Text(
@@ -205,13 +214,15 @@ private fun BaseMonthCalendarVariableRowsPreview() {
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     },
-                    state = rememberBaseMonthCalendarState(
-                        config = config,
-                        currentMonth = previewMonth,
-                        today = previewToday,
+                    state = rememberBaseCalendarState(
+                        initialFocusedDate = previewFocusedDate,
                     ),
-                    ranges = previewRanges,
-                    rangeColor = MaterialTheme.colorScheme.tertiaryContainer,
+                    config = config,
+                    today = previewToday,
+                    ranges = BaseCalendarRanges(
+                        values = previewRanges,
+                        color = MaterialTheme.colorScheme.tertiaryContainer,
+                    ),
                 )
             }
         }

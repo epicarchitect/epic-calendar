@@ -1,12 +1,7 @@
 package epicarchitect.calendar.base
 
-import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
-import kotlinx.datetime.Month
-import kotlinx.datetime.YearMonth
-import kotlinx.datetime.minusMonth
-import kotlinx.datetime.onDay
-import kotlinx.datetime.plus
+import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -15,26 +10,23 @@ import kotlin.test.assertTrue
 
 class EpicRangeInfoTest {
 
-    private val month = YearMonth(2024, Month.FEBRUARY)
-    private val firstDayOfWeek = DayOfWeek.MONDAY
-    private val gridInfo = calculateEpicCalendarGridInfo(
-        currentMonth = month,
+    private val februaryPage = calculateEpicCalendarPage(
+        pageDate = LocalDate(2024, 2, 15),
+        mode = EpicCalendarMode.Month,
+        firstDayOfWeek = DayOfWeek.MONDAY,
         fixedSixWeekGrid = true,
-        daysOfWeek = daysOfWeekSortedBy(firstDayOfWeek),
     )
 
     @Test
-    fun rangeWithinMonthHasCorrectCoordinates() {
-        // February 2024 starts on Thursday, so Monday-based grid has 3 leading days.
+    fun displayedOutsideDaysUseLayoutCoordinates() {
         val info = calculateEpicRangeInfo(
-            displayDaysOfAdjacentMonths = true,
-            gridInfo = gridInfo,
-            startDate = month.onDay(5),
-            endDate = month.onDay(10),
-            firstDayOfWeek = firstDayOfWeek,
+            displayOutsideDays = true,
+            page = februaryPage,
+            startDate = LocalDate(2024, 2, 5),
+            endDate = LocalDate(2024, 2, 10),
         )!!
 
-        // day(5) = offset 3 + 5 - 1 = 7 -> (0, 1), day(10) = offset 12 -> (5, 1)
+        assertEquals(LocalDate(2024, 1, 29), februaryPage.firstDate)
         assertEquals(EpicGridCoordinates(0, 1), info.startCoordinates)
         assertEquals(EpicGridCoordinates(5, 1), info.endCoordinates)
         assertTrue(info.isStartInGrid)
@@ -42,29 +34,150 @@ class EpicRangeInfoTest {
     }
 
     @Test
-    fun rangeOutsideGridIsNull() {
-        val info = calculateEpicRangeInfo(
-            displayDaysOfAdjacentMonths = true,
-            gridInfo = gridInfo,
-            startDate = month.onDay(1).plus(-60, DateTimeUnit.DAY),
-            endDate = month.onDay(1).plus(-50, DateTimeUnit.DAY),
-            firstDayOfWeek = firstDayOfWeek,
-        )
+    fun displayedOutsideDaysClipRangeAndSetFlags() {
+        val clippedAtStart = calculateEpicRangeInfo(
+            displayOutsideDays = true,
+            page = februaryPage,
+            startDate = LocalDate(2024, 1, 20),
+            endDate = LocalDate(2024, 2, 10),
+        )!!
 
-        assertNull(info)
+        assertEquals(EpicGridCoordinates(0, 0), clippedAtStart.startCoordinates)
+        assertEquals(EpicGridCoordinates(5, 1), clippedAtStart.endCoordinates)
+        assertFalse(clippedAtStart.isStartInGrid)
+        assertTrue(clippedAtStart.isEndInGrid)
+
+        val clippedAtEnd = calculateEpicRangeInfo(
+            displayOutsideDays = true,
+            page = februaryPage,
+            startDate = LocalDate(2024, 2, 20),
+            endDate = LocalDate(2024, 3, 20),
+        )!!
+
+        assertEquals(EpicGridCoordinates(1, 3), clippedAtEnd.startCoordinates)
+        assertEquals(EpicGridCoordinates(6, 5), clippedAtEnd.endCoordinates)
+        assertTrue(clippedAtEnd.isStartInGrid)
+        assertFalse(clippedAtEnd.isEndInGrid)
     }
 
     @Test
-    fun rangeClippedByGridKeepsFlags() {
-        val info = calculateEpicRangeInfo(
-            displayDaysOfAdjacentMonths = true,
-            gridInfo = gridInfo,
-            startDate = month.minusMonth().firstDay,
-            endDate = month.onDay(10),
-            firstDayOfWeek = firstDayOfWeek,
+    fun hiddenOutsideDaysClipToCurrentRangeAndKeepLayoutCoordinates() {
+        val insideRange = calculateEpicRangeInfo(
+            displayOutsideDays = false,
+            page = februaryPage,
+            startDate = LocalDate(2024, 2, 5),
+            endDate = LocalDate(2024, 2, 10),
         )!!
 
-        assertFalse(info.isStartInGrid)
-        assertTrue(info.isEndInGrid)
+        assertEquals(EpicGridCoordinates(0, 1), insideRange.startCoordinates)
+        assertEquals(EpicGridCoordinates(5, 1), insideRange.endCoordinates)
+        assertTrue(insideRange.isStartInGrid)
+        assertTrue(insideRange.isEndInGrid)
+
+        val clippedAtStart = calculateEpicRangeInfo(
+            displayOutsideDays = false,
+            page = februaryPage,
+            startDate = LocalDate(2024, 1, 30),
+            endDate = LocalDate(2024, 2, 2),
+        )!!
+
+        assertEquals(EpicGridCoordinates(3, 0), clippedAtStart.startCoordinates)
+        assertEquals(EpicGridCoordinates(4, 0), clippedAtStart.endCoordinates)
+        assertFalse(clippedAtStart.isStartInGrid)
+        assertTrue(clippedAtStart.isEndInGrid)
+
+        val clippedAtEnd = calculateEpicRangeInfo(
+            displayOutsideDays = false,
+            page = februaryPage,
+            startDate = LocalDate(2024, 2, 28),
+            endDate = LocalDate(2024, 3, 2),
+        )!!
+
+        assertEquals(EpicGridCoordinates(2, 4), clippedAtEnd.startCoordinates)
+        assertEquals(EpicGridCoordinates(3, 4), clippedAtEnd.endCoordinates)
+        assertTrue(clippedAtEnd.isStartInGrid)
+        assertFalse(clippedAtEnd.isEndInGrid)
+    }
+
+    @Test
+    fun rangeOutsideVisibleAreaIsNull() {
+        assertNull(
+            calculateEpicRangeInfo(
+                displayOutsideDays = true,
+                page = februaryPage,
+                startDate = LocalDate(2024, 1, 1),
+                endDate = LocalDate(2024, 1, 28),
+            ),
+        )
+        assertNull(
+            calculateEpicRangeInfo(
+                displayOutsideDays = true,
+                page = februaryPage,
+                startDate = LocalDate(2024, 3, 11),
+                endDate = LocalDate(2024, 3, 20),
+            ),
+        )
+        assertNull(
+            calculateEpicRangeInfo(
+                displayOutsideDays = false,
+                page = februaryPage,
+                startDate = LocalDate(2024, 1, 29),
+                endDate = LocalDate(2024, 1, 31),
+            ),
+        )
+        assertNull(
+            calculateEpicRangeInfo(
+                displayOutsideDays = false,
+                page = februaryPage,
+                startDate = LocalDate(2024, 3, 1),
+                endDate = LocalDate(2024, 3, 10),
+            ),
+        )
+    }
+
+    @Test
+    fun threeColumnPageUsesColumnCountForCoordinatesAndClipping() {
+        val page = calculateEpicCalendarPage(
+            pageDate = LocalDate(2024, 2, 7),
+            mode = EpicCalendarMode.Days(3),
+            firstDayOfWeek = DayOfWeek.MONDAY,
+            fixedSixWeekGrid = false,
+        )
+
+        val inside = calculateEpicRangeInfo(
+            displayOutsideDays = true,
+            page = page,
+            startDate = LocalDate(2024, 2, 7),
+            endDate = LocalDate(2024, 2, 9),
+        )!!
+
+        assertEquals(EpicGridCoordinates(0, 0), inside.startCoordinates)
+        assertEquals(EpicGridCoordinates(2, 0), inside.endCoordinates)
+        assertTrue(inside.isStartInGrid)
+        assertTrue(inside.isEndInGrid)
+
+        val clippedBothSides = calculateEpicRangeInfo(
+            displayOutsideDays = true,
+            page = page,
+            startDate = LocalDate(2024, 2, 6),
+            endDate = LocalDate(2024, 2, 10),
+        )!!
+
+        assertEquals(EpicGridCoordinates(0, 0), clippedBothSides.startCoordinates)
+        assertEquals(EpicGridCoordinates(2, 0), clippedBothSides.endCoordinates)
+        assertFalse(clippedBothSides.isStartInGrid)
+        assertFalse(clippedBothSides.isEndInGrid)
+
+        val clippedAtEnd = calculateEpicRangeInfo(
+            displayOutsideDays = true,
+            page = page,
+            startDate = LocalDate(2024, 2, 8),
+            endDate = LocalDate(2024, 2, 10),
+        )!!
+
+        assertEquals(EpicGridCoordinates(1, 0), clippedAtEnd.startCoordinates)
+        assertEquals(EpicGridCoordinates(2, 0), clippedAtEnd.endCoordinates)
+        assertTrue(clippedAtEnd.isStartInGrid)
+        assertFalse(clippedAtEnd.isEndInGrid)
     }
 }

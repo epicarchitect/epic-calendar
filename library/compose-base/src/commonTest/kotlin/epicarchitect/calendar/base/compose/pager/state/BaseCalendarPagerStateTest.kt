@@ -1,46 +1,153 @@
 package epicarchitect.calendar.base.compose.pager.state
 
-import epicarchitect.calendar.base.compose.month.config.defaultBaseMonthCalendarConfig
-import kotlinx.datetime.Month
-import kotlinx.datetime.YearMonth
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.pager.PagerState
+import epicarchitect.calendar.base.EpicCalendarMode
+import epicarchitect.calendar.base.EpicCalendarPageMapping
+import epicarchitect.calendar.base.compose.calendar.BaseCalendarState
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertNull
 
+@OptIn(ExperimentalFoundationApi::class)
 class BaseCalendarPagerStateTest {
 
     @Test
-    fun monthRangeIndexAndCount() {
-        val range = YearMonth(2024, Month.JANUARY)..YearMonth(2024, Month.DECEMBER)
-
-        assertEquals(12, range.monthCount())
-        assertEquals(0, range.indexOfMonth(YearMonth(2024, Month.JANUARY)))
-        assertEquals(11, range.indexOfMonth(YearMonth(2024, Month.DECEMBER)))
-        assertNull(range.indexOfMonth(YearMonth(2025, Month.JANUARY)))
-        assertEquals(YearMonth(2024, Month.APRIL), range.monthAt(3))
-    }
-
-    @Test
-    fun indexOfAndMonthAtAreConsistent() {
-        val range = YearMonth(2024, Month.JANUARY)..YearMonth(2024, Month.DECEMBER)
-
-        (0 until range.monthCount()).forEach { index ->
-            val month = range.monthAt(index)
-            assertEquals(index, range.indexOfMonth(month))
-        }
-    }
-
-    @Test
-    fun reversedMonthRangeIsRejected() {
-        val range = YearMonth(2024, Month.DECEMBER)..YearMonth(2024, Month.JANUARY)
-
+    fun publicConstructorRejectsReversedDateRange() {
         assertFailsWith<IllegalArgumentException> {
             BaseCalendarPagerState(
-                monthRange = range,
-                pagerState = androidx.compose.foundation.pager.PagerState(pageCount = { 1 }),
-                monthConfig = defaultBaseMonthCalendarConfig(),
+                dateRange = LocalDate(2024, 2, 10)..LocalDate(2024, 2, 1),
+                calendarState = calendarState(
+                    focusedDate = LocalDate(2024, 2, 15),
+                    initialMode = EpicCalendarMode.Month,
+                ),
+                pagerState = PagerState(pageCount = { 1 }),
             )
         }
     }
+
+    @Test
+    fun publicConstructorUsesMonthMappingAndExposesHelpers() {
+        val dateRange = LocalDate(2024, 1, 1)..LocalDate(2024, 3, 31)
+        val state = BaseCalendarPagerState(
+            dateRange = dateRange,
+            calendarState = calendarState(
+                focusedDate = LocalDate(2024, 2, 15),
+                initialMode = EpicCalendarMode.Month,
+            ),
+            pagerState = PagerState(
+                currentPage = 1,
+                pageCount = { 3 },
+            ),
+        )
+
+        assertEquals(dateRange, state.dateRange)
+        assertEquals(LocalDate(2024, 2, 1), state.currentRange.start)
+        assertEquals(LocalDate(2024, 2, 29), state.currentRange.endInclusive)
+
+        val variablePage = state.mapping.pageAt(
+            index = 2,
+            fixedSixWeekGrid = false,
+        )
+        assertEquals(LocalDate(2024, 3, 1), variablePage.currentRange.start)
+        assertEquals(LocalDate(2024, 3, 31), variablePage.currentRange.endInclusive)
+        assertEquals(5, variablePage.rows.size)
+
+        val fixedPage = state.mapping.pageAt(
+            index = 2,
+            fixedSixWeekGrid = true,
+        )
+        assertEquals(LocalDate(2024, 3, 1), fixedPage.currentRange.start)
+        assertEquals(LocalDate(2024, 3, 31), fixedPage.currentRange.endInclusive)
+        assertEquals(6, fixedPage.rows.size)
+    }
+
+    @Test
+    fun publicConstructorUsesCalendarStateMode() {
+        val dateRange = LocalDate(2024, 2, 7)..LocalDate(2024, 2, 13)
+        val state = BaseCalendarPagerState(
+            dateRange = dateRange,
+            calendarState = calendarState(
+                focusedDate = LocalDate(2024, 2, 7),
+                initialMode = EpicCalendarMode.Weeks(1),
+            ),
+            pagerState = PagerState(pageCount = { 2 }),
+        )
+
+        assertEquals(LocalDate(2024, 2, 5), state.currentRange.start)
+        assertEquals(LocalDate(2024, 2, 11), state.currentRange.endInclusive)
+
+        val secondPage = state.mapping.pageAt(
+            index = 1,
+            fixedSixWeekGrid = false,
+        )
+        assertEquals(LocalDate(2024, 2, 12), secondPage.currentRange.start)
+        assertEquals(LocalDate(2024, 2, 18), secondPage.currentRange.endInclusive)
+    }
+
+    @Test
+    fun internalConstructorUsesProvidedMapping() {
+        val dateRange = LocalDate(2024, 2, 7)..LocalDate(2024, 2, 13)
+        val calendarState = calendarState(
+            focusedDate = LocalDate(2024, 2, 7),
+            initialMode = EpicCalendarMode.Month,
+        )
+        val mapping = EpicCalendarPageMapping(
+            dateRange = dateRange,
+            mode = EpicCalendarMode.Weeks(1),
+            firstDayOfWeek = DayOfWeek.MONDAY,
+        )
+        val pagerState = PagerState(pageCount = { mapping.pageCount })
+        val state = BaseCalendarPagerState(
+            mapping = mapping,
+            calendarState = calendarState,
+            pagerState = pagerState,
+        )
+
+        assertEquals(dateRange, state.dateRange)
+        assertEquals(2, mapping.pageCount)
+        assertEquals(LocalDate(2024, 2, 5), state.currentRange.start)
+        assertEquals(LocalDate(2024, 2, 11), state.currentRange.endInclusive)
+
+        val secondPage = state.mapping.pageAt(
+            index = 1,
+            fixedSixWeekGrid = false,
+        )
+        assertEquals(LocalDate(2024, 2, 12), secondPage.currentRange.start)
+        assertEquals(LocalDate(2024, 2, 18), secondPage.currentRange.endInclusive)
+    }
+
+    @Test
+    fun syncFocusedDateMovesFocusUsingMapping() {
+        val dateRange = LocalDate(2024, 1, 1)..LocalDate(2024, 12, 31)
+        val calendarState = calendarState(
+            focusedDate = LocalDate(2024, 2, 10),
+            initialMode = EpicCalendarMode.Month,
+        )
+        val mapping = EpicCalendarPageMapping(
+            dateRange = dateRange,
+            mode = EpicCalendarMode.Month,
+            firstDayOfWeek = calendarState.firstDayOfWeek,
+        )
+        val state = BaseCalendarPagerState(
+            mapping = mapping,
+            calendarState = calendarState,
+            pagerState = PagerState(pageCount = { mapping.pageCount }),
+        )
+
+        state.syncFocusedDate(settledPage = 2)
+
+        assertEquals(LocalDate(2024, 3, 10), calendarState.focusedDate)
+    }
+
+    private fun calendarState(
+        focusedDate: LocalDate,
+        initialMode: EpicCalendarMode,
+    ): BaseCalendarState = BaseCalendarState(
+        initialFocusedDate = focusedDate,
+        firstDayOfWeek = DayOfWeek.MONDAY,
+        initialMode = initialMode,
+    )
 }

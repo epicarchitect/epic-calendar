@@ -7,8 +7,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import epicarchitect.calendar.base.compose.calendar.BaseDayCell
 import epicarchitect.calendar.base.compose.datepicker.state.BaseDatePickerState
-import epicarchitect.calendar.base.compose.month.BaseDayCell
 
 object EpicDatePickerDefaults {
 
@@ -34,7 +34,7 @@ object EpicDatePickerDefaults {
         val isSelectable = state.selectableDates.isSelectableDate(cell.date)
         val alpha = when {
             !isSelectable -> 0.4f
-            cell.isInCurrentMonth -> 1.0f
+            cell.isInCurrentRange -> 1.0f
             else -> 0.5f
         }
 

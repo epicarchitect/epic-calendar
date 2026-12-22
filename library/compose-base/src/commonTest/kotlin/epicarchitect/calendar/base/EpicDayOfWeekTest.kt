@@ -1,7 +1,6 @@
 package epicarchitect.calendar.base
 
 import kotlinx.datetime.DayOfWeek
-import kotlinx.datetime.isoDayNumber
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -36,20 +35,6 @@ class EpicDayOfWeekTest {
     fun indexOfFirstDayOfWeekIsZero() {
         DayOfWeek.entries.forEach { firstDayOfWeek ->
             assertEquals(0, firstDayOfWeek.index(firstDayOfWeek))
-        }
-    }
-
-    @Test
-    fun daysOfWeekSortedByStartsWithFirstDay() {
-        DayOfWeek.entries.forEach { firstDayOfWeek ->
-            val sorted = daysOfWeekSortedBy(firstDayOfWeek)
-
-            assertEquals(7, sorted.size)
-            assertEquals(7, sorted.distinct().size)
-            assertEquals(firstDayOfWeek, sorted.first())
-            sorted.zipWithNext().forEach { (previous, next) ->
-                assertEquals((previous.isoDayNumber % 7) + 1, next.isoDayNumber)
-            }
         }
     }
 }

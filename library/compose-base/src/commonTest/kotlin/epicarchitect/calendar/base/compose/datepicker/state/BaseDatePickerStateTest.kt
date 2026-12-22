@@ -1,18 +1,11 @@
 package epicarchitect.calendar.base.compose.datepicker.state
 
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.pager.PagerState
-import epicarchitect.calendar.base.compose.month.config.defaultBaseMonthCalendarConfig
-import epicarchitect.calendar.base.compose.pager.state.BaseCalendarPagerState
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.Month
-import kotlinx.datetime.YearMonth
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-@OptIn(ExperimentalFoundationApi::class)
 class BaseDatePickerStateTest {
 
     private fun createState(
@@ -23,11 +16,6 @@ class BaseDatePickerStateTest {
         selectedDates = selectedDates,
         selectionMode = selectionMode,
         selectableDates = selectableDates,
-        pagerState = BaseCalendarPagerState(
-            monthRange = YearMonth(2026, Month.JANUARY)..YearMonth(2026, Month.DECEMBER),
-            pagerState = PagerState(pageCount = { 12 }),
-            monthConfig = defaultBaseMonthCalendarConfig(),
-        ),
     )
 
     @Test

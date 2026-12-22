@@ -1,33 +1,32 @@
 package epicarchitect.calendar.compose.material3
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import epicarchitect.calendar.base.compose.month.BaseDayContent
-import epicarchitect.calendar.base.compose.month.BaseDayOfWeekContent
+import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
+import epicarchitect.calendar.base.compose.calendar.BaseCalendarRanges
+import epicarchitect.calendar.base.compose.calendar.BaseDayContent
+import epicarchitect.calendar.base.compose.calendar.BaseDayOfWeekContent
+import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarConfig
 import epicarchitect.calendar.base.compose.pager.BaseCalendarPager
 import epicarchitect.calendar.base.compose.pager.state.BaseCalendarPagerState
 import epicarchitect.calendar.base.compose.pager.state.rememberBaseCalendarPagerState
 import epicarchitect.calendar.base.todayBySystem
 import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.YearMonth
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
-import kotlinx.datetime.yearMonth
 
-private const val DefaultPagerMonthRangeYears = 100
-fun defaultEpicCalendarPagerMonthRange(): ClosedRange<YearMonth> {
-    val currentMonth = todayBySystem().yearMonth
-    val rangeStart = currentMonth.minus(
-        value = DefaultPagerMonthRangeYears,
+private const val DefaultPagerRangeYears = 100
+
+fun defaultEpicCalendarPagerDateRange(): ClosedRange<LocalDate> {
+    val today = todayBySystem()
+    val rangeStart = today.minus(
+        value = DefaultPagerRangeYears,
         unit = DateTimeUnit.YEAR,
     )
-    val rangeEnd = currentMonth.plus(
-        value = DefaultPagerMonthRangeYears,
+    val rangeEnd = today.plus(
+        value = DefaultPagerRangeYears,
         unit = DateTimeUnit.YEAR,
     )
     return rangeStart..rangeEnd
@@ -37,17 +36,17 @@ fun defaultEpicCalendarPagerMonthRange(): ClosedRange<YearMonth> {
 fun EpicCalendarPager(
     modifier: Modifier = Modifier,
     state: BaseCalendarPagerState = rememberBaseCalendarPagerState(
-        monthRange = remember { defaultEpicCalendarPagerMonthRange() },
+        dateRange = remember { defaultEpicCalendarPagerDateRange() },
     ),
-    ranges: List<ClosedRange<LocalDate>> = emptyList(),
-    rangeColor: Color = MaterialTheme.colorScheme.primaryContainer,
+    config: BaseCalendarConfig = rememberBaseCalendarConfig(),
+    today: LocalDate? = null,
+    ranges: BaseCalendarRanges? = null,
     onDayClick: ((LocalDate) -> Unit)? = null,
-    onDayOfWeekClick: ((DayOfWeek) -> Unit)? = null,
     dayContent: BaseDayContent = { cell ->
-        EpicMonthCalendarDefaults.DayContent(cell)
+        EpicCalendarDefaults.DayContent(cell)
     },
     dayOfWeekContent: BaseDayOfWeekContent = { dayOfWeek ->
-        EpicMonthCalendarDefaults.DayOfWeekContent(dayOfWeek)
+        EpicCalendarDefaults.DayOfWeekContent(dayOfWeek)
     },
 ) {
     BaseCalendarPager(
@@ -55,9 +54,9 @@ fun EpicCalendarPager(
         dayOfWeekContent = dayOfWeekContent,
         state = state,
         modifier = modifier,
+        config = config,
+        today = today,
         ranges = ranges,
-        rangeColor = rangeColor,
         onDayClick = onDayClick,
-        onDayOfWeekClick = onDayOfWeekClick,
     )
 }

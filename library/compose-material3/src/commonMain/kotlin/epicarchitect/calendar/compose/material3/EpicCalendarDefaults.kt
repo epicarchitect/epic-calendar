@@ -7,11 +7,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
-import epicarchitect.calendar.base.compose.month.BaseDayCell
+import epicarchitect.calendar.base.compose.calendar.BaseDayCell
 import epicarchitect.calendar.base.localizedBySystem
 import kotlinx.datetime.DayOfWeek
 
-object EpicMonthCalendarDefaults {
+object EpicCalendarDefaults {
 
     @Composable
     fun DayContent(
@@ -19,11 +19,11 @@ object EpicMonthCalendarDefaults {
         modifier: Modifier = Modifier,
         textStyle: TextStyle = MaterialTheme.typography.bodyMedium,
         contentColor: Color = MaterialTheme.colorScheme.onSurface,
-        adjacentMonthsAlpha: Float = 0.5f,
+        outsideDaysAlpha: Float = 0.5f,
     ) {
         Text(
             modifier = modifier.alpha(
-                if (cell.isInCurrentMonth) 1.0f else adjacentMonthsAlpha,
+                if (cell.isInCurrentRange) 1.0f else outsideDaysAlpha,
             ),
             text = cell.date.day.toString(),
             style = textStyle,

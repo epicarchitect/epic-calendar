@@ -1,4 +1,4 @@
-package epicarchitect.calendar.base.compose.month
+package epicarchitect.calendar.base.compose.calendar
 
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
@@ -9,7 +9,7 @@ import kotlinx.datetime.LocalDate
 @Immutable
 data class BaseDayCell(
     val date: LocalDate,
-    val isInCurrentMonth: Boolean,
+    val isInCurrentRange: Boolean,
     val isToday: Boolean,
 )
 

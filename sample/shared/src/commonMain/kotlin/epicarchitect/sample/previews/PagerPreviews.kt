@@ -15,13 +15,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import epicarchitect.calendar.base.compose.month.config.defaultBaseMonthCalendarConfig
+import epicarchitect.calendar.base.compose.calendar.BaseCalendarRanges
+import epicarchitect.calendar.base.compose.calendar.defaultBaseCalendarConfig
+import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
 import epicarchitect.calendar.base.compose.pager.BaseCalendarPager
 import epicarchitect.calendar.base.compose.pager.state.rememberBaseCalendarPagerState
 import epicarchitect.calendar.base.localizedBySystem
+import epicarchitect.calendar.compose.material3.EpicCalendarDefaults
 import epicarchitect.calendar.compose.material3.EpicCalendarPager
-import epicarchitect.calendar.compose.material3.EpicMonthCalendarDefaults
-import epicarchitect.calendar.compose.material3.defaultEpicCalendarPagerMonthRange
+import epicarchitect.calendar.compose.material3.defaultEpicCalendarPagerDateRange
 
 @Preview(
     name = "EpicCalendarPager",
@@ -40,10 +42,16 @@ private fun EpicCalendarPagerPreview() {
                 EpicCalendarPager(
                     modifier = Modifier.fillMaxWidth(),
                     state = rememberBaseCalendarPagerState(
-                        monthRange = previewMonthRange,
-                        initialMonth = previewMonth,
+                        dateRange = previewDateRange,
+                        calendarState = rememberBaseCalendarState(
+                            initialFocusedDate = previewFocusedDate,
+                        ),
                     ),
-                    ranges = previewRanges,
+                    today = previewToday,
+                    ranges = BaseCalendarRanges(
+                        values = previewRanges,
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                    ),
                 )
             }
         }
@@ -63,12 +71,12 @@ private fun EpicCalendarPagerCustomPreview() {
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background,
         ) {
-            val config = defaultBaseMonthCalendarConfig().copy(
+            val config = defaultBaseCalendarConfig().copy(
                 rowsSpacerHeight = 2.dp,
                 dayOfWeekShape = RoundedCornerShape(8.dp),
-                dayOfMonthShape = CircleShape,
+                dayShape = CircleShape,
                 contentPadding = PaddingValues(horizontal = 16.dp),
-                displayDaysOfAdjacentMonths = false,
+                displayOutsideDays = false,
                 fixedSixWeekGrid = false,
             )
 
@@ -76,12 +84,17 @@ private fun EpicCalendarPagerCustomPreview() {
                 EpicCalendarPager(
                     modifier = Modifier.fillMaxWidth(),
                     state = rememberBaseCalendarPagerState(
-                        monthRange = previewMonthRange,
-                        initialMonth = previewMonth,
-                        monthConfig = config,
+                        dateRange = previewDateRange,
+                        calendarState = rememberBaseCalendarState(
+                            initialFocusedDate = previewFocusedDate,
+                        ),
                     ),
-                    ranges = previewRanges,
-                    rangeColor = MaterialTheme.colorScheme.tertiaryContainer,
+                    config = config,
+                    today = previewToday,
+                    ranges = BaseCalendarRanges(
+                        values = previewRanges,
+                        color = MaterialTheme.colorScheme.tertiaryContainer,
+                    ),
                 )
             }
         }
@@ -105,7 +118,7 @@ private fun BaseCalendarPagerPreview() {
                 BaseCalendarPager(
                     modifier = Modifier.fillMaxWidth(),
                     dayContent = { cell ->
-                        EpicMonthCalendarDefaults.DayContent(cell)
+                        EpicCalendarDefaults.DayContent(cell)
                     },
                     dayOfWeekContent = { dayOfWeek ->
                         Text(
@@ -115,11 +128,16 @@ private fun BaseCalendarPagerPreview() {
                         )
                     },
                     state = rememberBaseCalendarPagerState(
-                        monthRange = previewMonthRange,
-                        initialMonth = previewMonth,
+                        dateRange = previewDateRange,
+                        calendarState = rememberBaseCalendarState(
+                            initialFocusedDate = previewFocusedDate,
+                        ),
                     ),
-                    ranges = previewRanges,
-                    rangeColor = MaterialTheme.colorScheme.secondaryContainer,
+                    today = previewToday,
+                    ranges = BaseCalendarRanges(
+                        values = previewRanges,
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                    ),
                 )
             }
         }
@@ -133,7 +151,7 @@ private fun BaseCalendarPagerPreview() {
     heightDp = 480,
 )
 @Composable
-private fun DefaultPagerMonthRangePreview() {
+private fun DefaultPagerDateRangePreview() {
     MaterialTheme {
         Surface(
             modifier = Modifier.fillMaxSize(),
@@ -143,8 +161,9 @@ private fun DefaultPagerMonthRangePreview() {
                 EpicCalendarPager(
                     modifier = Modifier.fillMaxWidth(),
                     state = rememberBaseCalendarPagerState(
-                        monthRange = remember { defaultEpicCalendarPagerMonthRange() },
+                        dateRange = remember { defaultEpicCalendarPagerDateRange() },
                     ),
+                    today = previewToday,
                 )
             }
         }

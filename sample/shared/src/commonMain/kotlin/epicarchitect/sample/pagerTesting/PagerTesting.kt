@@ -12,11 +12,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import epicarchitect.calendar.base.compose.month.config.BaseMonthCalendarConfig
-import epicarchitect.calendar.base.compose.month.config.defaultBaseMonthCalendarConfig
+import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
+import epicarchitect.calendar.base.compose.calendar.BaseCalendarRanges
+import epicarchitect.calendar.base.compose.calendar.defaultBaseCalendarConfig
+import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
 import epicarchitect.calendar.base.compose.pager.state.rememberBaseCalendarPagerState
 import epicarchitect.calendar.compose.material3.EpicCalendarPager
-import epicarchitect.calendar.compose.material3.defaultEpicCalendarPagerMonthRange
+import epicarchitect.calendar.compose.material3.defaultEpicCalendarPagerDateRange
 import epicarchitect.sample.TestingLayout
 import epicarchitect.sample.TestingSection
 import epicarchitect.sample.basisTesting.MonthCalendarConfigControls
@@ -26,28 +28,33 @@ import epicarchitect.sample.rangesTesting.testRanges
  * Material 3 usage sample: the component works as-is, we only pass ranges.
  */
 @Composable
-fun PagerTesting(baseConfig: BaseMonthCalendarConfig) {
-    var monthConfig by remember(baseConfig) { mutableStateOf(baseConfig) }
+fun PagerTesting(baseConfig: BaseCalendarConfig) {
+    var calendarConfig by remember(baseConfig) { mutableStateOf(baseConfig) }
+    val calendarState = rememberBaseCalendarState()
     val state = rememberBaseCalendarPagerState(
-        monthRange = remember { defaultEpicCalendarPagerMonthRange() },
-        monthConfig = monthConfig,
+        dateRange = remember { defaultEpicCalendarPagerDateRange() },
+        calendarState = calendarState,
     )
 
     TestingLayout(
         controls = {
             PagerStateControls(state)
-            TestingSection(title = "MonthCalendarConfig") {
+            TestingSection(title = "CalendarConfig") {
                 MonthCalendarConfigControls(
-                    config = monthConfig,
-                    onConfigChange = { monthConfig = it },
+                    config = calendarConfig,
+                    onConfigChange = { calendarConfig = it },
+                    calendarState = calendarState,
                 )
             }
         },
     ) {
         EpicCalendarPager(
             state = state,
-            ranges = testRanges,
-            rangeColor = MaterialTheme.colorScheme.primaryContainer,
+            config = calendarConfig,
+            ranges = BaseCalendarRanges(
+                values = testRanges,
+                color = MaterialTheme.colorScheme.primaryContainer,
+            ),
         )
     }
 }
@@ -62,7 +69,7 @@ private fun PagerTestingPreview() {
         ) {
             PagerTesting(
                 baseConfig = remember {
-                    defaultBaseMonthCalendarConfig().copy(
+                    defaultBaseCalendarConfig().copy(
                         contentPadding = PaddingValues(horizontal = 16.dp),
                     )
                 },

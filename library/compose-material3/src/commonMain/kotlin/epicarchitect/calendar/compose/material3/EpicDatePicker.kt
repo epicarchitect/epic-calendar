@@ -3,18 +3,27 @@ package epicarchitect.calendar.compose.material3
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
+import epicarchitect.calendar.base.compose.calendar.BaseCalendarRanges
+import epicarchitect.calendar.base.compose.calendar.BaseDayContent
+import epicarchitect.calendar.base.compose.calendar.BaseDayOfWeekContent
+import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarConfig
 import epicarchitect.calendar.base.compose.datepicker.state.BaseDatePickerState
 import epicarchitect.calendar.base.compose.datepicker.state.rememberBaseDatePickerState
-import epicarchitect.calendar.base.compose.month.BaseDayContent
-import epicarchitect.calendar.base.compose.month.BaseDayOfWeekContent
 import epicarchitect.calendar.base.compose.pager.BaseCalendarPager
+import epicarchitect.calendar.base.compose.pager.state.BaseCalendarPagerState
+import epicarchitect.calendar.base.compose.pager.state.rememberBaseCalendarPagerState
+import kotlinx.datetime.LocalDate
 
 @Composable
 fun EpicDatePicker(
     modifier: Modifier = Modifier,
-    state: BaseDatePickerState = rememberBaseDatePickerState(
-        monthRange = remember { defaultEpicCalendarPagerMonthRange() },
+    state: BaseDatePickerState = rememberBaseDatePickerState(),
+    calendarState: BaseCalendarPagerState = rememberBaseCalendarPagerState(
+        dateRange = remember { defaultEpicCalendarPagerDateRange() },
     ),
+    config: BaseCalendarConfig = rememberBaseCalendarConfig(),
+    today: LocalDate? = null,
     selectionColors: EpicSelectionColors = EpicDatePickerDefaults.colors(),
     dayContent: BaseDayContent = { cell ->
         EpicDatePickerDefaults.DayContent(
@@ -24,18 +33,26 @@ fun EpicDatePicker(
         )
     },
     dayOfWeekContent: BaseDayOfWeekContent = { dayOfWeek ->
-        EpicMonthCalendarDefaults.DayOfWeekContent(dayOfWeek)
+        EpicCalendarDefaults.DayOfWeekContent(dayOfWeek)
     },
 ) {
     val onDayClick = remember(state) { state::toggleDateSelection }
+    val selectionRanges = state.selectionRanges
+    val ranges = remember(selectionRanges, selectionColors.containerColor) {
+        BaseCalendarRanges(
+            values = selectionRanges,
+            color = selectionColors.containerColor,
+        )
+    }
 
     BaseCalendarPager(
         dayContent = dayContent,
         dayOfWeekContent = dayOfWeekContent,
         modifier = modifier,
-        state = state.pagerState,
-        ranges = state.selectionRanges,
-        rangeColor = selectionColors.containerColor,
+        state = calendarState,
+        config = config,
+        today = today,
+        ranges = ranges,
         onDayClick = onDayClick,
     )
 }

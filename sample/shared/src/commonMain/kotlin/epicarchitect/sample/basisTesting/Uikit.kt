@@ -21,12 +21,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import epicarchitect.calendar.base.compose.month.config.BaseMonthCalendarConfig
-import epicarchitect.calendar.base.compose.month.config.defaultBaseMonthCalendarConfig
-import epicarchitect.calendar.base.compose.month.config.rememberBaseMonthCalendarConfig
-import epicarchitect.calendar.base.compose.month.state.BaseMonthCalendarState
-import epicarchitect.calendar.base.compose.month.state.rememberBaseMonthCalendarState
-import epicarchitect.calendar.base.daysOfWeekSortedBy
+import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
+import epicarchitect.calendar.base.compose.calendar.BaseCalendarState
+import epicarchitect.calendar.base.compose.calendar.defaultBaseCalendarConfig
+import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarConfig
+import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
 import epicarchitect.calendar.base.localizedBySystem
 import epicarchitect.sample.Button
 import epicarchitect.sample.Switch
@@ -35,32 +34,33 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
-import kotlinx.datetime.YearMonth
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
+import kotlinx.datetime.yearMonth
 
 private val testShapes = listOf(
-    defaultBaseMonthCalendarConfig().dayOfMonthShape,
+    defaultBaseCalendarConfig().dayShape,
     CircleShape,
     CutCornerShape(8.dp),
 )
 
 @Composable
 fun MonthCalendarConfigControls(
-    config: BaseMonthCalendarConfig,
-    onConfigChange: (BaseMonthCalendarConfig) -> Unit,
+    config: BaseCalendarConfig,
+    onConfigChange: (BaseCalendarConfig) -> Unit,
+    calendarState: BaseCalendarState,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier) {
         TestingSection(
-            title = "displayDaysOfAdjacentMonths: ${config.displayDaysOfAdjacentMonths}",
+            title = "displayOutsideDays: ${config.displayOutsideDays}",
         ) {
             Switch(
                 onChange = {
-                    onConfigChange(config.copy(displayDaysOfAdjacentMonths = it))
+                    onConfigChange(config.copy(displayOutsideDays = it))
                 },
-                checked = config.displayDaysOfAdjacentMonths,
-                text = "displayDaysOfAdjacentMonths",
+                checked = config.displayOutsideDays,
+                text = "displayOutsideDays",
             )
         }
 
@@ -89,11 +89,10 @@ fun MonthCalendarConfigControls(
         }
 
         FirstDayOfWeekControl(
-            config = config,
-            onConfigChange = onConfigChange,
+            calendarState = calendarState,
         )
 
-        DayOfMonthShapeControl(
+        DayShapeControl(
             config = config,
             onConfigChange = onConfigChange,
         )
@@ -111,12 +110,12 @@ fun MonthCalendarConfigControls(
         }
 
         TestingSection(
-            title = "dayOfMonthViewHeight: ${config.dayOfMonthViewHeight}",
+            title = "dayViewHeight: ${config.dayViewHeight}",
         ) {
             Slider(
-                value = config.dayOfMonthViewHeight.value,
+                value = config.dayViewHeight.value,
                 onValueChange = {
-                    onConfigChange(config.copy(dayOfMonthViewHeight = it.dp))
+                    onConfigChange(config.copy(dayViewHeight = it.dp))
                 },
                 valueRange = 0f..100f,
             )
@@ -137,11 +136,8 @@ fun MonthCalendarConfigControls(
 }
 
 @Composable
-private fun FirstDayOfWeekControl(
-    config: BaseMonthCalendarConfig,
-    onConfigChange: (BaseMonthCalendarConfig) -> Unit,
-) {
-    val firstDayOfWeek = config.daysOfWeek.first()
+private fun FirstDayOfWeekControl(calendarState: BaseCalendarState) {
+    val firstDayOfWeek = calendarState.firstDayOfWeek
 
     TestingSection(
         title = "firstDayOfWeek: $firstDayOfWeek",
@@ -166,11 +162,7 @@ private fun FirstDayOfWeekControl(
                             },
                         )
                         .clickable {
-                            onConfigChange(
-                                config.copy(
-                                    daysOfWeek = daysOfWeekSortedBy(dayOfWeek),
-                                ),
-                            )
+                            calendarState.firstDayOfWeek = dayOfWeek
                         },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -190,13 +182,13 @@ private fun FirstDayOfWeekControl(
 }
 
 @Composable
-private fun DayOfMonthShapeControl(
-    config: BaseMonthCalendarConfig,
-    onConfigChange: (BaseMonthCalendarConfig) -> Unit,
+private fun DayShapeControl(
+    config: BaseCalendarConfig,
+    onConfigChange: (BaseCalendarConfig) -> Unit,
 ) {
     TestingSection(
-        title = "dayOfMonthShape: ${
-            when (config.dayOfMonthShape) {
+        title = "dayShape: ${
+            when (config.dayShape) {
                 testShapes[0] -> "RoundedCorner(16.dp)"
                 testShapes[1] -> "Circle"
                 else -> "CutCorner(8.dp)"
@@ -213,13 +205,13 @@ private fun DayOfMonthShapeControl(
                         .size(40.dp)
                         .clip(shape)
                         .background(
-                            if (config.dayOfMonthShape == shape) {
+                            if (config.dayShape == shape) {
                                 MaterialTheme.colorScheme.primary
                             } else {
                                 MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f)
                             },
                         ).clickable {
-                            onConfigChange(config.copy(dayOfMonthShape = shape))
+                            onConfigChange(config.copy(dayShape = shape))
                         },
                 )
             }
@@ -229,12 +221,12 @@ private fun DayOfMonthShapeControl(
 
 @Composable
 fun MonthCalendarStateControls(
-    state: BaseMonthCalendarState,
+    state: BaseCalendarState,
     modifier: Modifier = Modifier,
 ) {
     TestingSection(
         modifier = modifier,
-        title = "currentMonth: " + state.currentMonth.year.toString() + " " + state.currentMonth.month.name,
+        title = "month: " + state.focusedDate.yearMonth.year.toString() + " " + state.focusedDate.yearMonth.month.name,
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -242,7 +234,7 @@ fun MonthCalendarStateControls(
         ) {
             Button(
                 onClick = {
-                    state.currentMonth = state.currentMonth.minus(
+                    state.focusedDate = state.focusedDate.minus(
                         value = 1,
                         unit = DateTimeUnit.MONTH,
                     )
@@ -252,7 +244,7 @@ fun MonthCalendarStateControls(
 
             Button(
                 onClick = {
-                    state.currentMonth = state.currentMonth.plus(
+                    state.focusedDate = state.focusedDate.plus(
                         value = 1,
                         unit = DateTimeUnit.MONTH,
                     )
@@ -262,7 +254,7 @@ fun MonthCalendarStateControls(
 
             Button(
                 onClick = {
-                    state.currentMonth = state.currentMonth.minus(
+                    state.focusedDate = state.focusedDate.minus(
                         value = 1,
                         unit = DateTimeUnit.YEAR,
                     )
@@ -272,7 +264,7 @@ fun MonthCalendarStateControls(
 
             Button(
                 onClick = {
-                    state.currentMonth = state.currentMonth.plus(
+                    state.focusedDate = state.focusedDate.plus(
                         value = 1,
                         unit = DateTimeUnit.YEAR,
                     )
@@ -288,15 +280,16 @@ fun MonthCalendarStateControls(
 private fun MonthCalendarControlsPreview() {
     MaterialTheme {
         Column(modifier = Modifier.padding(16.dp)) {
+            val calendarState = rememberBaseCalendarState(
+                initialFocusedDate = LocalDate(year = 2026, month = Month.DECEMBER, day = 20),
+            )
             MonthCalendarStateControls(
-                state = rememberBaseMonthCalendarState(
-                    currentMonth = YearMonth(year = 2026, month = Month.DECEMBER),
-                    today = LocalDate(year = 2026, month = 12, day = 20),
-                ),
+                state = calendarState,
             )
             MonthCalendarConfigControls(
-                config = rememberBaseMonthCalendarConfig(),
+                config = rememberBaseCalendarConfig(),
                 onConfigChange = {},
+                calendarState = calendarState,
             )
         }
     }

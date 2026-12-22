@@ -10,9 +10,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
 import epicarchitect.calendar.base.compose.datepicker.state.BaseDatePickerState
 import epicarchitect.calendar.base.compose.datepicker.state.SelectableDates
 import epicarchitect.calendar.base.compose.datepicker.state.rememberBaseDatePickerState
+import epicarchitect.calendar.base.compose.pager.state.rememberBaseCalendarPagerState
 import epicarchitect.calendar.compose.material3.EpicDatePicker
 import epicarchitect.calendar.compose.material3.EpicDatePickerDefaults
 import kotlinx.datetime.LocalDate
@@ -42,11 +44,16 @@ private fun EpicDatePickerSinglePreview() {
                 EpicDatePicker(
                     modifier = Modifier.fillMaxWidth(),
                     state = rememberBaseDatePickerState(
-                        monthRange = previewMonthRange,
-                        initialMonth = previewMonth,
                         initialSelectedDates = listOf(LocalDate(year = 2026, month = 12, day = 15)),
                         initialSelectionMode = BaseDatePickerState.SelectionMode.Single,
                     ),
+                    calendarState = rememberBaseCalendarPagerState(
+                        dateRange = previewDateRange,
+                        calendarState = rememberBaseCalendarState(
+                            initialFocusedDate = previewFocusedDate,
+                        ),
+                    ),
+                    today = previewToday,
                 )
             }
         }
@@ -70,14 +77,19 @@ private fun EpicDatePickerRangePreview() {
                 EpicDatePicker(
                     modifier = Modifier.fillMaxWidth(),
                     state = rememberBaseDatePickerState(
-                        monthRange = previewMonthRange,
-                        initialMonth = previewMonth,
                         initialSelectedDates = listOf(
                             LocalDate(year = 2026, month = 12, day = 8),
                             LocalDate(year = 2026, month = 12, day = 17),
                         ),
                         initialSelectionMode = BaseDatePickerState.SelectionMode.Range,
                     ),
+                    calendarState = rememberBaseCalendarPagerState(
+                        dateRange = previewDateRange,
+                        calendarState = rememberBaseCalendarState(
+                            initialFocusedDate = previewFocusedDate,
+                        ),
+                    ),
+                    today = previewToday,
                 )
             }
         }
@@ -101,8 +113,6 @@ private fun EpicDatePickerMultiplePreview() {
                 EpicDatePicker(
                     modifier = Modifier.fillMaxWidth(),
                     state = rememberBaseDatePickerState(
-                        monthRange = previewMonthRange,
-                        initialMonth = previewMonth,
                         initialSelectedDates = listOf(
                             LocalDate(year = 2026, month = 12, day = 3),
                             LocalDate(year = 2026, month = 12, day = 10),
@@ -112,6 +122,13 @@ private fun EpicDatePickerMultiplePreview() {
                             maxSize = 3,
                         ),
                     ),
+                    calendarState = rememberBaseCalendarPagerState(
+                        dateRange = previewDateRange,
+                        calendarState = rememberBaseCalendarState(
+                            initialFocusedDate = previewFocusedDate,
+                        ),
+                    ),
+                    today = previewToday,
                 )
             }
         }
@@ -135,13 +152,18 @@ private fun EpicDatePickerDisabledDatesPreview() {
                 EpicDatePicker(
                     modifier = Modifier.fillMaxWidth(),
                     state = rememberBaseDatePickerState(
-                        monthRange = previewMonthRange,
-                        initialMonth = previewMonth,
                         initialSelectedDates = listOf(LocalDate(year = 2026, month = 12, day = 22)),
                         initialSelectableDates = object : SelectableDates {
                             override fun isSelectableDate(date: LocalDate): Boolean = date >= previewToday
                         },
                     ),
+                    calendarState = rememberBaseCalendarPagerState(
+                        dateRange = previewDateRange,
+                        calendarState = rememberBaseCalendarState(
+                            initialFocusedDate = previewFocusedDate,
+                        ),
+                    ),
+                    today = previewToday,
                 )
             }
         }
@@ -165,14 +187,19 @@ private fun EpicDatePickerCustomColorsPreview() {
                 EpicDatePicker(
                     modifier = Modifier.fillMaxWidth(),
                     state = rememberBaseDatePickerState(
-                        monthRange = previewMonthRange,
-                        initialMonth = previewMonth,
                         initialSelectedDates = listOf(
                             LocalDate(year = 2026, month = 12, day = 5),
                             LocalDate(year = 2026, month = 12, day = 19),
                         ),
                         initialSelectionMode = BaseDatePickerState.SelectionMode.Range,
                     ),
+                    calendarState = rememberBaseCalendarPagerState(
+                        dateRange = previewDateRange,
+                        calendarState = rememberBaseCalendarState(
+                            initialFocusedDate = previewFocusedDate,
+                        ),
+                    ),
+                    today = previewToday,
                     selectionColors = EpicDatePickerDefaults.colors(
                         containerColor = MaterialTheme.colorScheme.tertiary,
                         contentColor = MaterialTheme.colorScheme.onTertiary,
