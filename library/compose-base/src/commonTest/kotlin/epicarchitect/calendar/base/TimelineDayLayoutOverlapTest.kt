@@ -110,6 +110,34 @@ class TimelineDayLayoutOverlapTest {
     }
 
     @Test
+    fun segmentEventIndexFollowsSourceAfterSortingAndForEqualEvents() {
+        val late = timedEvent(
+            start = at(hour = 11, minute = 0),
+            endExclusive = at(hour = 12, minute = 0),
+        )
+        val early = timedEvent(
+            start = at(hour = 10, minute = 0),
+            endExclusive = at(hour = 11, minute = 0),
+        )
+        val earlyTwin = timedEvent(
+            start = at(hour = 10, minute = 0),
+            endExclusive = at(hour = 11, minute = 0),
+        )
+
+        val segments = calculateTimelineDayLayout(
+            date = day,
+            events = listOf(late, early, earlyTwin),
+            startMinute = 0,
+            endMinute = 1440,
+        ).timedSegments
+
+        assertEquals(
+            expected = listOf(1, 2, 0),
+            actual = segments.map { it.eventIndex },
+        )
+    }
+
+    @Test
     fun identicalIntervalsKeepInputOrderForColumnAssignment() {
         val segments = calculateTimelineDayLayout(
             date = day,

@@ -141,4 +141,28 @@ class TimelineDayLayoutAllDayTest {
         assertEquals(expected = 0, actual = segment.startMinute)
         assertEquals(expected = 1440, actual = segment.endMinute)
     }
+
+    @Test
+    fun identicalAllDayEventsKeepDistinctEventIndices() {
+        val first = allDayEvent(
+            startDate = day,
+            endDateExclusive = nextDay,
+        )
+        val second = allDayEvent(
+            startDate = day,
+            endDateExclusive = nextDay,
+        )
+
+        val segments = calculateTimelineDayLayout(
+            date = day,
+            events = listOf(first, second),
+            startMinute = 0,
+            endMinute = 1440,
+        ).allDaySegments
+
+        assertEquals(
+            expected = listOf(0, 1),
+            actual = segments.map { it.eventIndex },
+        )
+    }
 }

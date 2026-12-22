@@ -8,6 +8,7 @@ import kotlinx.datetime.plus
 
 data class TimelineEventSegment(
     val event: TimelineEvent,
+    val eventIndex: Int,
     val date: LocalDate,
     val startMinute: Int,
     val endMinute: Int,
@@ -36,13 +37,15 @@ fun calculateTimelineDayLayout(
 
     val allDaySegments = events
         .asSequence()
-        .filter { event ->
+        .withIndex()
+        .filter { (_, event) ->
             event.isAllDay && date >= event.start.date && date < event.endExclusive.date
         }
-        .sortedWith(compareBy<TimelineEvent> { it.start })
-        .map { event ->
+        .sortedWith(compareBy { it.value.start })
+        .map { (eventIndex, event) ->
             TimelineEventSegment(
                 event = event,
+                eventIndex = eventIndex,
                 date = date,
                 startMinute = 0,
                 endMinute = MinutesPerDay,
@@ -56,9 +59,11 @@ fun calculateTimelineDayLayout(
     val timedSegments = layoutOverlaps(
         segments = events
             .asSequence()
-            .filterNot { it.isAllDay }
-            .mapNotNull { event ->
+            .withIndex()
+            .filterNot { (_, event) -> event.isAllDay }
+            .mapNotNull { (eventIndex, event) ->
                 event.timedSegmentFor(
+                    eventIndex = eventIndex,
                     date = date,
                     windowStartMinute = startMinute,
                     windowEndMinute = endMinute,
@@ -75,6 +80,7 @@ fun calculateTimelineDayLayout(
 }
 
 private fun TimelineEvent.timedSegmentFor(
+    eventIndex: Int,
     date: LocalDate,
     windowStartMinute: Int,
     windowEndMinute: Int,
@@ -103,6 +109,7 @@ private fun TimelineEvent.timedSegmentFor(
         } else {
             TimelineEventSegment(
                 event = this,
+                eventIndex = eventIndex,
                 date = date,
                 startMinute = startMinute,
                 endMinute = endMinute,

@@ -29,7 +29,6 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import epicarchitect.calendar.base.TimelineDayLayout
-import epicarchitect.calendar.base.TimelineEvent
 import epicarchitect.calendar.base.TimelineEventSegment
 import epicarchitect.calendar.base.calculateTimelineDayLayout
 import kotlinx.datetime.LocalDate
@@ -50,9 +49,6 @@ internal fun BaseTimelinePageLayout(
     val config = timeline.config
     val timelineEvents = remember(events) {
         events.map { it.event }
-    }
-    val itemsByEvent = remember(events) {
-        events.associateBy { it.event }
     }
     val dayLayouts = remember(dates, timelineEvents, config.startMinute, config.endMinute) {
         dates.map { date ->
@@ -94,7 +90,7 @@ internal fun BaseTimelinePageLayout(
                 layouts = dayLayouts,
                 height = allDayLaneHeight,
                 config = config,
-                itemsByEvent = itemsByEvent,
+                items = events,
             )
         }
         Box(
@@ -134,7 +130,7 @@ internal fun BaseTimelinePageLayout(
                             layout = layout,
                             config = config,
                             now = now,
-                            itemsByEvent = itemsByEvent,
+                            items = events,
                             selection = selectionSpans[layout.date],
                             selectionColor = timeline.selectionColor,
                             modifier = Modifier.weight(1f),
@@ -177,7 +173,7 @@ private fun TimelineAllDayLane(
     layouts: List<TimelineDayLayout>,
     height: Dp,
     config: BaseTimelineConfig,
-    itemsByEvent: Map<TimelineEvent, TimelineEventItem>,
+    items: List<TimelineEventItem>,
 ) {
     Row(
         modifier = Modifier
@@ -193,15 +189,15 @@ private fun TimelineAllDayLane(
                 verticalArrangement = Arrangement.spacedBy(config.eventGap),
             ) {
                 layout.allDaySegments.forEach { segment ->
-                    val item = itemsByEvent[segment.event]
-                    key(item?.key ?: segment.event, segment.date) {
+                    val item = items[segment.eventIndex]
+                    key(item.key, segment.date) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(config.allDayEventHeight)
                                 .clip(config.allDayShape),
                         ) {
-                            item?.content?.invoke(this, segment)
+                            item.content(this, segment)
                         }
                     }
                 }
@@ -244,7 +240,7 @@ private fun TimelineDayColumn(
     layout: TimelineDayLayout,
     config: BaseTimelineConfig,
     now: () -> LocalDateTime,
-    itemsByEvent: Map<TimelineEvent, TimelineEventItem>,
+    items: List<TimelineEventItem>,
     selection: MinuteSpan?,
     selectionColor: Color,
     modifier: Modifier = Modifier,
@@ -286,7 +282,7 @@ private fun TimelineDayColumn(
         TimelineTimedEventLayer(
             segments = layout.timedSegments,
             config = config,
-            itemsByEvent = itemsByEvent,
+            items = items,
         )
         if (config.showCurrentTime) {
             TimelineCurrentTimeIndicator(
@@ -323,18 +319,18 @@ private fun TimelineCurrentTimeIndicator(
 private fun TimelineTimedEventLayer(
     segments: List<TimelineEventSegment>,
     config: BaseTimelineConfig,
-    itemsByEvent: Map<TimelineEvent, TimelineEventItem>,
+    items: List<TimelineEventItem>,
 ) {
     Layout(
         modifier = Modifier.fillMaxSize(),
         content = {
             segments.forEach { segment ->
-                val item = itemsByEvent[segment.event]
-                key(item?.key ?: segment.event, segment.date, segment.startMinute) {
+                val item = items[segment.eventIndex]
+                key(item.key, segment.date, segment.startMinute) {
                     Box(
                         modifier = Modifier.clip(config.eventShape),
                     ) {
-                        item?.content?.invoke(this, segment)
+                        item.content(this, segment)
                     }
                 }
             }
