@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarRanges
@@ -20,7 +21,7 @@ import epicarchitect.calendar.base.compose.calendar.defaultBaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
 import epicarchitect.calendar.base.compose.pager.BaseCalendarPager
 import epicarchitect.calendar.base.compose.pager.state.rememberBaseCalendarPagerState
-import epicarchitect.calendar.base.localizedBySystem
+import epicarchitect.calendar.base.localized
 import epicarchitect.calendar.compose.material3.EpicCalendarDefaults
 import epicarchitect.calendar.compose.material3.EpicCalendarPager
 import epicarchitect.calendar.compose.material3.defaultEpicCalendarPagerDateRange
@@ -122,7 +123,7 @@ private fun BaseCalendarPagerPreview() {
                     },
                     dayOfWeekContent = { dayOfWeek ->
                         Text(
-                            text = dayOfWeek.localizedBySystem(),
+                            text = dayOfWeek.localized(LocalLocale.current),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
@@ -161,7 +162,7 @@ private fun DefaultPagerDateRangePreview() {
                 EpicCalendarPager(
                     modifier = Modifier.fillMaxWidth(),
                     state = rememberBaseCalendarPagerState(
-                        dateRange = remember { defaultEpicCalendarPagerDateRange() },
+                        dateRange = remember { defaultEpicCalendarPagerDateRange(previewToday) },
                     ),
                     today = previewToday,
                 )

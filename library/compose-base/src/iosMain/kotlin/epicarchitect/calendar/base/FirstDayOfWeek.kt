@@ -1,7 +1,10 @@
 package epicarchitect.calendar.base
 
+import androidx.compose.ui.text.intl.Locale
 import kotlinx.datetime.DayOfWeek
 import platform.Foundation.NSCalendar
+import platform.Foundation.NSCalendarIdentifierGregorian
+import platform.Foundation.NSLocale
 
 private const val SundayWeekday = 1uL
 private const val MondayWeekday = 2uL
@@ -21,10 +24,10 @@ private val iosOrder = listOf(
     DayOfWeek.SATURDAY,
 )
 
-actual fun DayOfWeek.localizedBySystem(): String =
-    NSCalendar.currentCalendar.veryShortWeekdaySymbols[iosOrder.indexOf(this)].toString()
+actual fun DayOfWeek.localized(locale: Locale): String =
+    calendarFor(locale).veryShortWeekdaySymbols[iosOrder.indexOf(this)].toString()
 
-actual fun firstDayOfWeekBySystem(): DayOfWeek = when (NSCalendar.currentCalendar.firstWeekday) {
+actual fun firstDayOfWeek(locale: Locale): DayOfWeek = when (calendarFor(locale).firstWeekday) {
     SundayWeekday -> DayOfWeek.SUNDAY
     MondayWeekday -> DayOfWeek.MONDAY
     TuesdayWeekday -> DayOfWeek.TUESDAY
@@ -33,4 +36,10 @@ actual fun firstDayOfWeekBySystem(): DayOfWeek = when (NSCalendar.currentCalenda
     FridayWeekday -> DayOfWeek.FRIDAY
     SaturdayWeekday -> DayOfWeek.SATURDAY
     else -> DayOfWeek.SUNDAY
+}
+
+private fun calendarFor(locale: Locale): NSCalendar = NSCalendar(
+    calendarIdentifier = NSCalendarIdentifierGregorian,
+).apply {
+    this.locale = NSLocale(localeIdentifier = locale.toLanguageTag().replace('-', '_'))
 }

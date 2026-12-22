@@ -6,19 +6,21 @@ import androidx.compose.ui.Modifier
 import epicarchitect.calendar.base.calculateEpicCalendarPage
 import epicarchitect.calendar.base.todayBySystem
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZoneContext
 
 @Composable
 fun BaseCalendar(
     dayContent: BaseDayContent,
     dayOfWeekContent: BaseDayOfWeekContent,
     modifier: Modifier = Modifier,
-    state: BaseCalendarState = rememberBaseCalendarState(),
+    today: LocalDate = remember {
+        todayBySystem(TimeZoneContext.System.currentTimeZone())
+    },
+    state: BaseCalendarState = rememberBaseCalendarState(initialFocusedDate = today),
     config: BaseCalendarConfig = rememberBaseCalendarConfig(),
-    today: LocalDate? = null,
     ranges: BaseCalendarRanges? = null,
     onDayClick: ((LocalDate) -> Unit)? = null,
 ) {
-    val resolvedToday = today ?: remember { todayBySystem() }
     val focusedDate = state.focusedDate
     val firstDayOfWeek = state.firstDayOfWeek
     val mode = state.mode
@@ -39,7 +41,7 @@ fun BaseCalendar(
     BaseCalendarPageLayout(
         page = page,
         config = config,
-        today = resolvedToday,
+        today = today,
         dayContent = dayContent,
         dayOfWeekContent = dayOfWeekContent,
         modifier = modifier,

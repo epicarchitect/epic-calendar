@@ -10,13 +10,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.tooling.preview.Preview
 import epicarchitect.calendar.base.compose.calendar.BaseCalendar
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarRanges
 import epicarchitect.calendar.base.compose.calendar.defaultBaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
-import epicarchitect.calendar.base.localizedBySystem
+import epicarchitect.calendar.base.localized
 import epicarchitect.sample.TestingLayout
 import epicarchitect.sample.rangesTesting.testRanges
 
@@ -31,6 +32,7 @@ fun BasisTesting(
     modifier: Modifier = Modifier,
 ) {
     var config by remember(baseConfig) { mutableStateOf(baseConfig) }
+    val locale = LocalLocale.current
     val state = rememberBaseCalendarState()
 
     TestingLayout(
@@ -61,7 +63,7 @@ fun BasisTesting(
             },
             dayOfWeekContent = { dayOfWeek ->
                 Text(
-                    text = dayOfWeek.localizedBySystem(),
+                    text = dayOfWeek.localized(locale),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )

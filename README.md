@@ -20,7 +20,7 @@ This library is super experimental!
 - Public date-grid modes: month, two weeks, week, three days and custom day counts
 - Timeline pager with day / multi-day / week modes, events, overlaps, all-day lane and current-time indicator
 - Date picker with single / multiple / range selection modes
-- Any first day of week (detected from the system locale on Android, JVM, iOS; from `Intl.Locale` on JS; Monday-first default on WasmJs)
+- Any first day of week (resolved from the locale on Android, JVM, iOS and JS/WasmJs)
 - Standard `kotlinx.datetime.LocalDate` and `ClosedRange<LocalDate>`
 - Cached range drawing and unit tested grid, range and paging math
 
@@ -63,10 +63,13 @@ cells itself, so you are in full control. The calendar displays the month contai
 `state.focusedDate`.
 
 ```kotlin
-val today = remember { todayBySystem() }
+val timeZone = TimeZoneContext.System.currentTimeZone()
+val locale = LocalLocale.current
+val today = remember { todayBySystem(timeZone) }
 val state = rememberBaseCalendarState(
+    timeZone = timeZone,
     initialFocusedDate = today,
-    firstDayOfWeek = remember { firstDayOfWeekBySystem() },
+    locale = locale,
 )
 
 BaseCalendar(
@@ -75,7 +78,7 @@ BaseCalendar(
         Text(text = cell.date.day.toString())
     },
     dayOfWeekContent = { dayOfWeek ->
-        Text(text = dayOfWeek.localizedBySystem())
+        Text(text = dayOfWeek.localized(locale))
     },
     state = state,
     today = today,
@@ -174,8 +177,12 @@ BaseCalendar(
 The pager works with any inclusive date range:
 
 ```kotlin
-val today = remember { todayBySystem() }
-val calendarState = rememberBaseCalendarState(initialFocusedDate = today)
+val timeZone = TimeZoneContext.System.currentTimeZone()
+val today = remember { todayBySystem(timeZone) }
+val calendarState = rememberBaseCalendarState(
+    timeZone = timeZone,
+    initialFocusedDate = today,
+)
 val dateRange = remember {
     today.minus(100, DateTimeUnit.YEAR)..today.plus(100, DateTimeUnit.YEAR)
 }
@@ -212,9 +219,12 @@ change `calendarState.focusedDate`; to scroll to a date, call `scrollToDate`.
 Material 3 components provide a default range spanning 100 years before and after today:
 
 ```kotlin
+val timeZone = TimeZoneContext.System.currentTimeZone()
+val today = remember { todayBySystem(timeZone) }
 EpicCalendarPager(
+    today = today,
     state = rememberBaseCalendarPagerState(
-        dateRange = remember { defaultEpicCalendarPagerDateRange() },
+        dateRange = remember { defaultEpicCalendarPagerDateRange(today) },
     ),
 )
 ```
@@ -231,8 +241,10 @@ payload from the caller's own data. `eventKey` is an optional key lambda, like `
 it defaults to the event itself and is used for Compose keys and payload lookup:
 
 ```kotlin
+val timeZone = TimeZoneContext.System.currentTimeZone()
+val today = remember { todayBySystem(timeZone) }
 val timelineState = rememberBaseTimelineState(
-    dateRange = remember { defaultEpicCalendarPagerDateRange() },
+    dateRange = remember { defaultEpicCalendarPagerDateRange(today) },
     initialFocusedDate = today,
     initialMode = EpicCalendarMode.Days(1),
     initialScrollTime = LocalTime(8, 0),
@@ -266,7 +278,7 @@ val events = listOf(
 EpicTimelinePager(
     state = timelineState,
     events = events,
-    now = localDateTimeBySystem(),
+    now = localDateTimeBySystem(timeZone),
 )
 ```
 
@@ -336,8 +348,12 @@ explicitly.
 val pickerState = rememberBaseDatePickerState(
     initialSelectionMode = BaseDatePickerState.SelectionMode.Range,
 )
-val today = remember { todayBySystem() }
-val calendarState = rememberBaseCalendarState(initialFocusedDate = today)
+val timeZone = TimeZoneContext.System.currentTimeZone()
+val today = remember { todayBySystem(timeZone) }
+val calendarState = rememberBaseCalendarState(
+    timeZone = timeZone,
+    initialFocusedDate = today,
+)
 val pagerState = rememberBaseCalendarPagerState(
     dateRange = remember {
         today.minus(100, DateTimeUnit.YEAR)..today.plus(100, DateTimeUnit.YEAR)
@@ -425,9 +441,14 @@ val pickerState = rememberBaseDatePickerState(
     // or for multiselect
     // initialSelectionMode = BaseDatePickerState.SelectionMode.Multiple(maxSize = 5),
 )
-val calendarState = rememberBaseCalendarState()
+val timeZone = TimeZoneContext.System.currentTimeZone()
+val today = remember { todayBySystem(timeZone) }
+val calendarState = rememberBaseCalendarState(
+    timeZone = timeZone,
+    initialFocusedDate = today,
+)
 val pagerState = rememberBaseCalendarPagerState(
-    dateRange = remember { defaultEpicCalendarPagerDateRange() },
+    dateRange = remember { defaultEpicCalendarPagerDateRange(today) },
     calendarState = calendarState,
 )
 
@@ -495,11 +516,14 @@ Ranges are clipped to the visible month or to the displayed grid depending on
 A typical usage is showing completed dates as ranges of dates.
 
 ```kotlin
+val timeZone = TimeZoneContext.System.currentTimeZone()
+val today = remember { todayBySystem(timeZone) }
 val calendarState = rememberBaseCalendarState(
-    initialFocusedDate = remember { todayBySystem() },
+    timeZone = timeZone,
+    initialFocusedDate = today,
 )
 val pagerState = rememberBaseCalendarPagerState(
-    dateRange = remember { defaultEpicCalendarPagerDateRange() },
+    dateRange = remember { defaultEpicCalendarPagerDateRange(today) },
     calendarState = calendarState,
 )
 val ranges: List<ClosedRange<LocalDate>> // completed dates
@@ -544,8 +568,14 @@ val appConfig = rememberBaseCalendarConfig {
     )
 }
 
+val timeZone = TimeZoneContext.System.currentTimeZone()
+val today = remember { todayBySystem(timeZone) }
+
 // framework
-val calendarState = rememberBaseCalendarState()
+val calendarState = rememberBaseCalendarState(
+    timeZone = timeZone,
+    initialFocusedDate = today,
+)
 BaseCalendar(
     dayContent = ...,
     dayOfWeekContent = ...,
@@ -556,14 +586,14 @@ BaseCalendar(
 // material 3
 EpicCalendarPager(
     state = rememberBaseCalendarPagerState(
-        dateRange = remember { defaultEpicCalendarPagerDateRange() },
+        dateRange = remember { defaultEpicCalendarPagerDateRange(today) },
     ),
     config = appConfig,
 )
 EpicDatePicker(
     state = rememberBaseDatePickerState(),
     calendarState = rememberBaseCalendarPagerState(
-        dateRange = remember { defaultEpicCalendarPagerDateRange() },
+        dateRange = remember { defaultEpicCalendarPagerDateRange(today) },
     ),
     config = appConfig,
 )
@@ -586,7 +616,7 @@ The public API is date-based:
 - `onDayOfWeekClick` was removed; make the `dayOfWeekContent` slot clickable when needed.
 - `BaseDatePickerState` no longer owns a pager. Pass `calendarState` separately to `EpicDatePicker`.
 - `EpicMonthCalendarDefaults` was replaced by `EpicCalendarDefaults`.
-- `defaultEpicCalendarPagerMonthRange()` was replaced by `defaultEpicCalendarPagerDateRange()`.
+- `defaultEpicCalendarPagerMonthRange()` was replaced by `defaultEpicCalendarPagerDateRange(today)`.
 - `EpicCalendarMode` is public and `BaseCalendarState.mode` can switch between date-grid modes.
 - The timeline engine lives in `compose-base` and adds `BaseTimelinePager` plus Material 3 `EpicTimelinePager`.
 

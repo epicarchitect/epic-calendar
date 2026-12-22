@@ -17,6 +17,7 @@ import epicarchitect.calendar.base.compose.calendar.defaultBaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
 import epicarchitect.calendar.base.compose.datepicker.state.rememberBaseDatePickerState
 import epicarchitect.calendar.base.compose.pager.state.rememberBaseCalendarPagerState
+import epicarchitect.calendar.base.todayBySystem
 import epicarchitect.calendar.compose.material3.EpicDatePicker
 import epicarchitect.calendar.compose.material3.EpicDatePickerDefaults
 import epicarchitect.calendar.compose.material3.defaultEpicCalendarPagerDateRange
@@ -24,6 +25,7 @@ import epicarchitect.sample.TestingLayout
 import epicarchitect.sample.TestingSection
 import epicarchitect.sample.basisTesting.MonthCalendarConfigControls
 import epicarchitect.sample.pagerTesting.PagerStateControls
+import kotlinx.datetime.TimeZoneContext
 
 /**
  * Material 3 usage sample: the date picker works as-is with Material theme colors.
@@ -33,8 +35,9 @@ fun DatePickerTesting(baseConfig: BaseCalendarConfig) {
     var calendarConfig by remember(baseConfig) { mutableStateOf(baseConfig) }
     val state = rememberBaseDatePickerState()
     val calendarState = rememberBaseCalendarState()
+    val today = remember { todayBySystem(TimeZoneContext.System.currentTimeZone()) }
     val pagerState = rememberBaseCalendarPagerState(
-        dateRange = remember { defaultEpicCalendarPagerDateRange() },
+        dateRange = remember(today) { defaultEpicCalendarPagerDateRange(today) },
         calendarState = calendarState,
     )
 

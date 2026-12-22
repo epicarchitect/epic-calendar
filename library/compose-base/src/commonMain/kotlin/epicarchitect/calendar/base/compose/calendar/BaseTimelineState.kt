@@ -5,16 +5,20 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.Density
 import epicarchitect.calendar.base.EpicCalendarMode
 import epicarchitect.calendar.base.compose.pager.state.BaseCalendarPagerState
 import epicarchitect.calendar.base.compose.pager.state.rememberBaseCalendarPagerState
-import epicarchitect.calendar.base.firstDayOfWeekBySystem
+import epicarchitect.calendar.base.firstDayOfWeek
 import epicarchitect.calendar.base.isSupportedTimelineMode
 import epicarchitect.calendar.base.todayBySystem
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 
 @Stable
 class BaseTimelineState internal constructor(
@@ -47,8 +51,10 @@ class BaseTimelineState internal constructor(
 @Composable
 fun rememberBaseTimelineState(
     dateRange: ClosedRange<LocalDate>,
-    initialFocusedDate: LocalDate = remember { todayBySystem() },
-    firstDayOfWeek: DayOfWeek = remember { firstDayOfWeekBySystem() },
+    timeZone: TimeZone = TimeZoneContext.System.currentTimeZone(),
+    initialFocusedDate: LocalDate = remember(timeZone) { todayBySystem(timeZone) },
+    locale: Locale = LocalLocale.current,
+    firstDayOfWeek: DayOfWeek = remember(locale) { firstDayOfWeek(locale) },
     initialMode: EpicCalendarMode = EpicCalendarMode.Days(1),
     initialScrollTime: LocalTime = remember {
         LocalTime(
@@ -58,7 +64,9 @@ fun rememberBaseTimelineState(
     },
 ): BaseTimelineState {
     val calendarState = rememberBaseCalendarState(
+        timeZone = timeZone,
         initialFocusedDate = initialFocusedDate,
+        locale = locale,
         firstDayOfWeek = firstDayOfWeek,
         initialMode = initialMode,
     )

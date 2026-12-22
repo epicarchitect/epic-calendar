@@ -11,12 +11,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import epicarchitect.calendar.base.TimelineEventSegment
-import epicarchitect.calendar.base.localizedBySystem
+import epicarchitect.calendar.base.localized
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 
@@ -68,6 +70,7 @@ object EpicTimelineDefaults {
     fun DayHeaderContent(
         date: LocalDate,
         modifier: Modifier = Modifier,
+        locale: Locale = LocalLocale.current,
         textStyle: TextStyle = MaterialTheme.typography.titleSmall,
         contentColor: Color = MaterialTheme.colorScheme.onSurface,
     ) {
@@ -78,7 +81,7 @@ object EpicTimelineDefaults {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                text = date.dayOfWeek.localizedBySystem().take(2).uppercase(),
+                text = date.dayOfWeek.localized(locale).take(2).uppercase(),
                 color = contentColor.copy(alpha = 0.6f),
                 style = MaterialTheme.typography.labelSmall,
             )

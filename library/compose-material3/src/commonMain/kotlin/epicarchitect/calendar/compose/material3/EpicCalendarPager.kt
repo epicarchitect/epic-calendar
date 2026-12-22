@@ -8,19 +8,20 @@ import epicarchitect.calendar.base.compose.calendar.BaseCalendarRanges
 import epicarchitect.calendar.base.compose.calendar.BaseDayContent
 import epicarchitect.calendar.base.compose.calendar.BaseDayOfWeekContent
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarConfig
+import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
 import epicarchitect.calendar.base.compose.pager.BaseCalendarPager
 import epicarchitect.calendar.base.compose.pager.state.BaseCalendarPagerState
 import epicarchitect.calendar.base.compose.pager.state.rememberBaseCalendarPagerState
 import epicarchitect.calendar.base.todayBySystem
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 
 private const val DefaultPagerRangeYears = 100
 
-fun defaultEpicCalendarPagerDateRange(): ClosedRange<LocalDate> {
-    val today = todayBySystem()
+fun defaultEpicCalendarPagerDateRange(today: LocalDate): ClosedRange<LocalDate> {
     val rangeStart = today.minus(
         value = DefaultPagerRangeYears,
         unit = DateTimeUnit.YEAR,
@@ -35,11 +36,14 @@ fun defaultEpicCalendarPagerDateRange(): ClosedRange<LocalDate> {
 @Composable
 fun EpicCalendarPager(
     modifier: Modifier = Modifier,
+    today: LocalDate = remember {
+        todayBySystem(TimeZoneContext.System.currentTimeZone())
+    },
     state: BaseCalendarPagerState = rememberBaseCalendarPagerState(
-        dateRange = remember { defaultEpicCalendarPagerDateRange() },
+        dateRange = remember(today) { defaultEpicCalendarPagerDateRange(today) },
+        calendarState = rememberBaseCalendarState(initialFocusedDate = today),
     ),
     config: BaseCalendarConfig = rememberBaseCalendarConfig(),
-    today: LocalDate? = null,
     ranges: BaseCalendarRanges? = null,
     onDayClick: ((LocalDate) -> Unit)? = null,
     dayContent: BaseDayContent = { cell ->

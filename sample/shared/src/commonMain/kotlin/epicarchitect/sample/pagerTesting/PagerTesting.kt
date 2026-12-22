@@ -17,12 +17,14 @@ import epicarchitect.calendar.base.compose.calendar.BaseCalendarRanges
 import epicarchitect.calendar.base.compose.calendar.defaultBaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
 import epicarchitect.calendar.base.compose.pager.state.rememberBaseCalendarPagerState
+import epicarchitect.calendar.base.todayBySystem
 import epicarchitect.calendar.compose.material3.EpicCalendarPager
 import epicarchitect.calendar.compose.material3.defaultEpicCalendarPagerDateRange
 import epicarchitect.sample.TestingLayout
 import epicarchitect.sample.TestingSection
 import epicarchitect.sample.basisTesting.MonthCalendarConfigControls
 import epicarchitect.sample.rangesTesting.testRanges
+import kotlinx.datetime.TimeZoneContext
 
 /**
  * Material 3 usage sample: the component works as-is, we only pass ranges.
@@ -31,8 +33,9 @@ import epicarchitect.sample.rangesTesting.testRanges
 fun PagerTesting(baseConfig: BaseCalendarConfig) {
     var calendarConfig by remember(baseConfig) { mutableStateOf(baseConfig) }
     val calendarState = rememberBaseCalendarState()
+    val today = remember { todayBySystem(TimeZoneContext.System.currentTimeZone()) }
     val state = rememberBaseCalendarPagerState(
-        dateRange = remember { defaultEpicCalendarPagerDateRange() },
+        dateRange = remember(today) { defaultEpicCalendarPagerDateRange(today) },
         calendarState = calendarState,
     )
 

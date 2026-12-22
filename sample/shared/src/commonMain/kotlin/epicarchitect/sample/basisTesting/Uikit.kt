@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
@@ -26,7 +27,7 @@ import epicarchitect.calendar.base.compose.calendar.BaseCalendarState
 import epicarchitect.calendar.base.compose.calendar.defaultBaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
-import epicarchitect.calendar.base.localizedBySystem
+import epicarchitect.calendar.base.localized
 import epicarchitect.sample.Button
 import epicarchitect.sample.Switch
 import epicarchitect.sample.TestingSection
@@ -138,6 +139,7 @@ fun MonthCalendarConfigControls(
 @Composable
 private fun FirstDayOfWeekControl(calendarState: BaseCalendarState) {
     val firstDayOfWeek = calendarState.firstDayOfWeek
+    val locale = LocalLocale.current
 
     TestingSection(
         title = "firstDayOfWeek: $firstDayOfWeek",
@@ -167,7 +169,7 @@ private fun FirstDayOfWeekControl(calendarState: BaseCalendarState) {
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = dayOfWeek.localizedBySystem(),
+                        text = dayOfWeek.localized(locale),
                         color = if (isSelected) {
                             MaterialTheme.colorScheme.onPrimary
                         } else {

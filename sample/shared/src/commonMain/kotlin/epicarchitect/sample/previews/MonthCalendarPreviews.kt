@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import epicarchitect.calendar.base.compose.calendar.BaseCalendar
@@ -25,7 +26,7 @@ import epicarchitect.calendar.base.compose.calendar.BaseCalendarRanges
 import epicarchitect.calendar.base.compose.calendar.BaseDayCell
 import epicarchitect.calendar.base.compose.calendar.defaultBaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
-import epicarchitect.calendar.base.localizedBySystem
+import epicarchitect.calendar.base.localized
 import epicarchitect.calendar.compose.material3.EpicCalendar
 import epicarchitect.calendar.compose.material3.EpicCalendarDefaults
 
@@ -159,7 +160,7 @@ private fun BaseCalendarPreview() {
                     },
                     dayOfWeekContent = { dayOfWeek ->
                         Text(
-                            text = dayOfWeek.localizedBySystem(),
+                            text = dayOfWeek.localized(LocalLocale.current),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
@@ -209,7 +210,7 @@ private fun BaseCalendarVariableRowsPreview() {
                     },
                     dayOfWeekContent = { dayOfWeek ->
                         Text(
-                            text = dayOfWeek.localizedBySystem(),
+                            text = dayOfWeek.localized(LocalLocale.current),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

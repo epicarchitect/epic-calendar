@@ -1,13 +1,19 @@
 package epicarchitect.calendar.base
 
+import androidx.compose.ui.text.intl.Locale
 import kotlinx.datetime.DayOfWeek
 import java.time.format.TextStyle
 import java.time.temporal.WeekFields
-import java.util.Locale
 import java.time.DayOfWeek as JavaDayOfWeek
+import java.util.Locale as JavaLocale
 
-actual fun firstDayOfWeekBySystem(): DayOfWeek =
-    DayOfWeek.valueOf(WeekFields.of(Locale.getDefault()).firstDayOfWeek.name)
+actual fun firstDayOfWeek(locale: Locale): DayOfWeek = DayOfWeek.valueOf(
+    WeekFields.of(
+        JavaLocale.forLanguageTag(locale.toLanguageTag()),
+    ).firstDayOfWeek.name,
+)
 
-actual fun DayOfWeek.localizedBySystem(): String =
-    JavaDayOfWeek.valueOf(name).getDisplayName(TextStyle.SHORT, Locale.getDefault())
+actual fun DayOfWeek.localized(locale: Locale): String = JavaDayOfWeek.valueOf(name).getDisplayName(
+    TextStyle.SHORT,
+    JavaLocale.forLanguageTag(locale.toLanguageTag()),
+)

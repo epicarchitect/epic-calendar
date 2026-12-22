@@ -27,12 +27,13 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 
 @Composable
 fun TimelineTesting(modifier: Modifier = Modifier) {
-    val now = remember { localDateTimeBySystem() }
+    val now = remember { localDateTimeBySystem(TimeZoneContext.System.currentTimeZone()) }
     val today = now.date
     val state = rememberBaseTimelineState(
         dateRange = remember {

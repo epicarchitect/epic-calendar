@@ -19,6 +19,7 @@ import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarConfig
 import epicarchitect.calendar.base.compose.pager.state.BaseCalendarPagerState
 import epicarchitect.calendar.base.todayBySystem
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZoneContext
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -28,12 +29,12 @@ fun BaseCalendarPager(
     state: BaseCalendarPagerState,
     modifier: Modifier = Modifier,
     config: BaseCalendarConfig = rememberBaseCalendarConfig(),
-    today: LocalDate? = null,
+    today: LocalDate = remember {
+        todayBySystem(TimeZoneContext.System.currentTimeZone())
+    },
     ranges: BaseCalendarRanges? = null,
     onDayClick: ((LocalDate) -> Unit)? = null,
 ) {
-    val resolvedToday = today ?: remember { todayBySystem() }
-
     LaunchedEffect(state) {
         snapshotFlow { state.pagerState.settledPage }
             .collect(state::syncFocusedDate)
@@ -61,7 +62,7 @@ fun BaseCalendarPager(
             BaseCalendarPageLayout(
                 page = page,
                 config = config,
-                today = resolvedToday,
+                today = today,
                 dayContent = dayContent,
                 dayOfWeekContent = dayOfWeekContent,
                 modifier = Modifier.fillMaxWidth(),

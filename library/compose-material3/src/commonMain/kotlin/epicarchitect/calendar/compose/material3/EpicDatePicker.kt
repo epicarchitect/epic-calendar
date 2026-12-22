@@ -8,22 +8,28 @@ import epicarchitect.calendar.base.compose.calendar.BaseCalendarRanges
 import epicarchitect.calendar.base.compose.calendar.BaseDayContent
 import epicarchitect.calendar.base.compose.calendar.BaseDayOfWeekContent
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarConfig
+import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
 import epicarchitect.calendar.base.compose.datepicker.state.BaseDatePickerState
 import epicarchitect.calendar.base.compose.datepicker.state.rememberBaseDatePickerState
 import epicarchitect.calendar.base.compose.pager.BaseCalendarPager
 import epicarchitect.calendar.base.compose.pager.state.BaseCalendarPagerState
 import epicarchitect.calendar.base.compose.pager.state.rememberBaseCalendarPagerState
+import epicarchitect.calendar.base.todayBySystem
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZoneContext
 
 @Composable
 fun EpicDatePicker(
     modifier: Modifier = Modifier,
     state: BaseDatePickerState = rememberBaseDatePickerState(),
+    today: LocalDate = remember {
+        todayBySystem(TimeZoneContext.System.currentTimeZone())
+    },
     calendarState: BaseCalendarPagerState = rememberBaseCalendarPagerState(
-        dateRange = remember { defaultEpicCalendarPagerDateRange() },
+        dateRange = remember(today) { defaultEpicCalendarPagerDateRange(today) },
+        calendarState = rememberBaseCalendarState(initialFocusedDate = today),
     ),
     config: BaseCalendarConfig = rememberBaseCalendarConfig(),
-    today: LocalDate? = null,
     selectionColors: EpicSelectionColors = EpicDatePickerDefaults.colors(),
     dayContent: BaseDayContent = { cell ->
         EpicDatePickerDefaults.DayContent(

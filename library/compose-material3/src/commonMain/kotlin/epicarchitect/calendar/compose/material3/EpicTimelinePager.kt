@@ -13,18 +13,23 @@ import epicarchitect.calendar.base.compose.calendar.TimelineDayHeaderContent
 import epicarchitect.calendar.base.compose.calendar.TimelineTimeLabelContent
 import epicarchitect.calendar.base.compose.calendar.rememberBaseTimelineConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseTimelineState
+import epicarchitect.calendar.base.localDateTimeBySystem
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZoneContext
 
 @Composable
 fun EpicTimelinePager(
     modifier: Modifier = Modifier,
+    now: LocalDateTime = remember {
+        localDateTimeBySystem(TimeZoneContext.System.currentTimeZone())
+    },
     state: BaseTimelineState = rememberBaseTimelineState(
-        dateRange = remember { defaultEpicCalendarPagerDateRange() },
+        dateRange = remember(now.date) { defaultEpicCalendarPagerDateRange(now.date) },
+        initialFocusedDate = now.date,
     ),
     events: List<EpicTimelineEvent> = emptyList(),
     eventKey: (TimelineEvent) -> Any = { it },
     config: BaseTimelineConfig = rememberBaseTimelineConfig(),
-    now: LocalDateTime? = null,
     eventContent: @Composable BoxScope.(TimelineEventSegment, EpicTimelineItem) -> Unit = { segment, item ->
         EpicTimelineDefaults.EventContent(
             segment = segment,

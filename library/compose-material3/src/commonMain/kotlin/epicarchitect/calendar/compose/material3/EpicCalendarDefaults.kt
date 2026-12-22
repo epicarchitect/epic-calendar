@@ -6,9 +6,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.intl.Locale
 import epicarchitect.calendar.base.compose.calendar.BaseDayCell
-import epicarchitect.calendar.base.localizedBySystem
+import epicarchitect.calendar.base.localized
 import kotlinx.datetime.DayOfWeek
 
 object EpicCalendarDefaults {
@@ -35,12 +37,13 @@ object EpicCalendarDefaults {
     fun DayOfWeekContent(
         dayOfWeek: DayOfWeek,
         modifier: Modifier = Modifier,
+        locale: Locale = LocalLocale.current,
         textStyle: TextStyle = MaterialTheme.typography.labelMedium,
         contentColor: Color = MaterialTheme.colorScheme.onSurface,
     ) {
         Text(
             modifier = modifier,
-            text = dayOfWeek.localizedBySystem(),
+            text = dayOfWeek.localized(locale),
             style = textStyle,
             color = contentColor,
         )

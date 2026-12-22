@@ -1,5 +1,6 @@
 package epicarchitect.calendar.base
 
+import androidx.compose.ui.text.intl.Locale
 import kotlinx.datetime.DayOfWeek
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -36,6 +37,12 @@ class EpicDayOfWeekTest {
         DayOfWeek.entries.forEach { firstDayOfWeek ->
             assertEquals(0, firstDayOfWeek.index(firstDayOfWeek))
         }
+    }
+
+    @Test
+    fun firstDayOfWeekUsesProvidedLocale() {
+        assertEquals(DayOfWeek.SUNDAY, firstDayOfWeek(Locale("en-US")))
+        assertEquals(DayOfWeek.MONDAY, firstDayOfWeek(Locale("ru-RU")))
     }
 }
 

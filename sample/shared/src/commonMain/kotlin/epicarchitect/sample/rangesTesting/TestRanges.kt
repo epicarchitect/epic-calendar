@@ -2,11 +2,12 @@ package epicarchitect.sample.rangesTesting
 
 import epicarchitect.calendar.base.todayBySystem
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.YearMonth
 import kotlinx.datetime.plus
 import kotlinx.datetime.yearMonth
 
-val todayMonth: YearMonth = todayBySystem().yearMonth
+val todayMonth: YearMonth = todayBySystem(TimeZoneContext.System.currentTimeZone()).yearMonth
 val testRanges = listOf(
     todayMonth.firstDay.let { it..it },
     todayMonth.firstDay.let {

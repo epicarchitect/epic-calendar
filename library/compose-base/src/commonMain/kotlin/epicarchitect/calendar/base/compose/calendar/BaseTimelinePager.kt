@@ -13,6 +13,7 @@ import epicarchitect.calendar.base.TimelineEvent
 import epicarchitect.calendar.base.isSupportedTimelineMode
 import epicarchitect.calendar.base.localDateTimeBySystem
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZoneContext
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -25,12 +26,13 @@ fun BaseTimelinePager(
     modifier: Modifier = Modifier,
     eventKey: (TimelineEvent) -> Any = { it },
     config: BaseTimelineConfig = rememberBaseTimelineConfig(),
-    now: LocalDateTime? = null,
+    now: LocalDateTime = remember {
+        localDateTimeBySystem(TimeZoneContext.System.currentTimeZone())
+    },
 ) {
     require(isSupportedTimelineMode(state.calendarState.mode)) {
         "Timeline supports Days(1..7) and Weeks(1) modes"
     }
-    val resolvedNow = now ?: remember { localDateTimeBySystem() }
     val density = LocalDensity.current
     val timeScrollState = state.timeScrollState
 
@@ -72,7 +74,7 @@ fun BaseTimelinePager(
                 events = events,
                 eventKey = eventKey,
                 config = config,
-                now = resolvedNow,
+                now = now,
                 eventContent = eventContent,
                 dayHeaderContent = dayHeaderContent,
                 timeLabelContent = timeLabelContent,
