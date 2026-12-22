@@ -10,12 +10,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.intl.Locale
 import epicarchitect.calendar.base.EpicCalendarMode
 import epicarchitect.calendar.base.EpicCalendarPageMapping
 import epicarchitect.calendar.base.firstDayOfWeek
+import epicarchitect.calendar.base.toSaveableDate
 import epicarchitect.calendar.base.todayBySystem
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -120,7 +123,7 @@ fun rememberBaseCalendarState(
     firstDayOfWeek: DayOfWeek = remember(locale) { firstDayOfWeek(locale) },
     initialMode: EpicCalendarMode = EpicCalendarMode.Month,
 ): BaseCalendarState {
-    val core = remember {
+    val core = rememberSaveable(saver = BaseCalendarCoreStateSaver) {
         BaseCalendarCoreState(
             initialFocusedDate = initialFocusedDate,
             firstDayOfWeek = firstDayOfWeek,
@@ -137,8 +140,16 @@ fun rememberBaseCalendarState(
             firstDayOfWeek = currentFirstDayOfWeek,
         )
     }
+    val mappingKey = remember(mapping) {
+        listOf(
+            mapping.dateRange.start.toEpochDays(),
+            mapping.dateRange.endInclusive.toEpochDays(),
+            mapping.mode.saveableKey(),
+            mapping.firstDayOfWeek.name,
+        )
+    }
 
-    return key(mapping) {
+    return key(mappingKey) {
         val initialPage = requireNotNull(mapping.indexOf(focusedDate)) {
             "focusedDate must be in dateRange"
         }
@@ -158,3 +169,46 @@ fun rememberBaseCalendarState(
         }
     }
 }
+
+internal val BaseCalendarCoreStateSaver = listSaver<BaseCalendarCoreState, String>(
+    save = { core ->
+        listOf(
+            core.focusedDate.toSaveableDate(),
+            core.firstDayOfWeek.name,
+            core.mode.saveableKey(),
+        )
+    },
+    restore = { saved ->
+        BaseCalendarCoreState(
+            initialFocusedDate = LocalDate.parse(saved[0]),
+            firstDayOfWeek = DayOfWeek.valueOf(saved[1]),
+            mode = epicCalendarModeByKey(saved[2]),
+        )
+    },
+)
+
+private fun EpicCalendarMode.saveableKey(): String = when (this) {
+    EpicCalendarMode.Month -> MonthModeKey
+    is EpicCalendarMode.Weeks -> "$WeeksModeKey:$count"
+    is EpicCalendarMode.Days -> "$DaysModeKey:$count"
+}
+
+private fun epicCalendarModeByKey(key: String): EpicCalendarMode = when {
+    key == MonthModeKey -> EpicCalendarMode.Month
+
+    key.startsWith("$WeeksModeKey:") -> key.removePrefix("$WeeksModeKey:")
+        .toIntOrNull()
+        ?.let(EpicCalendarMode::Weeks)
+        ?: error("Invalid weeks mode key: $key")
+
+    key.startsWith("$DaysModeKey:") -> key.removePrefix("$DaysModeKey:")
+        .toIntOrNull()
+        ?.let(EpicCalendarMode::Days)
+        ?: error("Invalid days mode key: $key")
+
+    else -> error("Unknown calendar mode key: $key")
+}
+
+private const val MonthModeKey = "month"
+private const val WeeksModeKey = "weeks"
+private const val DaysModeKey = "days"

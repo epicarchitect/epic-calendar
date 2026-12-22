@@ -44,6 +44,14 @@ class EpicDayOfWeekTest {
         assertEquals(DayOfWeek.SUNDAY, firstDayOfWeek(Locale("en-US")))
         assertEquals(DayOfWeek.MONDAY, firstDayOfWeek(Locale("ru-RU")))
     }
+
+    @Test
+    fun firstDayOfWeekOrFallbackUsesMondayForUnresolvedIsoDayNumber() {
+        assertEquals(DayOfWeek.MONDAY, firstDayOfWeekOrFallback(null))
+        assertEquals(DayOfWeek.MONDAY, firstDayOfWeekOrFallback(0))
+        assertEquals(DayOfWeek.MONDAY, firstDayOfWeekOrFallback(8))
+        assertEquals(DayOfWeek.SUNDAY, firstDayOfWeekOrFallback(7))
+    }
 }
 
 private val isoWeek = listOf(

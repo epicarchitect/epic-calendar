@@ -11,3 +11,6 @@ expect fun firstDayOfWeek(locale: Locale): DayOfWeek
 fun DayOfWeek.index(firstDayOfWeek: DayOfWeek): Int =
     (isoDayNumber - firstDayOfWeek.isoDayNumber + EpicCalendarConstants.DayOfWeekAmount) %
         EpicCalendarConstants.DayOfWeekAmount
+
+internal fun firstDayOfWeekOrFallback(isoDayNumber: Int?): DayOfWeek =
+    DayOfWeek.entries.firstOrNull { it.isoDayNumber == isoDayNumber } ?: DayOfWeek.MONDAY

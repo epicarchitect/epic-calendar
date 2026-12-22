@@ -17,20 +17,21 @@ private fun localizedWeekday(
 @OptIn(ExperimentalWasmJsInterop::class)
 private fun firstDayOfWeekNumber(localeTag: String): String = js(
     """(function() {
-        var locale = new Intl.Locale(localeTag);
-        var info = locale.weekInfo ||
-            (typeof locale.getWeekInfo === 'function' ? locale.getWeekInfo() : undefined);
-        if (!info) {
-            throw new Error('Failed to resolve first day of week');
+        try {
+            if (typeof Intl === 'undefined' || !Intl.Locale) {
+                return '1';
+            }
+            var locale = new Intl.Locale(localeTag);
+            var info = locale.weekInfo ||
+                (typeof locale.getWeekInfo === 'function' ? locale.getWeekInfo() : undefined);
+            return info ? String(info.firstDay) : '1';
+        } catch (e) {
+            return '1';
         }
-        return String(info.firstDay);
     })()""",
 )
 
 actual fun DayOfWeek.localized(locale: Locale): String = localizedWeekday(locale.toLanguageTag(), isoDayNumber)
 
-actual fun firstDayOfWeek(locale: Locale): DayOfWeek {
-    val isoDayNumber = firstDayOfWeekNumber(locale.toLanguageTag()).toInt()
-
-    return DayOfWeek.entries.first { it.isoDayNumber == isoDayNumber }
-}
+actual fun firstDayOfWeek(locale: Locale): DayOfWeek =
+    firstDayOfWeekOrFallback(firstDayOfWeekNumber(locale.toLanguageTag()).toIntOrNull())

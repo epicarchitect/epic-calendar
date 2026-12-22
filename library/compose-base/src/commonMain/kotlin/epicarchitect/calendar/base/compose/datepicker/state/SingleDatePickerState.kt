@@ -5,8 +5,11 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import epicarchitect.calendar.base.toLocalDateOrNull
+import epicarchitect.calendar.base.toSaveableDate
 import kotlinx.datetime.LocalDate
 
 @Stable
@@ -35,9 +38,21 @@ class SingleDatePickerState(
 fun rememberSingleDatePickerState(
     initialSelectedDate: LocalDate? = null,
     initialSelectableDates: SelectableDates = SelectableDates.All,
-): SingleDatePickerState = remember {
+): SingleDatePickerState = rememberSaveable(
+    saver = singleDatePickerStateSaver(initialSelectableDates),
+) {
     SingleDatePickerState(
         selectedDate = initialSelectedDate,
         selectableDates = initialSelectableDates,
     )
 }
+
+internal fun singleDatePickerStateSaver(selectableDates: SelectableDates): Saver<SingleDatePickerState, String> = Saver(
+    save = { state -> state.selectedDate.toSaveableDate() },
+    restore = { saved ->
+        SingleDatePickerState(
+            selectedDate = saved.toLocalDateOrNull(),
+            selectableDates = selectableDates,
+        )
+    },
+)

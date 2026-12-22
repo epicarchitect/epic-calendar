@@ -5,7 +5,8 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import kotlinx.datetime.LocalDate
 
@@ -51,10 +52,35 @@ fun rememberMultipleDatePickerState(
     initialSelectedDates: List<LocalDate> = emptyList(),
     maxSize: Int? = null,
     initialSelectableDates: SelectableDates = SelectableDates.All,
-): MultipleDatePickerState = remember {
+): MultipleDatePickerState = rememberSaveable(
+    saver = multipleDatePickerStateSaver(
+        maxSize = maxSize,
+        selectableDates = initialSelectableDates,
+    ),
+) {
     MultipleDatePickerState(
         selectedDates = initialSelectedDates,
         maxSize = maxSize,
         selectableDates = initialSelectableDates,
     )
 }
+
+internal fun multipleDatePickerStateSaver(
+    maxSize: Int?,
+    selectableDates: SelectableDates,
+): Saver<MultipleDatePickerState, String> = Saver(
+    save = { state -> state.selectedDates.joinToString(separator = MultipleDatesSeparator) },
+    restore = { saved ->
+        MultipleDatePickerState(
+            selectedDates = if (saved.isEmpty()) {
+                emptyList()
+            } else {
+                saved.split(MultipleDatesSeparator).map { LocalDate.parse(it) }
+            },
+            maxSize = maxSize,
+            selectableDates = selectableDates,
+        )
+    },
+)
+
+private const val MultipleDatesSeparator = ","

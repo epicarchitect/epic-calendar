@@ -5,8 +5,11 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import epicarchitect.calendar.base.toLocalDateOrNull
+import epicarchitect.calendar.base.toSaveableDate
 import kotlinx.datetime.LocalDate
 
 @Stable
@@ -107,10 +110,29 @@ fun rememberRangeDatePickerState(
     initialSelectedStartDate: LocalDate? = null,
     initialSelectedEndDate: LocalDate? = null,
     initialSelectableDates: SelectableDates = SelectableDates.All,
-): RangeDatePickerState = remember {
+): RangeDatePickerState = rememberSaveable(
+    saver = rangeDatePickerStateSaver(initialSelectableDates),
+) {
     RangeDatePickerState(
         selectedStartDate = initialSelectedStartDate,
         selectedEndDate = initialSelectedEndDate,
         selectableDates = initialSelectableDates,
     )
 }
+
+internal fun rangeDatePickerStateSaver(selectableDates: SelectableDates): Saver<RangeDatePickerState, String> = Saver(
+    save = { state ->
+        "${state.selectedStartDate.toSaveableDate()}$RangeDatesSeparator${state.selectedEndDate.toSaveableDate()}"
+    },
+    restore = { saved ->
+        val dates = saved.split(RangeDatesSeparator)
+
+        RangeDatePickerState(
+            selectedStartDate = dates[0].toLocalDateOrNull(),
+            selectedEndDate = dates[1].toLocalDateOrNull(),
+            selectableDates = selectableDates,
+        )
+    },
+)
+
+private const val RangeDatesSeparator = "|"

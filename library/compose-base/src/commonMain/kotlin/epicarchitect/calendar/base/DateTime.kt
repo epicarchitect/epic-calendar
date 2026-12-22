@@ -13,6 +13,10 @@ fun todayBySystem(timeZone: TimeZone): LocalDate = Clock.System.now().toLocalDat
 
 fun localDateTimeBySystem(timeZone: TimeZone): LocalDateTime = Clock.System.now().toLocalDateTime(timeZone)
 
+internal fun LocalDate?.toSaveableDate(): String = this?.toString().orEmpty()
+
+internal fun String.toLocalDateOrNull(): LocalDate? = if (isEmpty()) null else LocalDate.parse(this)
+
 fun defaultBaseCalendarDateRange(today: LocalDate): ClosedRange<LocalDate> = today.minus(
     value = DefaultBaseCalendarRangeYears,
     unit = DateTimeUnit.YEAR,
