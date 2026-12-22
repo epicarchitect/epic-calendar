@@ -40,7 +40,7 @@ fun BaseCalendar(
     }
 
     ModeZoomTransition(
-        target = state.mode to page,
+        target = mode to page,
         modeOf = { it.first },
         zoomModes = CalendarZoomModes,
         onModeChange = { state.mode = it },

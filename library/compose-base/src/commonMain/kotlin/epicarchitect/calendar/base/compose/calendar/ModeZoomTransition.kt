@@ -74,16 +74,17 @@ internal fun <T> ModeZoomTransition(
             val animationSpec = tween<Float>(durationMillis = ZoomDurationMillis)
             val enterScale = if (zoomIn) ZoomInEnterScale else ZoomOutEnterScale
             val exitScale = if (zoomIn) ZoomInExitScale else ZoomOutExitScale
+            val transformOrigin = zoomOrigin
 
             val enter = fadeIn(animationSpec = animationSpec) + scaleIn(
                 animationSpec = animationSpec,
                 initialScale = enterScale,
-                transformOrigin = zoomOrigin,
+                transformOrigin = transformOrigin,
             )
             val exit = fadeOut(animationSpec = animationSpec) + scaleOut(
                 animationSpec = animationSpec,
                 targetScale = exitScale,
-                transformOrigin = zoomOrigin,
+                transformOrigin = transformOrigin,
             )
 
             enter togetherWith exit
