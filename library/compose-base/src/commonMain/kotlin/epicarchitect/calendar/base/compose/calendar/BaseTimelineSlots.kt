@@ -6,7 +6,7 @@ import epicarchitect.calendar.base.TimelineEventSegment
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 
-typealias TimelineEventContent<T> = @Composable BoxScope.(TimelineEventSegment<T>) -> Unit
+typealias TimelineEventContent = @Composable BoxScope.(TimelineEventSegment) -> Unit
 
 typealias TimelineDayHeaderContent = @Composable BoxScope.(LocalDate) -> Unit
 

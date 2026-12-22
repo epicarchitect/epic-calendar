@@ -3,15 +3,12 @@ package epicarchitect.calendar.base
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 
-data class TimelineEvent<T>(
-    val id: String,
+data class TimelineEvent(
     val start: LocalDateTime,
     val endExclusive: LocalDateTime,
     val isAllDay: Boolean,
-    val data: T,
 ) {
     init {
-        require(id.isNotBlank()) { "event id must not be blank" }
         require(endExclusive > start) { "event endExclusive must be after start" }
 
         if (isAllDay) {

@@ -225,8 +225,10 @@ Timeline is part of `compose-base` and uses a dedicated model/renderer for day /
 with a vertical time axis. Events are provided as already expanded occurrences; recurrence, external
 calendars and time-zone conversion stay outside the library.
 
-`TimelineEvent<T>` contains only time geometry and an arbitrary `data: T`. The framework does not
-assume a title, subtitle, badges or any other content shape:
+`TimelineEvent` contains only time geometry. The framework does not assume an id, title, subtitle,
+badges or any other content shape: `eventContent` receives a `TimelineEventSegment` and resolves the
+payload from the caller's own data. `eventKey` is an optional key lambda, like `key` in `LazyColumn`;
+it defaults to the event itself and is used for Compose keys and payload lookup:
 
 ```kotlin
 val timelineState = rememberBaseTimelineState(
@@ -237,22 +239,24 @@ val timelineState = rememberBaseTimelineState(
 )
 
 val events = listOf(
-    TimelineEvent(
-        id = "deep-work",
-        start = LocalDateTime(today, LocalTime(9, 0)),
-        endExclusive = LocalDateTime(today, LocalTime(10, 30)),
-        isAllDay = false,
-        data = EpicTimelineItem(
+    EpicTimelineEvent(
+        event = TimelineEvent(
+            start = LocalDateTime(today, LocalTime(9, 0)),
+            endExclusive = LocalDateTime(today, LocalTime(10, 30)),
+            isAllDay = false,
+        ),
+        item = EpicTimelineItem(
             title = "Deep work",
             subtitle = "Focus",
         ),
     ),
-    TimelineEvent(
-        id = "sprint",
-        start = LocalDateTime(today, LocalTime(0, 0)),
-        endExclusive = LocalDateTime(tomorrow, LocalTime(0, 0)),
-        isAllDay = true,
-        data = EpicTimelineItem(
+    EpicTimelineEvent(
+        event = TimelineEvent(
+            start = LocalDateTime(today, LocalTime(0, 0)),
+            endExclusive = LocalDateTime(tomorrow, LocalTime(0, 0)),
+            isAllDay = true,
+        ),
+        item = EpicTimelineItem(
             title = "Sprint day",
             subtitle = null,
         ),
@@ -266,32 +270,34 @@ EpicTimelinePager(
 )
 ```
 
-Material 3 provides `EpicTimelineItem(title, subtitle)` and default `EpicTimelineDefaults.EventContent`
-as a ready-made visual decision. For a custom event model use `BaseTimelinePager` with your own payload
-and `eventContent`:
+Material 3 provides `EpicTimelineEvent(event, item)`, `EpicTimelineItem(title, subtitle)` and
+default `EpicTimelineDefaults.EventContent` as a ready-made visual decision. For a custom event model
+use `BaseTimelinePager` with your own data and `eventContent`:
 
 ```kotlin
 data class TaskUiModel(
     val title: String,
     val project: String,
     val isOverdue: Boolean,
+    val start: LocalDateTime,
+    val endExclusive: LocalDateTime,
+    val isAllDay: Boolean,
 )
 
-val events: List<TimelineEvent<TaskUiModel>> = tasks.map { task ->
+val tasksByEvent: Map<TimelineEvent, TaskUiModel> = tasks.associateBy { task ->
     TimelineEvent(
-        id = task.id,
         start = task.start,
         endExclusive = task.endExclusive,
         isAllDay = task.isAllDay,
-        data = TaskUiModel(task.title, task.project, task.isOverdue),
     )
 }
 
 BaseTimelinePager(
     state = timelineState,
-    events = events,
+    events = tasksByEvent.keys.toList(),
+    eventKey = { event -> event },
     eventContent = { segment ->
-        TaskTimelineCard(segment.event.data)
+        TaskTimelineCard(tasksByEvent.getValue(segment.event))
     },
     dayHeaderContent = { date -> MyDayHeader(date) },
     timeLabelContent = { time -> MyTimeLabel(time) },

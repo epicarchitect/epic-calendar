@@ -1,14 +1,15 @@
 package epicarchitect.calendar.compose.material3
 
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import epicarchitect.calendar.base.TimelineEvent
+import epicarchitect.calendar.base.TimelineEventSegment
 import epicarchitect.calendar.base.compose.calendar.BaseTimelineConfig
 import epicarchitect.calendar.base.compose.calendar.BaseTimelinePager
 import epicarchitect.calendar.base.compose.calendar.BaseTimelineState
 import epicarchitect.calendar.base.compose.calendar.TimelineDayHeaderContent
-import epicarchitect.calendar.base.compose.calendar.TimelineEventContent
 import epicarchitect.calendar.base.compose.calendar.TimelineTimeLabelContent
 import epicarchitect.calendar.base.compose.calendar.rememberBaseTimelineConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseTimelineState
@@ -20,11 +21,15 @@ fun EpicTimelinePager(
     state: BaseTimelineState = rememberBaseTimelineState(
         dateRange = remember { defaultEpicCalendarPagerDateRange() },
     ),
-    events: List<TimelineEvent<EpicTimelineItem>> = emptyList(),
+    events: List<EpicTimelineEvent> = emptyList(),
+    eventKey: (TimelineEvent) -> Any = { it },
     config: BaseTimelineConfig = rememberBaseTimelineConfig(),
     now: LocalDateTime? = null,
-    eventContent: TimelineEventContent<EpicTimelineItem> = { segment ->
-        EpicTimelineDefaults.EventContent(segment)
+    eventContent: @Composable BoxScope.(TimelineEventSegment, EpicTimelineItem) -> Unit = { segment, item ->
+        EpicTimelineDefaults.EventContent(
+            segment = segment,
+            item = item,
+        )
     },
     dayHeaderContent: TimelineDayHeaderContent = { date ->
         EpicTimelineDefaults.DayHeaderContent(date)
@@ -33,10 +38,19 @@ fun EpicTimelinePager(
         EpicTimelineDefaults.TimeLabelContent(time)
     },
 ) {
+    val timelineEvents = remember(events) {
+        events.map { it.event }
+    }
+    val itemsByKey = remember(events, eventKey) {
+        events.associate { eventKey(it.event) to it.item }
+    }
     BaseTimelinePager(
         state = state,
-        events = events,
-        eventContent = eventContent,
+        events = timelineEvents,
+        eventKey = eventKey,
+        eventContent = { segment ->
+            eventContent(segment, itemsByKey.getValue(eventKey(segment.event)))
+        },
         dayHeaderContent = dayHeaderContent,
         timeLabelContent = timeLabelContent,
         modifier = modifier,

@@ -24,21 +24,17 @@ class TimelineDayLayoutTimedTest {
     )
 
     private fun timedEvent(
-        id: String,
         start: LocalDateTime,
         endExclusive: LocalDateTime,
-    ): TimelineEvent<Unit> = TimelineEvent(
-        id = id,
+    ): TimelineEvent = TimelineEvent(
         start = start,
         endExclusive = endExclusive,
         isAllDay = false,
-        data = Unit,
     )
 
     @Test
     fun timedEventHasStartAndEndMinutesWithinDay() {
         val event = timedEvent(
-            id = "meeting",
             start = dateTime(date = day, hour = 9, minute = 30),
             endExclusive = dateTime(date = day, hour = 11, minute = 15),
         )
@@ -62,12 +58,10 @@ class TimelineDayLayoutTimedTest {
     @Test
     fun eventIsClippedToVisibleWindowAndSetsContinuationFlags() {
         val beforeWindow = timedEvent(
-            id = "early",
             start = dateTime(date = day, hour = 7, minute = 0),
             endExclusive = dateTime(date = day, hour = 9, minute = 0),
         )
         val afterWindow = timedEvent(
-            id = "late",
             start = dateTime(date = day, hour = 19, minute = 0),
             endExclusive = dateTime(date = day, hour = 22, minute = 0),
         )
@@ -98,12 +92,10 @@ class TimelineDayLayoutTimedTest {
     @Test
     fun eventsOutsideVisibleWindowAreExcluded() {
         val early = timedEvent(
-            id = "early",
             start = dateTime(date = day, hour = 6, minute = 0),
             endExclusive = dateTime(date = day, hour = 8, minute = 0),
         )
         val late = timedEvent(
-            id = "late",
             start = dateTime(date = day, hour = 20, minute = 0),
             endExclusive = dateTime(date = day, hour = 21, minute = 0),
         )
@@ -121,7 +113,6 @@ class TimelineDayLayoutTimedTest {
     @Test
     fun eventEndingAtDayBoundaryAppearsOnlyOnItsDay() {
         val event = timedEvent(
-            id = "evening",
             start = dateTime(date = day, hour = 22, minute = 0),
             endExclusive = dateTime(date = nextDay, hour = 0, minute = 0),
         )
@@ -149,7 +140,6 @@ class TimelineDayLayoutTimedTest {
     @Test
     fun multiDayEventAppearsClippedOnEachCoveredDay() {
         val event = timedEvent(
-            id = "long",
             start = dateTime(date = day, hour = 22, minute = 0),
             endExclusive = dateTime(date = dayAfterNext, hour = 6, minute = 0),
         )
@@ -191,7 +181,6 @@ class TimelineDayLayoutTimedTest {
     @Test
     fun eventsOnOtherDatesAreNotIncluded() {
         val event = timedEvent(
-            id = "other-day",
             start = dateTime(date = nextDay, hour = 9, minute = 0),
             endExclusive = dateTime(date = nextDay, hour = 10, minute = 0),
         )
@@ -209,7 +198,6 @@ class TimelineDayLayoutTimedTest {
     @Test
     fun eventEndingAtDayStartIsNotIncludedOnThatDay() {
         val event = timedEvent(
-            id = "overnight",
             start = dateTime(date = day, hour = 22, minute = 0),
             endExclusive = dateTime(date = nextDay, hour = 0, minute = 0),
         )
@@ -227,7 +215,6 @@ class TimelineDayLayoutTimedTest {
     @Test
     fun eventStartingAtDayBoundaryIsIncluded() {
         val event = timedEvent(
-            id = "midnight",
             start = dateTime(date = day, hour = 0, minute = 0),
             endExclusive = dateTime(date = day, hour = 1, minute = 0),
         )
@@ -245,7 +232,6 @@ class TimelineDayLayoutTimedTest {
     @Test
     fun eventStartingPreviousDayIsClippedToDayStart() {
         val event = timedEvent(
-            id = "overnight",
             start = dateTime(date = day, hour = 22, minute = 0),
             endExclusive = dateTime(date = nextDay, hour = 2, minute = 0),
         )

@@ -6,8 +6,8 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.plus
 
-data class TimelineEventSegment<T>(
-    val event: TimelineEvent<T>,
+data class TimelineEventSegment(
+    val event: TimelineEvent,
     val date: LocalDate,
     val startMinute: Int,
     val endMinute: Int,
@@ -17,18 +17,18 @@ data class TimelineEventSegment<T>(
     val continuesAfter: Boolean,
 )
 
-data class TimelineDayLayout<T>(
+data class TimelineDayLayout(
     val date: LocalDate,
-    val allDaySegments: List<TimelineEventSegment<T>>,
-    val timedSegments: List<TimelineEventSegment<T>>,
+    val allDaySegments: List<TimelineEventSegment>,
+    val timedSegments: List<TimelineEventSegment>,
 )
 
-fun <T> calculateTimelineDayLayout(
+fun calculateTimelineDayLayout(
     date: LocalDate,
-    events: List<TimelineEvent<T>>,
+    events: List<TimelineEvent>,
     startMinute: Int,
     endMinute: Int,
-): TimelineDayLayout<T> {
+): TimelineDayLayout {
     require(startMinute in 0 until endMinute) {
         "startMinute must be in 0 until endMinute and endMinute must be <= 1440"
     }
@@ -39,7 +39,7 @@ fun <T> calculateTimelineDayLayout(
         .filter { event ->
             event.isAllDay && date >= event.start.date && date < event.endExclusive.date
         }
-        .sortedWith(compareBy<TimelineEvent<T>> { it.start }.thenBy { it.id })
+        .sortedWith(compareBy<TimelineEvent> { it.start })
         .map { event ->
             TimelineEventSegment(
                 event = event,
@@ -74,11 +74,11 @@ fun <T> calculateTimelineDayLayout(
     )
 }
 
-private fun <T> TimelineEvent<T>.timedSegmentFor(
+private fun TimelineEvent.timedSegmentFor(
     date: LocalDate,
     windowStartMinute: Int,
     windowEndMinute: Int,
-): TimelineEventSegment<T>? {
+): TimelineEventSegment? {
     val dayStart = LocalDateTime(
         date = date,
         time = LocalTime(hour = 0, minute = 0),
@@ -123,16 +123,15 @@ private fun LocalDateTime.minuteOfDay(date: LocalDate): Int = when {
     else -> hour * MinutesPerHour + minute
 }
 
-private fun <T> layoutOverlaps(segments: List<TimelineEventSegment<T>>): List<TimelineEventSegment<T>> {
+private fun layoutOverlaps(segments: List<TimelineEventSegment>): List<TimelineEventSegment> {
     val sorted = segments.sortedWith(
-        compareBy<TimelineEventSegment<T>> { it.startMinute }
-            .thenBy { it.endMinute }
-            .thenBy { it.event.id },
+        compareBy<TimelineEventSegment> { it.startMinute }
+            .thenBy { it.endMinute },
     )
     if (sorted.isEmpty()) return emptyList()
 
-    val result = ArrayList<TimelineEventSegment<T>>(sorted.size)
-    val cluster = ArrayList<TimelineEventSegment<T>>()
+    val result = ArrayList<TimelineEventSegment>(sorted.size)
+    val cluster = ArrayList<TimelineEventSegment>()
     var clusterEnd = -1
 
     sorted.forEach { segment ->
@@ -149,7 +148,7 @@ private fun <T> layoutOverlaps(segments: List<TimelineEventSegment<T>>): List<Ti
     return result
 }
 
-private fun <T> assignColumns(cluster: List<TimelineEventSegment<T>>): List<TimelineEventSegment<T>> {
+private fun assignColumns(cluster: List<TimelineEventSegment>): List<TimelineEventSegment> {
     val columnEnds = ArrayList<Int>()
     val assignedColumns = ArrayList<Int>(cluster.size)
 

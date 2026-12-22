@@ -19,15 +19,12 @@ class TimelineDayLayoutOverlapTest {
     )
 
     private fun timedEvent(
-        id: String,
         start: LocalDateTime,
         endExclusive: LocalDateTime,
-    ): TimelineEvent<Unit> = TimelineEvent(
-        id = id,
+    ): TimelineEvent = TimelineEvent(
         start = start,
         endExclusive = endExclusive,
         isAllDay = false,
-        data = Unit,
     )
 
     @Test
@@ -36,12 +33,10 @@ class TimelineDayLayoutOverlapTest {
             date = day,
             events = listOf(
                 timedEvent(
-                    id = "a",
                     start = at(hour = 10, minute = 0),
                     endExclusive = at(hour = 11, minute = 0),
                 ),
                 timedEvent(
-                    id = "b",
                     start = at(hour = 10, minute = 30),
                     endExclusive = at(hour = 11, minute = 30),
                 ),
@@ -51,10 +46,10 @@ class TimelineDayLayoutOverlapTest {
         ).timedSegments
 
         assertEquals(expected = 2, actual = segments.size)
-        assertEquals(expected = "a", actual = segments[0].event.id)
+        assertEquals(expected = 600, actual = segments[0].startMinute)
         assertEquals(expected = 0, actual = segments[0].column)
         assertEquals(expected = 2, actual = segments[0].columnCount)
-        assertEquals(expected = "b", actual = segments[1].event.id)
+        assertEquals(expected = 630, actual = segments[1].startMinute)
         assertEquals(expected = 1, actual = segments[1].column)
         assertEquals(expected = 2, actual = segments[1].columnCount)
     }
@@ -65,12 +60,10 @@ class TimelineDayLayoutOverlapTest {
             date = day,
             events = listOf(
                 timedEvent(
-                    id = "morning",
                     start = at(hour = 9, minute = 0),
                     endExclusive = at(hour = 10, minute = 0),
                 ),
                 timedEvent(
-                    id = "noon",
                     start = at(hour = 11, minute = 0),
                     endExclusive = at(hour = 12, minute = 0),
                 ),
@@ -92,17 +85,14 @@ class TimelineDayLayoutOverlapTest {
             date = day,
             events = listOf(
                 timedEvent(
-                    id = "c",
                     start = at(hour = 11, minute = 0),
                     endExclusive = at(hour = 12, minute = 0),
                 ),
                 timedEvent(
-                    id = "a",
                     start = at(hour = 10, minute = 0),
                     endExclusive = at(hour = 11, minute = 0),
                 ),
                 timedEvent(
-                    id = "b",
                     start = at(hour = 10, minute = 30),
                     endExclusive = at(hour = 11, minute = 30),
                 ),
@@ -112,25 +102,23 @@ class TimelineDayLayoutOverlapTest {
         ).timedSegments
 
         assertEquals(
-            expected = listOf("a", "b", "c"),
-            actual = segments.map { it.event.id },
+            expected = listOf(600, 630, 660),
+            actual = segments.map { it.startMinute },
         )
         assertEquals(expected = listOf(0, 1, 0), actual = segments.map { it.column })
         assertEquals(expected = listOf(2, 2, 2), actual = segments.map { it.columnCount })
     }
 
     @Test
-    fun identicalIntervalsAreOrderedByIdForColumnAssignment() {
+    fun identicalIntervalsKeepInputOrderForColumnAssignment() {
         val segments = calculateTimelineDayLayout(
             date = day,
             events = listOf(
                 timedEvent(
-                    id = "b",
                     start = at(hour = 10, minute = 0),
                     endExclusive = at(hour = 11, minute = 0),
                 ),
                 timedEvent(
-                    id = "a",
                     start = at(hour = 10, minute = 0),
                     endExclusive = at(hour = 11, minute = 0),
                 ),
@@ -139,10 +127,6 @@ class TimelineDayLayoutOverlapTest {
             endMinute = 1440,
         ).timedSegments
 
-        assertEquals(
-            expected = listOf("a", "b"),
-            actual = segments.map { it.event.id },
-        )
         assertEquals(expected = listOf(0, 1), actual = segments.map { it.column })
         assertEquals(expected = listOf(2, 2), actual = segments.map { it.columnCount })
     }
@@ -153,12 +137,10 @@ class TimelineDayLayoutOverlapTest {
             date = day,
             events = listOf(
                 timedEvent(
-                    id = "long",
                     start = at(hour = 10, minute = 0),
                     endExclusive = at(hour = 12, minute = 0),
                 ),
                 timedEvent(
-                    id = "short",
                     start = at(hour = 10, minute = 0),
                     endExclusive = at(hour = 11, minute = 0),
                 ),
@@ -168,8 +150,8 @@ class TimelineDayLayoutOverlapTest {
         ).timedSegments
 
         assertEquals(
-            expected = listOf("short", "long"),
-            actual = segments.map { it.event.id },
+            expected = listOf(660, 720),
+            actual = segments.map { it.endMinute },
         )
         assertEquals(expected = listOf(0, 1), actual = segments.map { it.column })
         assertEquals(expected = listOf(2, 2), actual = segments.map { it.columnCount })
@@ -181,12 +163,10 @@ class TimelineDayLayoutOverlapTest {
             date = day,
             events = listOf(
                 timedEvent(
-                    id = "first",
                     start = at(hour = 10, minute = 0),
                     endExclusive = at(hour = 11, minute = 0),
                 ),
                 timedEvent(
-                    id = "second",
                     start = at(hour = 11, minute = 0),
                     endExclusive = at(hour = 12, minute = 0),
                 ),
@@ -196,10 +176,10 @@ class TimelineDayLayoutOverlapTest {
         ).timedSegments
 
         assertEquals(expected = 2, actual = segments.size)
-        assertEquals(expected = "first", actual = segments[0].event.id)
+        assertEquals(expected = 600, actual = segments[0].startMinute)
         assertEquals(expected = 0, actual = segments[0].column)
         assertEquals(expected = 1, actual = segments[0].columnCount)
-        assertEquals(expected = "second", actual = segments[1].event.id)
+        assertEquals(expected = 660, actual = segments[1].startMinute)
         assertEquals(expected = 0, actual = segments[1].column)
         assertEquals(expected = 1, actual = segments[1].columnCount)
     }
@@ -210,17 +190,14 @@ class TimelineDayLayoutOverlapTest {
             date = day,
             events = listOf(
                 timedEvent(
-                    id = "a",
                     start = at(hour = 10, minute = 0),
                     endExclusive = at(hour = 12, minute = 0),
                 ),
                 timedEvent(
-                    id = "b",
                     start = at(hour = 10, minute = 0),
                     endExclusive = at(hour = 12, minute = 0),
                 ),
                 timedEvent(
-                    id = "c",
                     start = at(hour = 10, minute = 0),
                     endExclusive = at(hour = 12, minute = 0),
                 ),

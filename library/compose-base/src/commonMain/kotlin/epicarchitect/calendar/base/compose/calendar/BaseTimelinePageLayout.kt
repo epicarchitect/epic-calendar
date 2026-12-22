@@ -35,13 +35,14 @@ import kotlinx.datetime.LocalTime
 import kotlin.math.roundToInt
 
 @Composable
-internal fun <T> BaseTimelinePageLayout(
+internal fun BaseTimelinePageLayout(
     scrollState: ScrollState,
     dates: List<LocalDate>,
-    events: List<TimelineEvent<T>>,
+    events: List<TimelineEvent>,
+    eventKey: (TimelineEvent) -> Any,
     config: BaseTimelineConfig,
     now: LocalDateTime,
-    eventContent: TimelineEventContent<T>,
+    eventContent: TimelineEventContent,
     dayHeaderContent: TimelineDayHeaderContent,
     timeLabelContent: TimelineTimeLabelContent,
 ) {
@@ -77,6 +78,7 @@ internal fun <T> BaseTimelinePageLayout(
                 layouts = dayLayouts,
                 height = allDayLaneHeight,
                 config = config,
+                eventKey = eventKey,
                 eventContent = eventContent,
             )
         }
@@ -111,6 +113,7 @@ internal fun <T> BaseTimelinePageLayout(
                             layout = layout,
                             config = config,
                             now = now,
+                            eventKey = eventKey,
                             eventContent = eventContent,
                             modifier = Modifier.weight(1f),
                         )
@@ -148,11 +151,12 @@ private fun TimelineDayHeader(
 }
 
 @Composable
-private fun <T> TimelineAllDayLane(
-    layouts: List<TimelineDayLayout<T>>,
+private fun TimelineAllDayLane(
+    layouts: List<TimelineDayLayout>,
     height: Dp,
     config: BaseTimelineConfig,
-    eventContent: TimelineEventContent<T>,
+    eventKey: (TimelineEvent) -> Any,
+    eventContent: TimelineEventContent,
 ) {
     Row(
         modifier = Modifier
@@ -168,7 +172,7 @@ private fun <T> TimelineAllDayLane(
                 verticalArrangement = Arrangement.spacedBy(config.eventGap),
             ) {
                 layout.allDaySegments.forEach { segment ->
-                    key(segment.event.id, segment.date) {
+                    key(eventKey(segment.event), segment.date) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -214,11 +218,12 @@ private fun TimelineTimeAxis(
 }
 
 @Composable
-private fun <T> TimelineDayColumn(
-    layout: TimelineDayLayout<T>,
+private fun TimelineDayColumn(
+    layout: TimelineDayLayout,
     config: BaseTimelineConfig,
     now: LocalDateTime,
-    eventContent: TimelineEventContent<T>,
+    eventKey: (TimelineEvent) -> Any,
+    eventContent: TimelineEventContent,
     modifier: Modifier = Modifier,
 ) {
     Box(
@@ -246,6 +251,7 @@ private fun <T> TimelineDayColumn(
         TimelineTimedEventLayer(
             segments = layout.timedSegments,
             config = config,
+            eventKey = eventKey,
             eventContent = eventContent,
         )
         if (config.showCurrentTime && now.date == layout.date) {
@@ -276,16 +282,17 @@ private fun TimelineCurrentTimeIndicator(
 }
 
 @Composable
-private fun <T> TimelineTimedEventLayer(
-    segments: List<TimelineEventSegment<T>>,
+private fun TimelineTimedEventLayer(
+    segments: List<TimelineEventSegment>,
     config: BaseTimelineConfig,
-    eventContent: TimelineEventContent<T>,
+    eventKey: (TimelineEvent) -> Any,
+    eventContent: TimelineEventContent,
 ) {
     Layout(
         modifier = Modifier.fillMaxSize(),
         content = {
             segments.forEach { segment ->
-                key(segment.event.id, segment.date, segment.startMinute) {
+                key(eventKey(segment.event), segment.date, segment.startMinute) {
                     Box(
                         modifier = Modifier.clip(config.eventShape),
                     ) {

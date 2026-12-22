@@ -24,7 +24,8 @@ object EpicTimelineDefaults {
 
     @Composable
     fun EventContent(
-        segment: TimelineEventSegment<EpicTimelineItem>,
+        segment: TimelineEventSegment,
+        item: EpicTimelineItem,
         modifier: Modifier = Modifier,
         containerColor: Color = if (segment.event.isAllDay) {
             MaterialTheme.colorScheme.secondaryContainer
@@ -45,13 +46,13 @@ object EpicTimelineDefaults {
                 .padding(horizontal = 6.dp, vertical = 4.dp),
         ) {
             Text(
-                text = segment.event.data.title,
+                text = item.title,
                 color = contentColor,
                 style = textStyle,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            segment.event.data.subtitle?.let { subtitle ->
+            item.subtitle?.let { subtitle ->
                 Text(
                     text = subtitle,
                     color = contentColor.copy(alpha = 0.78f),

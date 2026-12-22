@@ -19,6 +19,7 @@ import epicarchitect.calendar.base.TimelineEvent
 import epicarchitect.calendar.base.compose.calendar.rememberBaseTimelineConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseTimelineState
 import epicarchitect.calendar.base.localDateTimeBySystem
+import epicarchitect.calendar.compose.material3.EpicTimelineEvent
 import epicarchitect.calendar.compose.material3.EpicTimelineItem
 import epicarchitect.calendar.compose.material3.EpicTimelinePager
 import epicarchitect.sample.Button
@@ -89,70 +90,78 @@ fun TimelineTesting(modifier: Modifier = Modifier) {
     }
 }
 
-private fun timelineEvents(today: LocalDate): List<TimelineEvent<EpicTimelineItem>> {
+private fun timelineEvents(today: LocalDate): List<EpicTimelineEvent> {
     val tomorrow = today.plus(value = DayOffsetTomorrow, unit = DateTimeUnit.DAY)
     val dayAfterTomorrow = tomorrow.plus(value = DayOffsetTomorrow, unit = DateTimeUnit.DAY)
     val nextWeek = today.plus(value = DayOffsetNextWeek, unit = DateTimeUnit.DAY)
 
     return listOf(
-        TimelineEvent(
-            id = "sprint",
-            data = EpicTimelineItem(title = "Sprint day", subtitle = null),
-            start = LocalDateTime(date = today, time = LocalTime(hour = Midnight, minute = ZeroMinute)),
-            endExclusive = LocalDateTime(date = tomorrow, time = LocalTime(hour = Midnight, minute = ZeroMinute)),
-            isAllDay = true,
-        ),
-        TimelineEvent(
-            id = "conference",
-            data = EpicTimelineItem(title = "Conference", subtitle = "Day 1"),
-            start = LocalDateTime(date = tomorrow, time = LocalTime(hour = Midnight, minute = ZeroMinute)),
-            endExclusive = LocalDateTime(
-                date = dayAfterTomorrow,
-                time = LocalTime(hour = Midnight, minute = ZeroMinute),
+        EpicTimelineEvent(
+            event = TimelineEvent(
+                start = LocalDateTime(date = today, time = LocalTime(hour = Midnight, minute = ZeroMinute)),
+                endExclusive = LocalDateTime(date = tomorrow, time = LocalTime(hour = Midnight, minute = ZeroMinute)),
+                isAllDay = true,
             ),
-            isAllDay = true,
+            item = EpicTimelineItem(title = "Sprint day", subtitle = null),
         ),
-        TimelineEvent(
-            id = "deep-work",
-            data = EpicTimelineItem(title = "Deep work", subtitle = "Focus"),
-            start = LocalDateTime(date = today, time = LocalTime(hour = Hour9, minute = ZeroMinute)),
-            endExclusive = LocalDateTime(date = today, time = LocalTime(hour = Hour10, minute = Minute30)),
-            isAllDay = false,
+        EpicTimelineEvent(
+            event = TimelineEvent(
+                start = LocalDateTime(date = tomorrow, time = LocalTime(hour = Midnight, minute = ZeroMinute)),
+                endExclusive = LocalDateTime(
+                    date = dayAfterTomorrow,
+                    time = LocalTime(hour = Midnight, minute = ZeroMinute),
+                ),
+                isAllDay = true,
+            ),
+            item = EpicTimelineItem(title = "Conference", subtitle = "Day 1"),
         ),
-        TimelineEvent(
-            id = "design-review",
-            data = EpicTimelineItem(title = "Design review", subtitle = null),
-            start = LocalDateTime(date = today, time = LocalTime(hour = Hour10, minute = ZeroMinute)),
-            endExclusive = LocalDateTime(date = today, time = LocalTime(hour = Hour11, minute = ZeroMinute)),
-            isAllDay = false,
+        EpicTimelineEvent(
+            event = TimelineEvent(
+                start = LocalDateTime(date = today, time = LocalTime(hour = Hour9, minute = ZeroMinute)),
+                endExclusive = LocalDateTime(date = today, time = LocalTime(hour = Hour10, minute = Minute30)),
+                isAllDay = false,
+            ),
+            item = EpicTimelineItem(title = "Deep work", subtitle = "Focus"),
         ),
-        TimelineEvent(
-            id = "gym",
-            data = EpicTimelineItem(title = "Gym", subtitle = null),
-            start = LocalDateTime(date = today, time = LocalTime(hour = Hour13, minute = Minute15)),
-            endExclusive = LocalDateTime(date = today, time = LocalTime(hour = Hour14, minute = ZeroMinute)),
-            isAllDay = false,
+        EpicTimelineEvent(
+            event = TimelineEvent(
+                start = LocalDateTime(date = today, time = LocalTime(hour = Hour10, minute = ZeroMinute)),
+                endExclusive = LocalDateTime(date = today, time = LocalTime(hour = Hour11, minute = ZeroMinute)),
+                isAllDay = false,
+            ),
+            item = EpicTimelineItem(title = "Design review", subtitle = null),
         ),
-        TimelineEvent(
-            id = "release",
-            data = EpicTimelineItem(title = "Night release", subtitle = "On-call"),
-            start = LocalDateTime(date = today, time = LocalTime(hour = Hour23, minute = ZeroMinute)),
-            endExclusive = LocalDateTime(date = tomorrow, time = LocalTime(hour = Hour1, minute = ZeroMinute)),
-            isAllDay = false,
+        EpicTimelineEvent(
+            event = TimelineEvent(
+                start = LocalDateTime(date = today, time = LocalTime(hour = Hour13, minute = Minute15)),
+                endExclusive = LocalDateTime(date = today, time = LocalTime(hour = Hour14, minute = ZeroMinute)),
+                isAllDay = false,
+            ),
+            item = EpicTimelineItem(title = "Gym", subtitle = null),
         ),
-        TimelineEvent(
-            id = "planning",
-            data = EpicTimelineItem(title = "Planning", subtitle = null),
-            start = LocalDateTime(date = tomorrow, time = LocalTime(hour = Hour9, minute = Minute30)),
-            endExclusive = LocalDateTime(date = tomorrow, time = LocalTime(hour = Hour11, minute = ZeroMinute)),
-            isAllDay = false,
+        EpicTimelineEvent(
+            event = TimelineEvent(
+                start = LocalDateTime(date = today, time = LocalTime(hour = Hour23, minute = ZeroMinute)),
+                endExclusive = LocalDateTime(date = tomorrow, time = LocalTime(hour = Hour1, minute = ZeroMinute)),
+                isAllDay = false,
+            ),
+            item = EpicTimelineItem(title = "Night release", subtitle = "On-call"),
         ),
-        TimelineEvent(
-            id = "retro",
-            data = EpicTimelineItem(title = "Retrospective", subtitle = null),
-            start = LocalDateTime(date = nextWeek, time = LocalTime(hour = Hour16, minute = ZeroMinute)),
-            endExclusive = LocalDateTime(date = nextWeek, time = LocalTime(hour = Hour17, minute = ZeroMinute)),
-            isAllDay = false,
+        EpicTimelineEvent(
+            event = TimelineEvent(
+                start = LocalDateTime(date = tomorrow, time = LocalTime(hour = Hour9, minute = Minute30)),
+                endExclusive = LocalDateTime(date = tomorrow, time = LocalTime(hour = Hour11, minute = ZeroMinute)),
+                isAllDay = false,
+            ),
+            item = EpicTimelineItem(title = "Planning", subtitle = null),
+        ),
+        EpicTimelineEvent(
+            event = TimelineEvent(
+                start = LocalDateTime(date = nextWeek, time = LocalTime(hour = Hour16, minute = ZeroMinute)),
+                endExclusive = LocalDateTime(date = nextWeek, time = LocalTime(hour = Hour17, minute = ZeroMinute)),
+                isAllDay = false,
+            ),
+            item = EpicTimelineItem(title = "Retrospective", subtitle = null),
         ),
     )
 }

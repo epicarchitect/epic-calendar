@@ -16,13 +16,14 @@ import kotlinx.datetime.LocalDateTime
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun <T> BaseTimelinePager(
+fun BaseTimelinePager(
     state: BaseTimelineState,
-    events: List<TimelineEvent<T>>,
-    eventContent: TimelineEventContent<T>,
+    events: List<TimelineEvent>,
+    eventContent: TimelineEventContent,
     dayHeaderContent: TimelineDayHeaderContent,
     timeLabelContent: TimelineTimeLabelContent,
     modifier: Modifier = Modifier,
+    eventKey: (TimelineEvent) -> Any = { it },
     config: BaseTimelineConfig = rememberBaseTimelineConfig(),
     now: LocalDateTime? = null,
 ) {
@@ -69,6 +70,7 @@ fun <T> BaseTimelinePager(
                 scrollState = timeScrollState,
                 dates = dates,
                 events = events,
+                eventKey = eventKey,
                 config = config,
                 now = resolvedNow,
                 eventContent = eventContent,

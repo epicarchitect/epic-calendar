@@ -21,7 +21,7 @@ complexity:
   NestedBlockDepth:
     allowedDepth: 3
   LongParameterList:
-    allowedFunctionParameters: 8
+    allowedFunctionParameters: 9
   TooManyFunctions:
     ignoreAnnotatedFunctions:
       - 'Preview'

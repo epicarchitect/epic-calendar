@@ -16,21 +16,17 @@ class TimelineDayLayoutAllDayTest {
     private val thirdDay = LocalDate(2026, 3, 13)
 
     private fun allDayEvent(
-        id: String,
         startDate: LocalDate,
         endDateExclusive: LocalDate,
-    ): TimelineEvent<Unit> = TimelineEvent(
-        id = id,
+    ): TimelineEvent = TimelineEvent(
         start = LocalDateTime(date = startDate, time = LocalTime(0, 0)),
         endExclusive = LocalDateTime(date = endDateExclusive, time = LocalTime(0, 0)),
         isAllDay = true,
-        data = Unit,
     )
 
     @Test
     fun singleDayAllDayEventAppearsOnStartDateAndExcludesEndDate() {
         val event = allDayEvent(
-            id = "holiday",
             startDate = day,
             endDateExclusive = nextDay,
         )
@@ -62,7 +58,6 @@ class TimelineDayLayoutAllDayTest {
     @Test
     fun multiDayAllDayEventAppearsOnEachCoveredDate() {
         val event = allDayEvent(
-            id = "conference",
             startDate = day,
             endDateExclusive = thirdDay,
         )
@@ -103,16 +98,13 @@ class TimelineDayLayoutAllDayTest {
     @Test
     fun allDaySegmentsAreSeparatedFromTimedSegments() {
         val allDay = allDayEvent(
-            id = "holiday",
             startDate = day,
             endDateExclusive = nextDay,
         )
         val timed = TimelineEvent(
-            id = "meeting",
             start = LocalDateTime(date = day, time = LocalTime(9, 0)),
             endExclusive = LocalDateTime(date = day, time = LocalTime(10, 0)),
             isAllDay = false,
-            data = Unit,
         )
 
         val dayLayout = calculateTimelineDayLayout(
@@ -123,19 +115,18 @@ class TimelineDayLayoutAllDayTest {
         )
 
         assertEquals(
-            expected = listOf("holiday"),
-            actual = dayLayout.allDaySegments.map { it.event.id },
+            expected = listOf(allDay),
+            actual = dayLayout.allDaySegments.map { it.event },
         )
         assertEquals(
-            expected = listOf("meeting"),
-            actual = dayLayout.timedSegments.map { it.event.id },
+            expected = listOf(timed),
+            actual = dayLayout.timedSegments.map { it.event },
         )
     }
 
     @Test
     fun allDaySegmentSpansFullDayEvenWhenVisibleWindowIsNarrower() {
         val event = allDayEvent(
-            id = "holiday",
             startDate = day,
             endDateExclusive = nextDay,
         )

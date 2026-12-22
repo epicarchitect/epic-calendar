@@ -23,15 +23,12 @@ class TimelineEventTest {
     @Test
     fun validTimedEventIsCreated() {
         val event = TimelineEvent(
-            id = "event-1",
             start = dateTime(hour = 9, minute = 30),
             endExclusive = dateTime(hour = 10, minute = 15),
             isAllDay = false,
-            data = Unit,
         )
 
-        assertEquals(expected = "event-1", actual = event.id)
-        assertEquals(expected = Unit, actual = event.data)
+        assertEquals(expected = dateTime(hour = 9, minute = 30), actual = event.start)
         assertTrue(event.endExclusive > event.start)
     }
 
@@ -39,11 +36,9 @@ class TimelineEventTest {
     fun endExclusiveEqualToStartIsRejected() {
         assertFailsWith<IllegalArgumentException> {
             TimelineEvent(
-                id = "event-1",
                 start = dateTime(hour = 9, minute = 0),
                 endExclusive = dateTime(hour = 9, minute = 0),
                 isAllDay = false,
-                data = Unit,
             )
         }
     }
@@ -52,33 +47,9 @@ class TimelineEventTest {
     fun endExclusiveBeforeStartIsRejected() {
         assertFailsWith<IllegalArgumentException> {
             TimelineEvent(
-                id = "event-1",
                 start = dateTime(hour = 10, minute = 0),
                 endExclusive = dateTime(hour = 9, minute = 0),
                 isAllDay = false,
-                data = Unit,
-            )
-        }
-    }
-
-    @Test
-    fun blankIdIsRejected() {
-        assertFailsWith<IllegalArgumentException> {
-            TimelineEvent(
-                id = "",
-                start = dateTime(hour = 9, minute = 0),
-                endExclusive = dateTime(hour = 10, minute = 0),
-                isAllDay = false,
-                data = Unit,
-            )
-        }
-        assertFailsWith<IllegalArgumentException> {
-            TimelineEvent(
-                id = "   ",
-                start = dateTime(hour = 9, minute = 0),
-                endExclusive = dateTime(hour = 10, minute = 0),
-                isAllDay = false,
-                data = Unit,
             )
         }
     }
@@ -87,11 +58,9 @@ class TimelineEventTest {
     fun allDayEventStartingNotAtMidnightIsRejected() {
         assertFailsWith<IllegalArgumentException> {
             TimelineEvent(
-                id = "all-day",
                 start = dateTime(hour = 0, minute = 1),
                 endExclusive = dateTime(hour = 0, minute = 0),
                 isAllDay = true,
-                data = Unit,
             )
         }
     }
@@ -100,11 +69,9 @@ class TimelineEventTest {
     fun allDayEventEndingNotAtMidnightIsRejected() {
         assertFailsWith<IllegalArgumentException> {
             TimelineEvent(
-                id = "all-day",
                 start = dateTime(hour = 0, minute = 0),
                 endExclusive = dateTime(hour = 12, minute = 0),
                 isAllDay = true,
-                data = Unit,
             )
         }
     }
@@ -112,14 +79,12 @@ class TimelineEventTest {
     @Test
     fun allDayEventWithMidnightBoundsIsCreated() {
         val event = TimelineEvent(
-            id = "all-day",
             start = dateTime(hour = 0, minute = 0),
             endExclusive = LocalDateTime(
                 date = LocalDate(2026, 3, 11),
                 time = LocalTime(hour = 0, minute = 0),
             ),
             isAllDay = true,
-            data = Unit,
         )
 
         assertTrue(event.isAllDay)
