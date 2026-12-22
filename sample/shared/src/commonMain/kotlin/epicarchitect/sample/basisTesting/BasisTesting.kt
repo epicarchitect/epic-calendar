@@ -17,9 +17,12 @@ import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarRanges
 import epicarchitect.calendar.base.compose.calendar.defaultBaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
+import epicarchitect.calendar.base.defaultBaseCalendarDateRange
 import epicarchitect.calendar.base.localized
+import epicarchitect.calendar.base.todayBySystem
 import epicarchitect.sample.TestingLayout
 import epicarchitect.sample.rangesTesting.testRanges
+import kotlinx.datetime.TimeZoneContext
 
 private const val AdjacentMonthAlpha = 0.5f
 
@@ -30,12 +33,19 @@ private const val AdjacentMonthAlpha = 0.5f
 fun BasisTesting(
     baseConfig: BaseCalendarConfig,
     modifier: Modifier = Modifier,
+    onBack: () -> Unit = {},
 ) {
     var config by remember(baseConfig) { mutableStateOf(baseConfig) }
     val locale = LocalLocale.current
-    val state = rememberBaseCalendarState()
+    val today = remember { todayBySystem(TimeZoneContext.System.currentTimeZone()) }
+    val state = rememberBaseCalendarState(
+        dateRange = remember(today) { defaultBaseCalendarDateRange(today) },
+        initialFocusedDate = today,
+    )
 
     TestingLayout(
+        title = "Basis",
+        onBack = onBack,
         modifier = modifier,
         controls = {
             MonthCalendarStateControls(state)
@@ -70,11 +80,14 @@ fun BasisTesting(
                 )
             },
             state = state,
+            userScrollEnabled = false,
             config = config,
-            ranges = BaseCalendarRanges(
-                values = testRanges,
-                color = MaterialTheme.colorScheme.primaryContainer,
-            ),
+            ranges = {
+                BaseCalendarRanges(
+                    values = testRanges,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                )
+            },
         )
     }
 }

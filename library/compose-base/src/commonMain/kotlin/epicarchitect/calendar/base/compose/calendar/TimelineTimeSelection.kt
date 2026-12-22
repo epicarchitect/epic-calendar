@@ -1,0 +1,187 @@
+package epicarchitect.calendar.base.compose.calendar
+
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.LayoutDirection
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.plus
+
+@Composable
+internal fun rememberTimelineSelectionSpans(
+    timeSelection: BaseTimeSelectionState?,
+    dates: List<LocalDate>,
+    config: BaseTimelineConfig,
+): Map<LocalDate, MinuteSpan> {
+    val selection = timeSelection?.selection
+    return remember(selection, dates, config.startMinute, config.endMinute) {
+        if (selection == null) {
+            emptyMap()
+        } else {
+            dates.mapNotNull { date ->
+                selection.clippedSpan(
+                    date = date,
+                    windowStartMinute = config.startMinute,
+                    windowEndMinute = config.endMinute,
+                )?.let { date to it }
+            }.toMap()
+        }
+    }
+}
+
+internal fun Modifier.timelineSelection(
+    timeSelection: BaseTimeSelectionState?,
+    dates: List<LocalDate>,
+    config: BaseTimelineConfig,
+    layoutDirection: LayoutDirection,
+): Modifier = if (timeSelection == null) {
+    this
+} else {
+    pointerInput(dates, config, timeSelection, layoutDirection) {
+        var anchorDate: LocalDate? = null
+        var anchorMinute = 0
+        val hourHeightPx = config.hourHeight.toPx()
+
+        detectDragGesturesAfterLongPress(
+            onDragStart = { offset ->
+                val position = offset.toTimelinePosition(
+                    width = size.width.toFloat(),
+                    dates = dates,
+                    config = config,
+                    snapMinutes = timeSelection.snapMinutes,
+                    hourHeightPx = hourHeightPx,
+                    layoutDirection = layoutDirection,
+                )
+                anchorDate = position.date
+                anchorMinute = position.minute
+                val endMinute = (anchorMinute + timeSelection.snapMinutes)
+                    .coerceAtMost(config.endMinute)
+                if (endMinute > anchorMinute) {
+                    timeSelection.setSelection(
+                        start = dateTimeAt(date = position.date, minute = anchorMinute),
+                        endExclusive = dateTimeAt(date = position.date, minute = endMinute),
+                    )
+                }
+            },
+            onDrag = { change, _ ->
+                change.consume()
+                val date = anchorDate ?: return@detectDragGesturesAfterLongPress
+                val minute = snappedMinuteAt(
+                    y = change.position.y,
+                    hourHeightPx = hourHeightPx,
+                    config = config,
+                    snapMinutes = timeSelection.snapMinutes,
+                )
+                val startMinute = minOf(a = anchorMinute, b = minute)
+                    .coerceAtMost(config.endMinute - timeSelection.snapMinutes)
+                val endMinute = maxOf(a = anchorMinute, b = minute)
+                    .coerceAtLeast(startMinute + timeSelection.snapMinutes)
+                    .coerceAtMost(config.endMinute)
+                timeSelection.setSelection(
+                    start = dateTimeAt(date = date, minute = startMinute),
+                    endExclusive = dateTimeAt(date = date, minute = endMinute),
+                )
+            },
+        )
+    }
+}
+
+private data class TimelinePosition(
+    val date: LocalDate,
+    val minute: Int,
+)
+
+private fun BaseTimeSelection.clippedSpan(
+    date: LocalDate,
+    windowStartMinute: Int,
+    windowEndMinute: Int,
+): MinuteSpan? {
+    val dayStart = LocalDateTime(date = date, time = LocalTime(hour = 0, minute = 0))
+    val dayEnd = LocalDateTime(
+        date = date.plus(value = 1, unit = DateTimeUnit.DAY),
+        time = LocalTime(hour = 0, minute = 0),
+    )
+    val clippedStart = if (start > dayStart) start else dayStart
+    val clippedEnd = if (endExclusive < dayEnd) endExclusive else dayEnd
+    if (clippedEnd <= clippedStart) return null
+
+    val startMinute = clippedStart.minuteOfDay(date).coerceAtLeast(windowStartMinute)
+    val endMinute = clippedEnd.minuteOfDay(date).coerceAtMost(windowEndMinute)
+    return if (endMinute > startMinute) {
+        MinuteSpan(start = startMinute, end = endMinute)
+    } else {
+        null
+    }
+}
+
+private fun LocalDateTime.minuteOfDay(date: LocalDate): Int = when {
+    this.date < date -> 0
+    this.date > date -> MinutesPerDay
+    else -> hour * MinutesPerHour + minute
+}
+
+private fun Offset.toTimelinePosition(
+    width: Float,
+    dates: List<LocalDate>,
+    config: BaseTimelineConfig,
+    snapMinutes: Int,
+    hourHeightPx: Float,
+    layoutDirection: LayoutDirection,
+): TimelinePosition {
+    val visualIndex = ((x / width) * dates.size)
+        .toInt()
+        .coerceIn(minimumValue = 0, maximumValue = dates.lastIndex)
+    val index = if (layoutDirection == LayoutDirection.Rtl) {
+        dates.lastIndex - visualIndex
+    } else {
+        visualIndex
+    }
+    return TimelinePosition(
+        date = dates[index],
+        minute = snappedMinuteAt(
+            y = y,
+            hourHeightPx = hourHeightPx,
+            config = config,
+            snapMinutes = snapMinutes,
+        ),
+    )
+}
+
+private fun snappedMinuteAt(
+    y: Float,
+    hourHeightPx: Float,
+    config: BaseTimelineConfig,
+    snapMinutes: Int,
+): Int {
+    val rawMinute = config.startMinute + (y / (hourHeightPx / MinutesPerHour.toFloat())).toInt()
+    val clampedMinute = rawMinute.coerceIn(minimumValue = config.startMinute, maximumValue = config.endMinute)
+    val snappedMinute = ((clampedMinute - config.startMinute + snapMinutes / 2) / snapMinutes) * snapMinutes
+    return (config.startMinute + snappedMinute).coerceIn(
+        minimumValue = config.startMinute,
+        maximumValue = config.endMinute,
+    )
+}
+
+private fun dateTimeAt(
+    date: LocalDate,
+    minute: Int,
+): LocalDateTime = if (minute >= MinutesPerDay) {
+    LocalDateTime(
+        date = date.plus(value = 1, unit = DateTimeUnit.DAY),
+        time = LocalTime(hour = 0, minute = 0),
+    )
+} else {
+    LocalDateTime(
+        date = date,
+        time = LocalTime(hour = minute / MinutesPerHour, minute = minute % MinutesPerHour),
+    )
+}
+
+private const val MinutesPerHour = 60
+private const val MinutesPerDay = 24 * MinutesPerHour

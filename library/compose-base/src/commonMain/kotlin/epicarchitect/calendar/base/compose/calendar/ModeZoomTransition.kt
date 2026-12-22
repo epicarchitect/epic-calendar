@@ -24,6 +24,7 @@ import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.IntSize
+import epicarchitect.calendar.base.BaseCalendarZoom
 import epicarchitect.calendar.base.EpicCalendarMode
 import epicarchitect.calendar.base.nextZoomMode
 import epicarchitect.calendar.base.zoomRank
@@ -32,46 +33,23 @@ import epicarchitect.calendar.base.zoomRank
 internal fun <T> ModeZoomTransition(
     target: T,
     modeOf: (T) -> EpicCalendarMode,
-    zoomModes: List<EpicCalendarMode>,
+    zoom: BaseCalendarZoom,
     onModeChange: (EpicCalendarMode, gesturePosition: Offset, size: IntSize) -> Unit,
     content: @Composable (T) -> Unit,
 ) {
-    val currentMode by rememberUpdatedState(modeOf(target))
-    val currentOnModeChange by rememberUpdatedState(onModeChange)
+    val currentMode = rememberUpdatedState(modeOf(target))
+    val currentOnModeChange = rememberUpdatedState(onModeChange)
     var zoomOrigin by remember { mutableStateOf(TransformOrigin.Center) }
+    val gestureModifier = zoomGestureModifier(
+        zoom = zoom,
+        currentMode = { currentMode.value },
+        onModeChange = { mode, centroid, size -> currentOnModeChange.value(mode, centroid, size) },
+        onZoomOrigin = { zoomOrigin = it },
+    )
 
     AnimatedContent(
         targetState = target,
-        modifier = Modifier.pointerInput(Unit) {
-            awaitEachGesture {
-                awaitFirstDown(
-                    requireUnconsumed = false,
-                    pass = PointerEventPass.Initial,
-                )
-                detectPinchGesture { zoomIn, centroid ->
-                    if (centroid != Offset.Unspecified && size.width > 0 && size.height > 0) {
-                        zoomOrigin = TransformOrigin(
-                            pivotFractionX = (centroid.x / size.width).coerceIn(
-                                minimumValue = 0f,
-                                maximumValue = 1f,
-                            ),
-                            pivotFractionY = (centroid.y / size.height).coerceIn(
-                                minimumValue = 0f,
-                                maximumValue = 1f,
-                            ),
-                        )
-                    }
-                    nextZoomMode(
-                        current = currentMode,
-                        zoomIn = zoomIn,
-                        modes = zoomModes,
-                    )?.let { mode ->
-                        currentOnModeChange(mode, centroid, size)
-                    }
-                }
-                zoomOrigin = TransformOrigin.Center
-            }
-        },
+        modifier = gestureModifier,
         transitionSpec = {
             val zoomIn = modeOf(targetState).zoomRank() > modeOf(initialState).zoomRank()
             val animationSpec = tween<Float>(durationMillis = ZoomDurationMillis)
@@ -96,6 +74,48 @@ internal fun <T> ModeZoomTransition(
     ) { targetState ->
         content(targetState)
     }
+}
+
+private fun zoomGestureModifier(
+    zoom: BaseCalendarZoom,
+    currentMode: () -> EpicCalendarMode,
+    onModeChange: (EpicCalendarMode, Offset, IntSize) -> Unit,
+    onZoomOrigin: (TransformOrigin) -> Unit,
+): Modifier = if (zoom.pinchEnabled && zoom.modes.size > 1) {
+    Modifier.pointerInput(zoom) {
+        awaitEachGesture {
+            awaitFirstDown(
+                requireUnconsumed = false,
+                pass = PointerEventPass.Initial,
+            )
+            detectPinchGesture { zoomIn, centroid ->
+                if (centroid != Offset.Unspecified && size.width > 0 && size.height > 0) {
+                    onZoomOrigin(
+                        TransformOrigin(
+                            pivotFractionX = (centroid.x / size.width).coerceIn(
+                                minimumValue = 0f,
+                                maximumValue = 1f,
+                            ),
+                            pivotFractionY = (centroid.y / size.height).coerceIn(
+                                minimumValue = 0f,
+                                maximumValue = 1f,
+                            ),
+                        ),
+                    )
+                }
+                nextZoomMode(
+                    current = currentMode(),
+                    zoomIn = zoomIn,
+                    modes = zoom.modes,
+                )?.let { mode ->
+                    onModeChange(mode, centroid, size)
+                }
+            }
+            onZoomOrigin(TransformOrigin.Center)
+        }
+    }
+} else {
+    Modifier
 }
 
 private suspend fun AwaitPointerEventScope.detectPinchGesture(onPinch: (zoomIn: Boolean, centroid: Offset) -> Unit) {

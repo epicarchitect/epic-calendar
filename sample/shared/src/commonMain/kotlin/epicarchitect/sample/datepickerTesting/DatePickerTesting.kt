@@ -19,13 +19,12 @@ import epicarchitect.calendar.base.compose.datepicker.state.BaseDatePickerState
 import epicarchitect.calendar.base.compose.datepicker.state.rememberMultipleDatePickerState
 import epicarchitect.calendar.base.compose.datepicker.state.rememberRangeDatePickerState
 import epicarchitect.calendar.base.compose.datepicker.state.rememberSingleDatePickerState
-import epicarchitect.calendar.base.compose.pager.state.rememberBaseCalendarPagerState
+import epicarchitect.calendar.base.defaultBaseCalendarDateRange
 import epicarchitect.calendar.base.todayBySystem
-import epicarchitect.calendar.compose.material3.EpicDatePicker
-import epicarchitect.calendar.compose.material3.EpicDatePickerDefaults
-import epicarchitect.calendar.compose.material3.defaultEpicCalendarPagerDateRange
+import epicarchitect.calendar.compose.material3.EpicCalendar
+import epicarchitect.calendar.compose.material3.EpicCalendarSelection
+import epicarchitect.calendar.compose.material3.EpicSelectionDefaults
 import epicarchitect.sample.TestingLayout
-import epicarchitect.sample.TestingSection
 import epicarchitect.sample.basisTesting.MonthCalendarConfigControls
 import epicarchitect.sample.pagerTesting.PagerStateControls
 import kotlinx.datetime.TimeZoneContext
@@ -34,45 +33,49 @@ import kotlinx.datetime.TimeZoneContext
  * Material 3 usage sample: the date picker works as-is with Material theme colors.
  */
 @Composable
-fun DatePickerTesting(baseConfig: BaseCalendarConfig) {
+fun DatePickerTesting(
+    baseConfig: BaseCalendarConfig,
+    onBack: () -> Unit = {},
+) {
     var calendarConfig by remember(baseConfig) { mutableStateOf(baseConfig) }
     var pickerVariant by remember { mutableStateOf(DatePickerVariant.Single) }
     val singleState = rememberSingleDatePickerState()
     val multipleState = rememberMultipleDatePickerState(maxSize = 3)
     val rangeState = rememberRangeDatePickerState()
-    val state: BaseDatePickerState = when (pickerVariant) {
+    val pickerState: BaseDatePickerState = when (pickerVariant) {
         DatePickerVariant.Single -> singleState
         DatePickerVariant.Multiple -> multipleState
         DatePickerVariant.Range -> rangeState
     }
-    val calendarState = rememberBaseCalendarState()
     val today = remember { todayBySystem(TimeZoneContext.System.currentTimeZone()) }
-    val pagerState = rememberBaseCalendarPagerState(
-        dateRange = remember(today) { defaultEpicCalendarPagerDateRange(today) },
-        calendarState = calendarState,
+    val calendarState = rememberBaseCalendarState(
+        dateRange = remember(today) { defaultBaseCalendarDateRange(today) },
+        initialFocusedDate = today,
     )
 
     TestingLayout(
+        title = "Picker",
+        onBack = onBack,
         controls = {
-            PagerStateControls(pagerState)
+            PagerStateControls(calendarState)
             DatePickerStateControls(
                 selected = pickerVariant,
                 onSelectedChange = { pickerVariant = it },
             )
-            TestingSection(title = "CalendarConfig") {
-                MonthCalendarConfigControls(
-                    config = calendarConfig,
-                    onConfigChange = { calendarConfig = it },
-                    calendarState = calendarState,
-                )
-            }
+            MonthCalendarConfigControls(
+                config = calendarConfig,
+                onConfigChange = { calendarConfig = it },
+                calendarState = calendarState,
+            )
         },
     ) {
-        EpicDatePicker(
-            state = state,
-            calendarState = pagerState,
+        EpicCalendar(
+            state = calendarState,
             config = calendarConfig,
-            selectionColors = EpicDatePickerDefaults.colors(),
+            selection = EpicCalendarSelection.picker(
+                state = pickerState,
+                colors = EpicSelectionDefaults.colors(),
+            ),
         )
     }
 }

@@ -1,28 +1,43 @@
 package epicarchitect.sample.timelineTesting
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import epicarchitect.calendar.base.BaseCalendarZoom
 import epicarchitect.calendar.base.EpicCalendarMode
 import epicarchitect.calendar.base.TimelineEvent
-import epicarchitect.calendar.base.compose.calendar.rememberBaseTimelineConfig
-import epicarchitect.calendar.base.compose.calendar.rememberBaseTimelineState
+import epicarchitect.calendar.base.TimelineEventSegment
+import epicarchitect.calendar.base.compose.calendar.BaseTimeSelectionState
+import epicarchitect.calendar.base.compose.calendar.defaultBaseTimelineConfig
+import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
 import epicarchitect.calendar.base.localDateTimeBySystem
+import epicarchitect.calendar.compose.material3.EpicCalendar
+import epicarchitect.calendar.compose.material3.EpicCalendarZoomSwitcher
+import epicarchitect.calendar.compose.material3.EpicTimelineDefaults
 import epicarchitect.calendar.compose.material3.EpicTimelineEvent
 import epicarchitect.calendar.compose.material3.EpicTimelineItem
-import epicarchitect.calendar.compose.material3.EpicTimelinePager
-import epicarchitect.sample.Button
+import epicarchitect.calendar.compose.material3.rememberEpicCalendarTimeline
+import epicarchitect.sample.Switch
+import epicarchitect.sample.TestingLayout
+import kotlinx.coroutines.delay
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -32,63 +47,210 @@ import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 
 @Composable
-fun TimelineTesting(modifier: Modifier = Modifier) {
-    val now = remember { localDateTimeBySystem(TimeZoneContext.System.currentTimeZone()) }
+fun TimelineTesting(
+    modifier: Modifier = Modifier,
+    onBack: () -> Unit = {},
+) {
+    val nowState = rememberTickingNow()
+    val now = nowState.value
     val today = now.date
-    val state = rememberBaseTimelineState(
+    var showCurrentTime by remember { mutableStateOf(true) }
+    var showAllDayEvents by remember { mutableStateOf(true) }
+    val state = rememberBaseCalendarState(
         dateRange = remember {
             today.minus(value = 30, unit = DateTimeUnit.DAY)..today.plus(value = 60, unit = DateTimeUnit.DAY)
         },
         initialFocusedDate = today,
         initialMode = EpicCalendarMode.Days(1),
-        initialScrollTime = LocalTime(hour = 8, minute = 0),
     )
-    val events = remember { timelineEvents(today) }
-    val config = rememberBaseTimelineConfig {
-        copy(
+    val events = remember(today) { timelineEvents(today) }
+    val config = remember(showCurrentTime, showAllDayEvents) {
+        defaultBaseTimelineConfig().copy(
             hourHeight = 60.dp,
             startHour = 0,
             endHour = 24,
+            showCurrentTime = showCurrentTime,
+            showAllDayEvents = showAllDayEvents,
         )
     }
+    var selectedEvent by remember { mutableStateOf<EpicTimelineEvent?>(null) }
+    val timeSelection = remember { BaseTimeSelectionState() }
+    val zoom = remember {
+        BaseCalendarZoom(
+            modes = listOf(
+                EpicCalendarMode.Weeks(1),
+                EpicCalendarMode.Days(3),
+                EpicCalendarMode.Days(1),
+            ),
+            pinchEnabled = true,
+        )
+    }
+    val timeline = rememberEpicCalendarTimeline(
+        events = { events },
+        config = config,
+        timeSelection = timeSelection,
+        eventContent = { segment, item ->
+            TimelineEventContent(
+                segment = segment,
+                item = item,
+                onEventClick = { selectedEvent = it },
+            )
+        },
+    )
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+    TestingLayout(
+        title = "Timeline",
+        onBack = onBack,
+        modifier = modifier,
+        controls = {
+            Switch(
+                onChange = { showCurrentTime = it },
+                checked = showCurrentTime,
+                text = "showCurrentTime",
+            )
+            Switch(
+                onChange = { showAllDayEvents = it },
+                checked = showAllDayEvents,
+                text = "showAllDayEvents",
+            )
+        },
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Button(
-                onClick = { state.calendarState.mode = EpicCalendarMode.Days(OneDay) },
-                text = "Day",
+            EpicCalendarZoomSwitcher(
+                state = state,
+                zoom = zoom,
+                modifier = Modifier.fillMaxWidth(),
             )
-            Button(
-                onClick = { state.calendarState.mode = EpicCalendarMode.Days(ThreeDays) },
-                text = "3 days",
+            Text(
+                modifier = Modifier.padding(horizontal = 6.dp),
+                text = "Timeline · ${state.currentRange}",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelMedium,
             )
-            Button(
-                onClick = { state.calendarState.mode = EpicCalendarMode.Weeks(OneWeek) },
-                text = "Week",
+            EpicCalendar(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+                state = state,
+                now = now,
+                zoom = zoom,
+                timeline = timeline,
             )
         }
-        Text(
-            modifier = Modifier.padding(horizontal = 6.dp),
-            text = "Timeline · ${state.pagerState.currentRange}",
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.labelMedium,
-        )
-        EpicTimelinePager(
-            modifier = Modifier.fillMaxSize(),
-            state = state,
-            events = events,
-            config = config,
-            now = now,
+    }
+
+    selectedEvent?.let { selected ->
+        EventDetailsDialog(
+            selected = selected,
+            onDismiss = { selectedEvent = null },
         )
     }
+}
+
+@Composable
+private fun rememberTickingNow(): State<LocalDateTime> {
+    val nowState = remember {
+        mutableStateOf(localDateTimeBySystem(TimeZoneContext.System.currentTimeZone()))
+    }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(TickMillis)
+            nowState.value = localDateTimeBySystem(TimeZoneContext.System.currentTimeZone())
+        }
+    }
+    return nowState
+}
+
+@Composable
+private fun TimelineEventContent(
+    segment: TimelineEventSegment,
+    item: EpicTimelineItem,
+    onEventClick: (EpicTimelineEvent) -> Unit,
+) {
+    EpicTimelineDefaults.EventContent(
+        segment = segment,
+        item = item,
+        modifier = Modifier.clickable {
+            onEventClick(
+                EpicTimelineEvent(
+                    event = segment.event,
+                    item = item,
+                ),
+            )
+        },
+    )
+}
+
+@Composable
+private fun EventDetailsDialog(
+    selected: EpicTimelineEvent,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(text = selected.item.title)
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                selected.item.subtitle?.let { subtitle ->
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                EventInfo(
+                    label = "Start",
+                    value = formatDateTime(selected.event.start),
+                )
+                EventInfo(
+                    label = "End",
+                    value = formatDateTime(selected.event.endExclusive),
+                )
+                EventInfo(
+                    label = "All day",
+                    value = if (selected.event.isAllDay) "Yes" else "No",
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = "Close")
+            }
+        },
+    )
+}
+
+@Composable
+private fun EventInfo(
+    label: String,
+    value: String,
+) {
+    Column {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+}
+
+private fun formatDateTime(value: LocalDateTime): String = buildString {
+    append(value.date)
+    append(' ')
+    append(value.hour.toString().padStart(length = 2, padChar = '0'))
+    append(':')
+    append(value.minute.toString().padStart(length = 2, padChar = '0'))
 }
 
 private fun timelineEvents(today: LocalDate): List<EpicTimelineEvent> {
@@ -177,9 +339,7 @@ private fun TimelineTestingPreview() {
     }
 }
 
-private const val OneDay = 1
-private const val ThreeDays = 3
-private const val OneWeek = 1
+private const val TickMillis = 1000L
 private const val DayOffsetTomorrow = 1
 private const val DayOffsetNextWeek = 5
 private const val Midnight = 0

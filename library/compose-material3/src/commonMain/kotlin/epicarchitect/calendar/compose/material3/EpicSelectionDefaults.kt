@@ -10,7 +10,7 @@ import androidx.compose.ui.text.TextStyle
 import epicarchitect.calendar.base.compose.calendar.BaseDayCell
 import epicarchitect.calendar.base.compose.datepicker.state.BaseDatePickerState
 
-object EpicDatePickerDefaults {
+object EpicSelectionDefaults {
 
     @Composable
     fun colors(

@@ -1,14 +1,27 @@
 package epicarchitect.calendar.base
 
-internal val CalendarZoomModes = listOf(
-    EpicCalendarMode.Month,
-    EpicCalendarMode.Weeks(2),
-    EpicCalendarMode.Weeks(1),
-    EpicCalendarMode.Days(3),
-    EpicCalendarMode.Days(1),
+data class BaseCalendarZoom(
+    val modes: List<EpicCalendarMode>,
+    val pinchEnabled: Boolean,
+) {
+    init {
+        require(modes.isNotEmpty()) {
+            "zoom modes must not be empty"
+        }
+        require(modes.distinct().size == modes.size) {
+            "zoom modes must not contain duplicates"
+        }
+    }
+}
+
+fun defaultBaseCalendarZoom(): BaseCalendarZoom = BaseCalendarZoom(
+    modes = DefaultZoomModes,
+    pinchEnabled = true,
 )
 
-internal val TimelineZoomModes = listOf(
+private val DefaultZoomModes = listOf(
+    EpicCalendarMode.Month,
+    EpicCalendarMode.Weeks(2),
     EpicCalendarMode.Weeks(1),
     EpicCalendarMode.Days(3),
     EpicCalendarMode.Days(1),

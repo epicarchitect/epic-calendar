@@ -1,25 +1,25 @@
 package epicarchitect.sample
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.BottomSheetScaffold
-import androidx.compose.material3.Card
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberBottomSheetScaffoldState
-import androidx.compose.material3.rememberStandardBottomSheetState
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import kotlinx.coroutines.launch
 import androidx.compose.material3.Switch as MaterialSwitch
 
@@ -67,7 +68,7 @@ fun Switch(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier,
+        modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -76,8 +77,41 @@ fun Switch(
             checked = checked,
         )
 
-        Text(text = text)
+        Text(
+            modifier = Modifier.weight(1f),
+            text = text,
+        )
     }
+}
+
+@Composable
+fun SelectableOption(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(
+                if (selected) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.secondaryContainer
+                },
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        text = text,
+        color = if (selected) {
+            MaterialTheme.colorScheme.onPrimary
+        } else {
+            MaterialTheme.colorScheme.onSecondaryContainer
+        },
+        style = MaterialTheme.typography.bodyMedium,
+    )
 }
 
 @Composable
@@ -108,94 +142,90 @@ fun PrevNextButtons(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TestingLayout(
+    title: String,
+    onBack: () -> Unit,
     controls: @Composable ColumnScope.() -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    val coroutineScope = rememberCoroutineScope()
-    val state = rememberBottomSheetScaffoldState(
-        bottomSheetState = rememberStandardBottomSheetState(
-            skipHiddenState = false,
-        ),
-    )
-    BottomSheetScaffold(
-        modifier = modifier.fillMaxSize(),
-        scaffoldState = state,
-        sheetContent = {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable {
-                            coroutineScope.launch {
-                                if (state.bottomSheetState.isVisible) {
-                                    state.bottomSheetState.hide()
-                                } else {
-                                    state.bottomSheetState.show()
-                                }
-                            }
-                        }
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = "Settings",
-                        style = MaterialTheme.typography.labelLarge,
-                    )
+    var showSettings by remember { mutableStateOf(false) }
 
-                    Text(
-                        text = getPlatformName(),
-                        style = MaterialTheme.typography.labelLarge,
-                    )
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        topBar = {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextButton(onClick = onBack) {
+                    Text(text = "Back")
                 }
-                Column(
-                    modifier = Modifier
-                        .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
-                        .verticalScroll(rememberScrollState()),
-                ) {
-                    controls()
+
+                Text(
+                    modifier = Modifier.weight(1f),
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                )
+
+                TextButton(onClick = { showSettings = true }) {
+                    Text(text = "Settings")
                 }
             }
         },
-        sheetPeekHeight = 150.dp,
-        sheetShadowElevation = 16.dp,
-    ) {
-        content()
-    }
-}
-
-@Composable
-fun TestingSection(
-    title: String,
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    var isExpanded by remember { mutableStateOf(false) }
-
-    Card(
-        modifier = modifier.padding(vertical = 4.dp),
-    ) {
-        Text(
+    ) { innerPadding ->
+        Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .clickable {
-                    isExpanded = !isExpanded
-                }
-                .padding(8.dp),
-            text = title,
-        )
+                .fillMaxSize()
+                .padding(innerPadding),
+        ) {
+            content()
+        }
+    }
 
-        AnimatedVisibility(visible = isExpanded) {
-            Column(
-                modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 8.dp),
-                content = content,
-            )
+    if (showSettings) {
+        Dialog(onDismissRequest = { showSettings = false }) {
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                shape = MaterialTheme.shapes.large,
+                tonalElevation = 6.dp,
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text(
+                        text = "Settings",
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(
+                        text = getPlatformName(),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+
+                    Column(
+                        modifier = Modifier
+                            .padding(top = 12.dp)
+                            .heightIn(max = 500.dp)
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        controls()
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                    ) {
+                        TextButton(onClick = { showSettings = false }) {
+                            Text(text = "Close")
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -217,14 +247,16 @@ private fun UikitPreview() {
                 checked = true,
                 text = "Switch",
             )
+            SelectableOption(
+                text = "Option",
+                selected = true,
+                onClick = {},
+            )
             PrevNextButtons(
                 onPrev = {},
                 onNext = {},
                 text = "1 / 3",
             )
-            TestingSection(title = "Section") {
-                Text(text = "Content")
-            }
         }
     }
 }
@@ -234,6 +266,8 @@ private fun UikitPreview() {
 private fun TestingLayoutPreview() {
     MaterialTheme {
         TestingLayout(
+            title = "Preview",
+            onBack = {},
             controls = {
                 Text(text = "Controls")
             },

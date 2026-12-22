@@ -1,6 +1,5 @@
 package epicarchitect.calendar.base
 
-import epicarchitect.calendar.base.EpicCalendarMode
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -9,28 +8,28 @@ class TimelineModeSupportTest {
 
     @Test
     fun monthModeIsNotSupported() {
-        assertFalse(isSupportedTimelineMode(EpicCalendarMode.Month))
+        assertFalse(EpicCalendarMode.Month.supportsTimeline)
     }
 
     @Test
     fun dayModesFromOneToSevenAreSupported() {
         (1..7).forEach { count ->
-            assertTrue(isSupportedTimelineMode(EpicCalendarMode.Days(count)))
+            assertTrue(EpicCalendarMode.Days(count).supportsTimeline)
         }
     }
 
     @Test
     fun dayModeWithEightDaysIsNotSupported() {
-        assertFalse(isSupportedTimelineMode(EpicCalendarMode.Days(8)))
+        assertFalse(EpicCalendarMode.Days(8).supportsTimeline)
     }
 
     @Test
     fun singleWeekModeIsSupported() {
-        assertTrue(isSupportedTimelineMode(EpicCalendarMode.Weeks(1)))
+        assertTrue(EpicCalendarMode.Weeks(1).supportsTimeline)
     }
 
     @Test
     fun multiWeekModeIsNotSupported() {
-        assertFalse(isSupportedTimelineMode(EpicCalendarMode.Weeks(2)))
+        assertFalse(EpicCalendarMode.Weeks(2).supportsTimeline)
     }
 }

@@ -1,6 +1,5 @@
 package epicarchitect.sample
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,37 +7,57 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.ui.NavDisplay
 import epicarchitect.calendar.base.compose.calendar.defaultBaseCalendarConfig
 import epicarchitect.sample.basisTesting.BasisTesting
 import epicarchitect.sample.datepickerTesting.DatePickerTesting
 import epicarchitect.sample.pagerTesting.PagerTesting
 import epicarchitect.sample.timelineTesting.TimelineTesting
 
-private val testingPages = listOf<Pair<String, @Composable (BaseCalendarConfig) -> Unit>>(
-    "Basis" to { config -> BasisTesting(config) },
-    "Pager" to { config -> PagerTesting(config) },
-    "Picker" to { config -> DatePickerTesting(config) },
-    "Timeline" to { _ -> TimelineTesting() },
-)
+private sealed interface DemoRoute : NavKey {
+    data object List : DemoRoute
+
+    data class Case(val case: DemoCase) : DemoRoute
+}
+
+private enum class DemoCase(
+    val title: String,
+    val description: String,
+) {
+    Basis(
+        title = "Basis",
+        description = "Framework calendar without Material and with custom day slots",
+    ),
+    Pager(
+        title = "Pager",
+        description = "Paged grid with ranges provided for the visible page",
+    ),
+    Picker(
+        title = "Picker",
+        description = "Single, multiple and range date selection modes",
+    ),
+    Timeline(
+        title = "Timeline",
+        description = "Timeline section with events, modes and time selection",
+    ),
+}
 
 @Composable
 fun App(modifier: Modifier = Modifier) {
@@ -47,46 +66,115 @@ fun App(modifier: Modifier = Modifier) {
             modifier = modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background,
         ) {
-            Column(
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .fillMaxSize()
                     .windowInsetsPadding(WindowInsets.safeDrawing),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                var currentPage by remember {
-                    mutableIntStateOf(0)
+                val backStack = remember {
+                    mutableStateListOf<DemoRoute>(DemoRoute.List)
                 }
-
-                PrimaryTabRow(
-                    modifier = Modifier.align(Alignment.CenterHorizontally),
-                    selectedTabIndex = currentPage,
-                ) {
-                    testingPages.forEachIndexed { index, (title, _) ->
-                        Box(
-                            modifier = Modifier
-                                .height(40.dp)
-                                .clickable {
-                                    currentPage = index
-                                },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                modifier = Modifier.padding(horizontal = 8.dp),
-                                text = title,
-                                textAlign = TextAlign.Center,
-                            )
-                        }
-                    }
-                }
-
-                val testingPageBaseConfig = remember {
+                val baseConfig = remember {
                     defaultBaseCalendarConfig().copy(
                         contentPadding = PaddingValues(horizontal = 16.dp),
                     )
                 }
 
-                testingPages[currentPage].second(testingPageBaseConfig)
+                NavDisplay(
+                    backStack = backStack,
+                    modifier = Modifier.fillMaxSize(),
+                    onBack = { backStack.removeLastOrNull() },
+                    entryProvider = entryProvider {
+                        entry<DemoRoute.List> {
+                            DemoListScreen(
+                                onSelect = { case -> backStack.add(DemoRoute.Case(case)) },
+                            )
+                        }
+
+                        entry<DemoRoute.Case> { route ->
+                            val onBack: () -> Unit = { backStack.removeLastOrNull() }
+                            when (route.case) {
+                                DemoCase.Basis -> BasisTesting(
+                                    baseConfig = baseConfig,
+                                    onBack = onBack,
+                                )
+
+                                DemoCase.Pager -> PagerTesting(
+                                    baseConfig = baseConfig,
+                                    onBack = onBack,
+                                )
+
+                                DemoCase.Picker -> DatePickerTesting(
+                                    baseConfig = baseConfig,
+                                    onBack = onBack,
+                                )
+
+                                DemoCase.Timeline -> TimelineTesting(
+                                    onBack = onBack,
+                                )
+                            }
+                        }
+                    },
+                )
             }
+        }
+    }
+}
+
+@Composable
+private fun DemoListScreen(
+    onSelect: (DemoCase) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(16.dp),
+    ) {
+        Text(
+            text = "Epic Calendar",
+            style = MaterialTheme.typography.headlineMedium,
+        )
+        Text(
+            modifier = Modifier.padding(top = 4.dp, bottom = 16.dp),
+            text = "Choose a demo case",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            items(DemoCase.entries) { case ->
+                DemoCaseCard(
+                    case = case,
+                    onClick = { onSelect(case) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DemoCaseCard(
+    case: DemoCase,
+    onClick: () -> Unit,
+) {
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = case.title,
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Text(
+                modifier = Modifier.padding(top = 4.dp),
+                text = case.description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

@@ -16,18 +16,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import epicarchitect.calendar.base.compose.calendar.BaseCalendar
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarRanges
 import epicarchitect.calendar.base.compose.calendar.defaultBaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
-import epicarchitect.calendar.base.compose.pager.BaseCalendarPager
-import epicarchitect.calendar.base.compose.pager.state.rememberBaseCalendarPagerState
+import epicarchitect.calendar.base.defaultBaseCalendarDateRange
 import epicarchitect.calendar.base.localized
+import epicarchitect.calendar.compose.material3.EpicCalendar
 import epicarchitect.calendar.compose.material3.EpicCalendarDefaults
-import epicarchitect.calendar.compose.material3.EpicCalendarPager
-import epicarchitect.calendar.compose.material3.defaultEpicCalendarPagerDateRange
+import epicarchitect.calendar.compose.material3.EpicCalendarSelection
 
 @Preview(
-    name = "EpicCalendarPager",
+    name = "EpicCalendar pager",
     group = "Pager",
     widthDp = 360,
     heightDp = 480,
@@ -40,18 +40,18 @@ private fun EpicCalendarPagerPreview() {
             color = MaterialTheme.colorScheme.background,
         ) {
             Box(modifier = Modifier.padding(16.dp)) {
-                EpicCalendarPager(
+                EpicCalendar(
                     modifier = Modifier.fillMaxWidth(),
-                    state = rememberBaseCalendarPagerState(
+                    state = rememberBaseCalendarState(
                         dateRange = previewDateRange,
-                        calendarState = rememberBaseCalendarState(
-                            initialFocusedDate = previewFocusedDate,
-                        ),
+                        initialFocusedDate = previewFocusedDate,
                     ),
-                    today = previewToday,
-                    ranges = BaseCalendarRanges(
-                        values = previewRanges,
-                        color = MaterialTheme.colorScheme.primaryContainer,
+                    now = previewNow,
+                    selection = EpicCalendarSelection.ranges(
+                        BaseCalendarRanges(
+                            values = previewRanges,
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                        ),
                     ),
                 )
             }
@@ -60,7 +60,7 @@ private fun EpicCalendarPagerPreview() {
 }
 
 @Preview(
-    name = "EpicCalendarPager custom config",
+    name = "EpicCalendar pager custom config",
     group = "Pager",
     widthDp = 360,
     heightDp = 440,
@@ -82,19 +82,19 @@ private fun EpicCalendarPagerCustomPreview() {
             )
 
             Box(modifier = Modifier.padding(8.dp)) {
-                EpicCalendarPager(
+                EpicCalendar(
                     modifier = Modifier.fillMaxWidth(),
-                    state = rememberBaseCalendarPagerState(
+                    state = rememberBaseCalendarState(
                         dateRange = previewDateRange,
-                        calendarState = rememberBaseCalendarState(
-                            initialFocusedDate = previewFocusedDate,
-                        ),
+                        initialFocusedDate = previewFocusedDate,
                     ),
                     config = config,
-                    today = previewToday,
-                    ranges = BaseCalendarRanges(
-                        values = previewRanges,
-                        color = MaterialTheme.colorScheme.tertiaryContainer,
+                    now = previewNow,
+                    selection = EpicCalendarSelection.ranges(
+                        BaseCalendarRanges(
+                            values = previewRanges,
+                            color = MaterialTheme.colorScheme.tertiaryContainer,
+                        ),
                     ),
                 )
             }
@@ -103,7 +103,7 @@ private fun EpicCalendarPagerCustomPreview() {
 }
 
 @Preview(
-    name = "BaseCalendarPager",
+    name = "BaseCalendar pager",
     group = "Pager",
     widthDp = 360,
     heightDp = 480,
@@ -116,7 +116,7 @@ private fun BaseCalendarPagerPreview() {
             color = MaterialTheme.colorScheme.background,
         ) {
             Box(modifier = Modifier.padding(16.dp)) {
-                BaseCalendarPager(
+                BaseCalendar(
                     modifier = Modifier.fillMaxWidth(),
                     dayContent = { cell ->
                         EpicCalendarDefaults.DayContent(cell)
@@ -128,17 +128,17 @@ private fun BaseCalendarPagerPreview() {
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                     },
-                    state = rememberBaseCalendarPagerState(
+                    state = rememberBaseCalendarState(
                         dateRange = previewDateRange,
-                        calendarState = rememberBaseCalendarState(
-                            initialFocusedDate = previewFocusedDate,
-                        ),
+                        initialFocusedDate = previewFocusedDate,
                     ),
-                    today = previewToday,
-                    ranges = BaseCalendarRanges(
-                        values = previewRanges,
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                    ),
+                    now = previewNow,
+                    ranges = {
+                        BaseCalendarRanges(
+                            values = previewRanges,
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                        )
+                    },
                 )
             }
         }
@@ -159,12 +159,13 @@ private fun DefaultPagerDateRangePreview() {
             color = MaterialTheme.colorScheme.background,
         ) {
             Box(modifier = Modifier.padding(16.dp)) {
-                EpicCalendarPager(
+                EpicCalendar(
                     modifier = Modifier.fillMaxWidth(),
-                    state = rememberBaseCalendarPagerState(
-                        dateRange = remember { defaultEpicCalendarPagerDateRange(previewToday) },
+                    state = rememberBaseCalendarState(
+                        dateRange = remember { defaultBaseCalendarDateRange(previewToday) },
+                        initialFocusedDate = previewToday,
                     ),
-                    today = previewToday,
+                    now = previewNow,
                 )
             }
         }

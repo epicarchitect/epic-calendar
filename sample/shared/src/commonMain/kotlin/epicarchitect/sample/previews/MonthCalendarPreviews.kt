@@ -29,6 +29,7 @@ import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
 import epicarchitect.calendar.base.localized
 import epicarchitect.calendar.compose.material3.EpicCalendar
 import epicarchitect.calendar.compose.material3.EpicCalendarDefaults
+import epicarchitect.calendar.compose.material3.EpicCalendarSelection
 
 private const val AdjacentMonthAlpha = 0.5f
 
@@ -57,12 +58,15 @@ private fun EpicCalendarPreview() {
                 EpicCalendar(
                     modifier = Modifier.fillMaxWidth(),
                     state = rememberBaseCalendarState(
+                        dateRange = previewDateRange,
                         initialFocusedDate = previewFocusedDate,
                     ),
-                    today = previewToday,
-                    ranges = BaseCalendarRanges(
-                        values = previewRanges,
-                        color = MaterialTheme.colorScheme.primaryContainer,
+                    now = previewNow,
+                    selection = EpicCalendarSelection.ranges(
+                        BaseCalendarRanges(
+                            values = previewRanges,
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                        ),
                     ),
                 )
             }
@@ -96,13 +100,16 @@ private fun EpicCalendarCustomPreview() {
                 EpicCalendar(
                     modifier = Modifier.fillMaxWidth(),
                     state = rememberBaseCalendarState(
+                        dateRange = previewDateRange,
                         initialFocusedDate = previewFocusedDate,
                     ),
                     config = config,
-                    today = previewToday,
-                    ranges = BaseCalendarRanges(
-                        values = previewRanges,
-                        color = MaterialTheme.colorScheme.primaryContainer,
+                    now = previewNow,
+                    selection = EpicCalendarSelection.ranges(
+                        BaseCalendarRanges(
+                            values = previewRanges,
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                        ),
                     ),
                     dayContent = { cell ->
                         EpicCalendarCustomDay(cell)
@@ -166,13 +173,16 @@ private fun BaseCalendarPreview() {
                         )
                     },
                     state = rememberBaseCalendarState(
+                        dateRange = previewDateRange,
                         initialFocusedDate = previewFocusedDate,
                     ),
-                    today = previewToday,
-                    ranges = BaseCalendarRanges(
-                        values = previewRanges,
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                    ),
+                    now = previewNow,
+                    ranges = {
+                        BaseCalendarRanges(
+                            values = previewRanges,
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                        )
+                    },
                 )
             }
         }
@@ -216,14 +226,17 @@ private fun BaseCalendarVariableRowsPreview() {
                         )
                     },
                     state = rememberBaseCalendarState(
+                        dateRange = previewDateRange,
                         initialFocusedDate = previewFocusedDate,
                     ),
                     config = config,
-                    today = previewToday,
-                    ranges = BaseCalendarRanges(
-                        values = previewRanges,
-                        color = MaterialTheme.colorScheme.tertiaryContainer,
-                    ),
+                    now = previewNow,
+                    ranges = {
+                        BaseCalendarRanges(
+                            values = previewRanges,
+                            color = MaterialTheme.colorScheme.tertiaryContainer,
+                        )
+                    },
                 )
             }
         }

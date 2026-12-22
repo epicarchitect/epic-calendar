@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -28,10 +27,11 @@ import epicarchitect.calendar.base.compose.calendar.BaseCalendarState
 import epicarchitect.calendar.base.compose.calendar.defaultBaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
+import epicarchitect.calendar.base.defaultBaseCalendarDateRange
 import epicarchitect.calendar.base.localized
 import epicarchitect.sample.Button
+import epicarchitect.sample.SelectableOption
 import epicarchitect.sample.Switch
-import epicarchitect.sample.TestingSection
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -53,87 +53,71 @@ fun MonthCalendarConfigControls(
     calendarState: BaseCalendarState,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier) {
-        TestingSection(
-            title = "displayOutsideDays: ${config.displayOutsideDays}",
-        ) {
-            Switch(
-                onChange = {
-                    onConfigChange(config.copy(displayOutsideDays = it))
-                },
-                checked = config.displayOutsideDays,
-                text = "displayOutsideDays",
-            )
-        }
-
-        TestingSection(
-            title = "fixedSixWeekGrid: ${config.fixedSixWeekGrid}",
-        ) {
-            Switch(
-                onChange = {
-                    onConfigChange(config.copy(fixedSixWeekGrid = it))
-                },
-                checked = config.fixedSixWeekGrid,
-                text = "fixedSixWeekGrid",
-            )
-        }
-
-        TestingSection(
-            title = "displayDaysOfWeek: ${config.displayDaysOfWeek}",
-        ) {
-            Switch(
-                onChange = {
-                    onConfigChange(config.copy(displayDaysOfWeek = it))
-                },
-                checked = config.displayDaysOfWeek,
-                text = "displayDaysOfWeek",
-            )
-        }
-
-        FirstDayOfWeekControl(
-            calendarState = calendarState,
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Switch(
+            onChange = { onConfigChange(config.copy(displayOutsideDays = it)) },
+            checked = config.displayOutsideDays,
+            text = "displayOutsideDays",
         )
+
+        Switch(
+            onChange = { onConfigChange(config.copy(fixedSixWeekGrid = it)) },
+            checked = config.fixedSixWeekGrid,
+            text = "fixedSixWeekGrid",
+        )
+
+        Switch(
+            onChange = { onConfigChange(config.copy(displayDaysOfWeek = it)) },
+            checked = config.displayDaysOfWeek,
+            text = "displayDaysOfWeek",
+        )
+
+        FirstDayOfWeekControl(calendarState = calendarState)
 
         DayShapeControl(
             config = config,
             onConfigChange = onConfigChange,
         )
 
-        TestingSection(
-            title = "rowsSpacerHeight: ${config.rowsSpacerHeight}",
-        ) {
-            Slider(
-                value = config.rowsSpacerHeight.value,
-                onValueChange = {
-                    onConfigChange(config.copy(rowsSpacerHeight = it.dp))
-                },
-                valueRange = 0f..100f,
-            )
-        }
+        SliderControl(
+            label = "rowsSpacerHeight: ${config.rowsSpacerHeight}",
+            value = config.rowsSpacerHeight.value,
+            onValueChange = { onConfigChange(config.copy(rowsSpacerHeight = it.dp)) },
+        )
 
-        TestingSection(
-            title = "dayViewHeight: ${config.dayViewHeight}",
-        ) {
-            Slider(
-                value = config.dayViewHeight.value,
-                onValueChange = {
-                    onConfigChange(config.copy(dayViewHeight = it.dp))
-                },
-                valueRange = 0f..100f,
-            )
-        }
+        SliderControl(
+            label = "dayViewHeight: ${config.dayViewHeight}",
+            value = config.dayViewHeight.value,
+            onValueChange = { onConfigChange(config.copy(dayViewHeight = it.dp)) },
+        )
 
-        TestingSection(
-            title = "dayOfWeekViewHeight: ${config.dayOfWeekViewHeight}",
-        ) {
-            Slider(
-                value = config.dayOfWeekViewHeight.value,
-                onValueChange = {
-                    onConfigChange(config.copy(dayOfWeekViewHeight = it.dp))
-                },
-                valueRange = 0f..100f,
-            )
-        }
+        SliderControl(
+            label = "dayOfWeekViewHeight: ${config.dayOfWeekViewHeight}",
+            value = config.dayOfWeekViewHeight.value,
+            onValueChange = { onConfigChange(config.copy(dayOfWeekViewHeight = it.dp)) },
+        )
+    }
+}
+
+@Composable
+private fun SliderControl(
+    label: String,
+    value: Float,
+    onValueChange: (Float) -> Unit,
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+        )
+        Slider(
+            value = value,
+            onValueChange = onValueChange,
+            valueRange = 0f..100f,
+        )
     }
 }
 
@@ -142,45 +126,16 @@ private fun FirstDayOfWeekControl(calendarState: BaseCalendarState) {
     val firstDayOfWeek = calendarState.firstDayOfWeek
     val locale = LocalLocale.current
 
-    TestingSection(
-        title = "firstDayOfWeek: $firstDayOfWeek",
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            DayOfWeek.entries.forEach { dayOfWeek ->
-                val isSelected = dayOfWeek == firstDayOfWeek
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(36.dp)
-                        .clip(CircleShape)
-                        .background(
-                            if (isSelected) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f)
-                            },
-                        )
-                        .clickable {
-                            calendarState.firstDayOfWeek = dayOfWeek
-                        },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = dayOfWeek.localized(locale),
-                        color = if (isSelected) {
-                            MaterialTheme.colorScheme.onPrimary
-                        } else {
-                            MaterialTheme.colorScheme.onSecondary
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                    )
-                }
-            }
-        }
+    Text(
+        text = "firstDayOfWeek",
+        style = MaterialTheme.typography.labelMedium,
+    )
+    DayOfWeek.entries.forEach { dayOfWeek ->
+        SelectableOption(
+            text = dayOfWeek.localized(locale),
+            selected = dayOfWeek == firstDayOfWeek,
+            onClick = { calendarState.firstDayOfWeek = dayOfWeek },
+        )
     }
 }
 
@@ -189,16 +144,13 @@ private fun DayShapeControl(
     config: BaseCalendarConfig,
     onConfigChange: (BaseCalendarConfig) -> Unit,
 ) {
-    TestingSection(
-        title = "dayShape: ${
-            when (config.dayShape) {
-                testShapes[0] -> "RoundedCorner(16.dp)"
-                testShapes[1] -> "Circle"
-                else -> "CutCorner(8.dp)"
-            }
-        }",
-    ) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = "dayShape",
+            style = MaterialTheme.typography.labelMedium,
+        )
         Row(
+            modifier = Modifier.padding(top = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -213,7 +165,8 @@ private fun DayShapeControl(
                             } else {
                                 MaterialTheme.colorScheme.secondary.copy(alpha = 0.5f)
                             },
-                        ).clickable {
+                        )
+                        .clickable {
                             onConfigChange(config.copy(dayShape = shape))
                         },
                 )
@@ -227,54 +180,54 @@ fun MonthCalendarStateControls(
     state: BaseCalendarState,
     modifier: Modifier = Modifier,
 ) {
-    TestingSection(
+    Column(
         modifier = modifier,
-        title = "month: " + state.focusedDate.yearMonth.year.toString() + " " + state.focusedDate.yearMonth.month.name,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Button(
-                onClick = {
-                    state.focusedDate = state.focusedDate.minus(
-                        value = 1,
-                        unit = DateTimeUnit.MONTH,
-                    )
-                },
-                text = "-1 month",
-            )
-
-            Button(
-                onClick = {
-                    state.focusedDate = state.focusedDate.plus(
-                        value = 1,
-                        unit = DateTimeUnit.MONTH,
-                    )
-                },
-                text = "+1 month",
-            )
-
-            Button(
-                onClick = {
-                    state.focusedDate = state.focusedDate.minus(
-                        value = 1,
-                        unit = DateTimeUnit.YEAR,
-                    )
-                },
-                text = "-1 year",
-            )
-
-            Button(
-                onClick = {
-                    state.focusedDate = state.focusedDate.plus(
-                        value = 1,
-                        unit = DateTimeUnit.YEAR,
-                    )
-                },
-                text = "+1 year",
-            )
-        }
+        Text(
+            text = "month: ${state.focusedDate.yearMonth.year} ${state.focusedDate.yearMonth.month.name}",
+            style = MaterialTheme.typography.labelMedium,
+        )
+        Button(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = {
+                state.focusedDate = state.focusedDate.minus(
+                    value = 1,
+                    unit = DateTimeUnit.MONTH,
+                )
+            },
+            text = "-1 month",
+        )
+        Button(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = {
+                state.focusedDate = state.focusedDate.plus(
+                    value = 1,
+                    unit = DateTimeUnit.MONTH,
+                )
+            },
+            text = "+1 month",
+        )
+        Button(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = {
+                state.focusedDate = state.focusedDate.minus(
+                    value = 1,
+                    unit = DateTimeUnit.YEAR,
+                )
+            },
+            text = "-1 year",
+        )
+        Button(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = {
+                state.focusedDate = state.focusedDate.plus(
+                    value = 1,
+                    unit = DateTimeUnit.YEAR,
+                )
+            },
+            text = "+1 year",
+        )
     }
 }
 
@@ -283,45 +236,46 @@ fun CalendarModeControls(
     state: BaseCalendarState,
     modifier: Modifier = Modifier,
 ) {
-    TestingSection(
+    Column(
         modifier = modifier,
-        title = "mode: ${state.mode}",
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Button(
-                onClick = { state.mode = EpicCalendarMode.Month },
-                text = "Month",
-            )
-            Button(
-                onClick = { state.mode = EpicCalendarMode.Weeks(2) },
-                text = "2 weeks",
-            )
-            Button(
-                onClick = { state.mode = EpicCalendarMode.Weeks(1) },
-                text = "Week",
-            )
-            Button(
-                onClick = { state.mode = EpicCalendarMode.Days(3) },
-                text = "3 days",
-            )
-            Button(
-                onClick = { state.mode = EpicCalendarMode.Days(1) },
-                text = "Day",
+        EpicCalendarModeOptions.forEach { mode ->
+            SelectableOption(
+                text = modeLabel(mode),
+                selected = state.mode == mode,
+                onClick = { state.mode = mode },
             )
         }
     }
+}
+
+private val EpicCalendarModeOptions = listOf(
+    EpicCalendarMode.Month,
+    EpicCalendarMode.Weeks(2),
+    EpicCalendarMode.Weeks(1),
+    EpicCalendarMode.Days(3),
+    EpicCalendarMode.Days(1),
+)
+
+private fun modeLabel(mode: EpicCalendarMode): String = when (mode) {
+    EpicCalendarMode.Month -> "Month"
+    is EpicCalendarMode.Weeks -> if (mode.count == 1) "Week" else "${mode.count} weeks"
+    is EpicCalendarMode.Days -> if (mode.count == 1) "Day" else "${mode.count} days"
 }
 
 @Preview
 @Composable
 private fun MonthCalendarControlsPreview() {
     MaterialTheme {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            val focusedDate = LocalDate(year = 2026, month = Month.DECEMBER, day = 20)
             val calendarState = rememberBaseCalendarState(
-                initialFocusedDate = LocalDate(year = 2026, month = Month.DECEMBER, day = 20),
+                dateRange = defaultBaseCalendarDateRange(focusedDate),
+                initialFocusedDate = focusedDate,
             )
             MonthCalendarStateControls(
                 state = calendarState,
