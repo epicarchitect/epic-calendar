@@ -49,6 +49,8 @@ standard-library:
     active: false
 
 style:
+  MagicNumber:
+    active: false
   UnnecessaryFullyQualifiedName:
     active: true
   UnusedPrivateFunction:
