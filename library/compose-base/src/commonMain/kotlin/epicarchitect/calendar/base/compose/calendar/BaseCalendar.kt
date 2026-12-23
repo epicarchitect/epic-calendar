@@ -4,6 +4,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
@@ -17,6 +18,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import epicarchitect.calendar.base.BaseCalendarZoom
 import epicarchitect.calendar.base.EpicCalendarPage
 import epicarchitect.calendar.base.localDateTimeBySystem
@@ -122,6 +124,7 @@ private fun BaseCalendarPageContent(
     now: () -> LocalDateTime,
 ) {
     val timelineSection = timeline?.takeIf { state.mode.supportsTimeline }
+    val layoutDirection = LocalLayoutDirection.current
 
     Column(modifier = Modifier.fillMaxSize()) {
         Row(modifier = Modifier.fillMaxWidth()) {
@@ -149,7 +152,11 @@ private fun BaseCalendarPageContent(
                 showDayHeader = false,
                 modifier = Modifier
                     .weight(1f)
-                    .fillMaxWidth(),
+                    .fillMaxWidth()
+                    .absolutePadding(
+                        left = config.contentPadding.calculateLeftPadding(layoutDirection),
+                        right = config.contentPadding.calculateRightPadding(layoutDirection),
+                    ),
             )
         }
     }

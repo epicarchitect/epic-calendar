@@ -24,7 +24,9 @@ import androidx.compose.ui.unit.dp
 import epicarchitect.calendar.base.EpicCalendarMode
 import epicarchitect.calendar.base.TimelineEvent
 import epicarchitect.calendar.base.TimelineEventSegment
+import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.BaseTimeSelectionState
+import epicarchitect.calendar.base.compose.calendar.defaultBaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.defaultBaseTimelineConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
 import epicarchitect.calendar.base.defaultBaseCalendarZoom
@@ -48,6 +50,7 @@ import kotlinx.datetime.plus
 
 @Composable
 fun TimelineTesting(
+    baseConfig: BaseCalendarConfig,
     modifier: Modifier = Modifier,
     onBack: () -> Unit = {},
 ) {
@@ -138,6 +141,7 @@ fun TimelineTesting(
                 state = state,
                 now = now,
                 zoom = zoom,
+                config = baseConfig,
                 timeline = timeline,
             )
         }
@@ -336,7 +340,9 @@ private fun timelineEvents(today: LocalDate): List<EpicTimelineEvent> {
 private fun TimelineTestingPreview() {
     MaterialTheme {
         Surface {
-            TimelineTesting()
+            TimelineTesting(
+                baseConfig = remember { defaultBaseCalendarConfig() },
+            )
         }
     }
 }

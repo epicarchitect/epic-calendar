@@ -110,6 +110,7 @@ fun App(modifier: Modifier = Modifier) {
                                 )
 
                                 DemoCase.Timeline -> TimelineTesting(
+                                    baseConfig = baseConfig,
                                     onBack = onBack,
                                 )
                             }
