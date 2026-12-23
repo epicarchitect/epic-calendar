@@ -111,4 +111,30 @@ class SingleDatePickerStateTest {
         assertEquals(emptyList(), state.selectionRanges)
         assertFalse(state.selectionRanges.any { blocked in it })
     }
+
+    @Test
+    fun programmaticSelectionRejectsNotSelectableDate() {
+        val blocked = LocalDate(2026, 10, 1)
+        val selectableDates = object : SelectableDates {
+            override fun isSelectableDate(date: LocalDate) = date != blocked
+        }
+
+        assertFailsWith<IllegalArgumentException> {
+            SingleDatePickerState(
+                selectedDate = blocked,
+                selectableDates = selectableDates,
+                dateRange = null,
+            )
+        }
+
+        val state = SingleDatePickerState(
+            selectedDate = null,
+            selectableDates = selectableDates,
+            dateRange = null,
+        )
+        assertFailsWith<IllegalArgumentException> {
+            state.selectedDate = blocked
+        }
+        assertNull(state.selectedDate)
+    }
 }

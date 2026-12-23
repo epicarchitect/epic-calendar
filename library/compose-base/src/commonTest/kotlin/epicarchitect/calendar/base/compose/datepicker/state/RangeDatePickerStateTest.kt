@@ -219,4 +219,37 @@ class RangeDatePickerStateTest {
         assertNull(state.selectedEndDate)
         assertFalse(state.selectionRanges.any { blocked in it })
     }
+
+    @Test
+    fun programmaticSelectionRejectsNotSelectableDates() {
+        val blocked = LocalDate(2026, 10, 5)
+        val selectable = LocalDate(2026, 10, 10)
+        val selectableDates = object : SelectableDates {
+            override fun isSelectableDate(date: LocalDate) = date != blocked
+        }
+
+        assertFailsWith<IllegalArgumentException> {
+            RangeDatePickerState(
+                selectedStartDate = blocked,
+                selectedEndDate = null,
+                selectableDates = selectableDates,
+                dateRange = null,
+            )
+        }
+
+        val state = RangeDatePickerState(
+            selectedStartDate = null,
+            selectedEndDate = null,
+            selectableDates = selectableDates,
+            dateRange = null,
+        )
+        assertFailsWith<IllegalArgumentException> {
+            state.setSelection(startDate = blocked, endDate = selectable)
+        }
+        assertFailsWith<IllegalArgumentException> {
+            state.setSelection(startDate = selectable, endDate = blocked)
+        }
+        assertNull(state.selectedStartDate)
+        assertNull(state.selectedEndDate)
+    }
 }

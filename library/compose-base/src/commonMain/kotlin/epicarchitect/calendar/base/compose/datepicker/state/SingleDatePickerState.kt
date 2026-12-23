@@ -21,13 +21,7 @@ class SingleDatePickerState(
     selectableDates = selectableDates,
     dateRange = dateRange,
 ) {
-    private var _selectedDate by mutableStateOf(selectedDate)
-
-    init {
-        require(selectedDate == null || isDateInRange(selectedDate)) {
-            "selectedDate must be in dateRange"
-        }
-    }
+    private var _selectedDate by mutableStateOf<LocalDate?>(null)
 
     var selectedDate: LocalDate?
         get() = _selectedDate
@@ -35,8 +29,15 @@ class SingleDatePickerState(
             require(value == null || isDateInRange(value)) {
                 "selectedDate must be in dateRange"
             }
+            require(value == null || selectableDates.isSelectableDate(value)) {
+                "selectedDate must be selectable"
+            }
             _selectedDate = value
         }
+
+    init {
+        this.selectedDate = selectedDate
+    }
 
     override val selectionRanges by derivedStateOf {
         this.selectedDate?.let { listOf(it..it) }.orEmpty()

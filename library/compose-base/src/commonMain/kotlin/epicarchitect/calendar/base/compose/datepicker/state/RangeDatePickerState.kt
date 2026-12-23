@@ -109,6 +109,12 @@ class RangeDatePickerState(
         require(endDate == null || isDateInRange(endDate)) {
             "endDate must be in dateRange"
         }
+        require(startDate == null || selectableDates.isSelectableDate(startDate)) {
+            "startDate must be selectable"
+        }
+        require(endDate == null || selectableDates.isSelectableDate(endDate)) {
+            "endDate must be selectable"
+        }
 
         _selectedStartDate = startDate
         _selectedEndDate = endDate

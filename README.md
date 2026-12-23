@@ -448,7 +448,10 @@ Each state stores its own selection type and exposes `selectionRanges` for rende
 be changed through `selectedDate` (single), `selectedDates` (multiple), or
 `setSelection(startDate, endDate)` (range). `MultipleDatePickerState` with `maxSize = null` has no
 limit; with a limit, it keeps the latest dates when the limit is reached. `RangeDatePickerState`
-validates that `startDate <= endDate`. Changing the display does not reset selection.
+validates that `startDate <= endDate`. Programmatic values are validated the same way as clicks:
+dates must be in `dateRange` and selectable, `selectedDates` must be unique and sorted, otherwise
+`IllegalArgumentException` is thrown and the selection stays unchanged. Changing the display does
+not reset selection.
 
 For the framework, selection is composed explicitly with `BaseCalendar`: pass
 `pickerState.selectionRanges` through the `ranges` lambda and use `pickerState::toggleDateSelection`
@@ -471,7 +474,8 @@ EpicCalendar(
 ```
 
 Non-selectable dates are rendered semi-transparent by the Material 3 defaults, and clicks on them
-are ignored by the picker states.
+are ignored by the picker states. Programmatic selection setters reject non-selectable dates with
+`IllegalArgumentException`.
 
 ### Ranges selection
 

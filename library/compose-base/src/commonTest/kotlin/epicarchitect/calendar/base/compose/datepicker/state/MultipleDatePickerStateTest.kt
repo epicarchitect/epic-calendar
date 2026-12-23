@@ -163,4 +163,69 @@ class MultipleDatePickerStateTest {
         assertEquals(emptyList(), state.selectedDates)
         assertFalse(state.selectionRanges.any { blocked in it })
     }
+
+    @Test
+    fun programmaticSelectionRejectsNotSelectableDates() {
+        val blocked = LocalDate(2026, 10, 1)
+        val selectableDates = object : SelectableDates {
+            override fun isSelectableDate(date: LocalDate) = date != blocked
+        }
+
+        assertFailsWith<IllegalArgumentException> {
+            MultipleDatePickerState(
+                selectedDates = listOf(blocked),
+                maxSize = null,
+                selectableDates = selectableDates,
+                dateRange = null,
+            )
+        }
+
+        val state = MultipleDatePickerState(
+            selectedDates = emptyList(),
+            maxSize = null,
+            selectableDates = selectableDates,
+            dateRange = null,
+        )
+        assertFailsWith<IllegalArgumentException> {
+            state.selectedDates = listOf(blocked)
+        }
+        assertEquals(emptyList(), state.selectedDates)
+    }
+
+    @Test
+    fun programmaticSelectionRejectsDuplicatesAndUnsortedDates() {
+        val first = LocalDate(2026, 10, 1)
+        val second = LocalDate(2026, 10, 2)
+        val state = MultipleDatePickerState(
+            selectedDates = emptyList(),
+            maxSize = null,
+            selectableDates = SelectableDates.All,
+            dateRange = null,
+        )
+
+        assertFailsWith<IllegalArgumentException> {
+            state.selectedDates = listOf(first, first)
+        }
+        assertFailsWith<IllegalArgumentException> {
+            state.selectedDates = listOf(second, first)
+        }
+        assertEquals(emptyList(), state.selectedDates)
+    }
+
+    @Test
+    fun toggleKeepsSelectionSorted() {
+        val first = LocalDate(2026, 10, 1)
+        val second = LocalDate(2026, 10, 2)
+        val state = MultipleDatePickerState(
+            selectedDates = emptyList(),
+            maxSize = null,
+            selectableDates = SelectableDates.All,
+            dateRange = null,
+        )
+
+        state.toggleDateSelection(second)
+        state.toggleDateSelection(first)
+
+        assertEquals(listOf(first, second), state.selectedDates)
+    }
 }

@@ -20,25 +20,33 @@ class MultipleDatePickerState(
     selectableDates = selectableDates,
     dateRange = dateRange,
 ) {
-    init {
-        require(maxSize == null || maxSize >= 1) {
-            "maxSize must be null or >= 1, but was $maxSize"
-        }
-        require(selectedDates.all(::isDateInRange)) {
-            "selectedDates must be in dateRange"
-        }
-    }
-
-    private var _selectedDates by mutableStateOf(selectedDates.limitToMaxSize())
+    private var _selectedDates by mutableStateOf<List<LocalDate>>(emptyList())
 
     var selectedDates: List<LocalDate>
         get() = _selectedDates
         set(value) {
-            require(value.all(::isDateInRange)) {
+            val limited = value.limitToMaxSize()
+            require(limited.all(::isDateInRange)) {
                 "selectedDates must be in dateRange"
             }
-            _selectedDates = value.limitToMaxSize()
+            require(limited.all { selectableDates.isSelectableDate(it) }) {
+                "selectedDates must be selectable"
+            }
+            require(limited.distinct().size == limited.size) {
+                "selectedDates must not contain duplicates"
+            }
+            require(limited == limited.sorted()) {
+                "selectedDates must be sorted"
+            }
+            _selectedDates = limited
         }
+
+    init {
+        require(maxSize == null || maxSize >= 1) {
+            "maxSize must be null or >= 1, but was $maxSize"
+        }
+        this.selectedDates = selectedDates
+    }
 
     override val selectionRanges by derivedStateOf {
         this.selectedDates.map { it..it }
@@ -50,7 +58,7 @@ class MultipleDatePickerState(
         selectedDates = if (date in selectedDates) {
             selectedDates - date
         } else {
-            selectedDates + date
+            (selectedDates + date).sorted()
         }
     }
 
