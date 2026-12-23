@@ -185,7 +185,7 @@ fun rememberEpicCalendarTimeline(
         events(dateRange).map { epicEvent ->
             TimelineEventItem(
                 event = epicEvent.event,
-                key = epicEvent.event,
+                key = epicEvent.key,
                 content = { segment ->
                     eventContent(segment, epicEvent.item)
                 },

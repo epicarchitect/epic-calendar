@@ -26,16 +26,7 @@ class TimelineEventItem(
     val event: TimelineEvent,
     val key: Any,
     val content: TimelineEventItemContent,
-) {
-    constructor(
-        event: TimelineEvent,
-        content: TimelineEventItemContent,
-    ) : this(
-        event = event,
-        key = event,
-        content = content,
-    )
-}
+)
 
 @Suppress("LongParameterList")
 @Stable

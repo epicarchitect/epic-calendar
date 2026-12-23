@@ -92,7 +92,7 @@ fun TimelineTesting(
             TimelineEventContent(
                 segment = segment,
                 item = item,
-                onEventClick = { selectedEvent = it },
+                onEventClick = { selectedEvent = events[segment.eventIndex] },
             )
         },
     )
@@ -169,18 +169,13 @@ private fun rememberTickingNow(): State<LocalDateTime> {
 private fun TimelineEventContent(
     segment: TimelineEventSegment,
     item: EpicTimelineItem,
-    onEventClick: (EpicTimelineEvent) -> Unit,
+    onEventClick: () -> Unit,
 ) {
     EpicTimelineDefaults.EventContent(
         segment = segment,
         item = item,
         modifier = Modifier.clickable {
-            onEventClick(
-                EpicTimelineEvent(
-                    event = segment.event,
-                    item = item,
-                ),
-            )
+            onEventClick()
         },
     )
 }
@@ -264,6 +259,7 @@ private fun timelineEvents(today: LocalDate): List<EpicTimelineEvent> {
                 endExclusive = LocalDateTime(date = tomorrow, time = LocalTime(hour = Midnight, minute = ZeroMinute)),
                 isAllDay = true,
             ),
+            key = "sprint-day",
             item = EpicTimelineItem(title = "Sprint day", subtitle = null),
         ),
         EpicTimelineEvent(
@@ -275,6 +271,7 @@ private fun timelineEvents(today: LocalDate): List<EpicTimelineEvent> {
                 ),
                 isAllDay = true,
             ),
+            key = "conference",
             item = EpicTimelineItem(title = "Conference", subtitle = "Day 1"),
         ),
         EpicTimelineEvent(
@@ -283,6 +280,7 @@ private fun timelineEvents(today: LocalDate): List<EpicTimelineEvent> {
                 endExclusive = LocalDateTime(date = today, time = LocalTime(hour = Hour10, minute = Minute30)),
                 isAllDay = false,
             ),
+            key = "deep-work",
             item = EpicTimelineItem(title = "Deep work", subtitle = "Focus"),
         ),
         EpicTimelineEvent(
@@ -291,6 +289,7 @@ private fun timelineEvents(today: LocalDate): List<EpicTimelineEvent> {
                 endExclusive = LocalDateTime(date = today, time = LocalTime(hour = Hour11, minute = ZeroMinute)),
                 isAllDay = false,
             ),
+            key = "design-review",
             item = EpicTimelineItem(title = "Design review", subtitle = null),
         ),
         EpicTimelineEvent(
@@ -299,6 +298,7 @@ private fun timelineEvents(today: LocalDate): List<EpicTimelineEvent> {
                 endExclusive = LocalDateTime(date = today, time = LocalTime(hour = Hour14, minute = ZeroMinute)),
                 isAllDay = false,
             ),
+            key = "gym",
             item = EpicTimelineItem(title = "Gym", subtitle = null),
         ),
         EpicTimelineEvent(
@@ -307,6 +307,7 @@ private fun timelineEvents(today: LocalDate): List<EpicTimelineEvent> {
                 endExclusive = LocalDateTime(date = tomorrow, time = LocalTime(hour = Hour1, minute = ZeroMinute)),
                 isAllDay = false,
             ),
+            key = "night-release",
             item = EpicTimelineItem(title = "Night release", subtitle = "On-call"),
         ),
         EpicTimelineEvent(
@@ -315,6 +316,7 @@ private fun timelineEvents(today: LocalDate): List<EpicTimelineEvent> {
                 endExclusive = LocalDateTime(date = tomorrow, time = LocalTime(hour = Hour11, minute = ZeroMinute)),
                 isAllDay = false,
             ),
+            key = "planning",
             item = EpicTimelineItem(title = "Planning", subtitle = null),
         ),
         EpicTimelineEvent(
@@ -323,6 +325,7 @@ private fun timelineEvents(today: LocalDate): List<EpicTimelineEvent> {
                 endExclusive = LocalDateTime(date = nextWeek, time = LocalTime(hour = Hour17, minute = ZeroMinute)),
                 isAllDay = false,
             ),
+            key = "retrospective",
             item = EpicTimelineItem(title = "Retrospective", subtitle = null),
         ),
     )
