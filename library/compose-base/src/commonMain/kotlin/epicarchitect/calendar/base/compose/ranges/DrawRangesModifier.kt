@@ -52,6 +52,8 @@ internal fun Modifier.drawBaseRanges(
                         color = color,
                         itemSize = itemSize,
                         rowsSpacerHeightPx = rowsSpacerHeightPx,
+                        columnCount = columnCount,
+                        layoutDirection = layoutDirection,
                         itemShapeOutline = itemShapeOutline,
                     )
                 }
