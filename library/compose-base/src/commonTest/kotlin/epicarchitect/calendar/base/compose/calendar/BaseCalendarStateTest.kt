@@ -30,6 +30,46 @@ class BaseCalendarStateTest {
     }
 
     @Test
+    fun focusedDateRejectsDateOutsideDateRange() {
+        val state = calendarState(
+            dateRange = LocalDate(2026, 1, 1)..LocalDate(2026, 12, 31),
+            focusedDate = LocalDate(2026, 10, 15),
+            firstDayOfWeek = DayOfWeek.MONDAY,
+            initialMode = EpicCalendarMode.Month,
+        )
+
+        assertFailsWith<IllegalArgumentException> {
+            state.focusedDate = LocalDate(2025, 12, 31)
+        }
+        assertFailsWith<IllegalArgumentException> {
+            state.focusedDate = LocalDate(2027, 1, 1)
+        }
+        assertEquals(LocalDate(2026, 10, 15), state.focusedDate)
+    }
+
+    @Test
+    fun focusedDateIsClampedWhenOutsideDateRange() {
+        val dateRange = LocalDate(2026, 1, 1)..LocalDate(2026, 12, 31)
+        val mapping = EpicCalendarPageMapping(
+            dateRange = dateRange,
+            mode = EpicCalendarMode.Month,
+            firstDayOfWeek = DayOfWeek.MONDAY,
+        )
+        val state = BaseCalendarState(
+            dateRange = dateRange,
+            core = BaseCalendarCoreState(
+                initialFocusedDate = LocalDate(2027, 1, 1),
+                firstDayOfWeek = DayOfWeek.MONDAY,
+                mode = EpicCalendarMode.Month,
+            ),
+            mapping = mapping,
+            pagerState = PagerState(pageCount = { mapping.pageCount }),
+        )
+
+        assertEquals(LocalDate(2026, 12, 31), state.focusedDate)
+    }
+
+    @Test
     fun firstDayOfWeekIsMutable() {
         val state = calendarState(
             dateRange = LocalDate(2026, 1, 1)..LocalDate(2026, 12, 31),

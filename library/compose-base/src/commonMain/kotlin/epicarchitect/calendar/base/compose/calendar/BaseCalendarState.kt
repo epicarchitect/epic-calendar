@@ -4,6 +4,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -34,8 +35,11 @@ class BaseCalendarState internal constructor(
     val pagerState: PagerState,
 ) {
     var focusedDate: LocalDate
-        get() = core.focusedDate
+        get() = core.focusedDate.coerceIn(dateRange)
         set(value) {
+            require(value in dateRange) {
+                "focusedDate must be in dateRange"
+            }
             core.focusedDate = value
         }
 
@@ -76,7 +80,9 @@ class BaseCalendarState internal constructor(
     }
 
     internal suspend fun syncPageToFocusedDate(animate: Boolean) {
-        val targetIndex = mapping.indexOf(focusedDate) ?: return
+        val targetIndex = requireNotNull(mapping.indexOf(focusedDate)) {
+            "focusedDate must be in dateRange"
+        }
         if (targetIndex == pagerState.currentPage || targetIndex == pagerState.settledPage) return
 
         if (animate) {
@@ -88,8 +94,10 @@ class BaseCalendarState internal constructor(
 
     internal fun syncFocusedDate(settledPage: Int) {
         if (settledPage in 0 until mapping.pageCount) {
-            val focusedPageIndex = mapping.indexOf(focusedDate)
-            if (focusedPageIndex != null && focusedPageIndex != settledPage) {
+            val focusedPageIndex = requireNotNull(mapping.indexOf(focusedDate)) {
+                "focusedDate must be in dateRange"
+            }
+            if (focusedPageIndex != settledPage) {
                 focusedDate = mapping.focusedDateForPageMove(
                     focusedDate = focusedDate,
                     fromPageIndex = focusedPageIndex,
@@ -124,15 +132,23 @@ fun rememberBaseCalendarState(
     initialMode: EpicCalendarMode = EpicCalendarMode.Month,
 ): BaseCalendarState {
     val core = rememberSaveable(saver = BaseCalendarCoreStateSaver) {
+        require(initialFocusedDate in dateRange) {
+            "initialFocusedDate must be in dateRange"
+        }
         BaseCalendarCoreState(
             initialFocusedDate = initialFocusedDate,
             firstDayOfWeek = firstDayOfWeek,
             mode = initialMode,
         )
     }
-    val focusedDate = core.focusedDate
+    val focusedDate = core.focusedDate.coerceIn(dateRange)
     val currentFirstDayOfWeek = core.firstDayOfWeek
     val currentMode = core.mode
+    SideEffect {
+        if (core.focusedDate != focusedDate) {
+            core.focusedDate = focusedDate
+        }
+    }
     val mapping = remember(dateRange, currentMode, currentFirstDayOfWeek) {
         EpicCalendarPageMapping(
             dateRange = dateRange,
