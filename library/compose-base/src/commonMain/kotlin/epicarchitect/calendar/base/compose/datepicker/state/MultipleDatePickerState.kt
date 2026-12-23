@@ -20,6 +20,16 @@ class MultipleDatePickerState(
     selectableDates = selectableDates,
     dateRange = dateRange,
 ) {
+    constructor(
+        selectedDates: List<LocalDate>,
+        maxSize: Int?,
+        selectableDates: SelectableDates,
+    ) : this(
+        selectedDates = selectedDates,
+        maxSize = maxSize,
+        selectableDates = selectableDates,
+        dateRange = null,
+    )
     private var _selectedDates by mutableStateOf<List<LocalDate>>(emptyList())
 
     var selectedDates: List<LocalDate>
@@ -53,13 +63,16 @@ class MultipleDatePickerState(
     }
 
     override fun toggleDateSelection(date: LocalDate) {
-        if (!isDateInRange(date) || !selectableDates.isSelectableDate(date)) return
-
-        selectedDates = if (date in selectedDates) {
-            selectedDates - date
-        } else {
-            (selectedDates + date).sorted()
+        if (!isDateInRange(date)) return
+        selectedDates = when {
+            date in selectedDates -> selectedDates - date
+            selectableDates.isSelectableDate(date) -> (selectedDates + date).sorted()
+            else -> selectedDates
         }
+    }
+
+    override fun onSelectableDatesChanged() {
+        _selectedDates = _selectedDates.filter { selectableDates.isSelectableDate(it) }
     }
 
     private fun List<LocalDate>.limitToMaxSize(): List<LocalDate> = if (maxSize == null) this else takeLast(maxSize)
@@ -93,12 +106,21 @@ internal fun multipleDatePickerStateSaver(
 ): Saver<MultipleDatePickerState, String> = Saver(
     save = { state -> state.selectedDates.joinToString(separator = MultipleDatesSeparator) },
     restore = { saved ->
+        val dates = if (saved.isEmpty()) {
+            emptyList()
+        } else {
+            saved.split(MultipleDatesSeparator).map { LocalDate.parse(it) }
+        }
+        val validDates = dates
+            .filter { date ->
+                (dateRange == null || date in dateRange) &&
+                    selectableDates.isSelectableDate(date)
+            }
+            .distinct()
+            .sorted()
+            .let { if (maxSize == null) it else it.takeLast(maxSize) }
         MultipleDatePickerState(
-            selectedDates = if (saved.isEmpty()) {
-                emptyList()
-            } else {
-                saved.split(MultipleDatesSeparator).map { LocalDate.parse(it) }
-            },
+            selectedDates = validDates,
             maxSize = maxSize,
             selectableDates = selectableDates,
             dateRange = dateRange,

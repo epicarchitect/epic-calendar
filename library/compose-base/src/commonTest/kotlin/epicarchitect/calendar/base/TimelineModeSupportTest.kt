@@ -19,11 +19,6 @@ class TimelineModeSupportTest {
     }
 
     @Test
-    fun dayModeWithEightDaysIsNotSupported() {
-        assertFalse(EpicCalendarMode.Days(8).supportsTimeline)
-    }
-
-    @Test
     fun singleWeekModeIsSupported() {
         assertTrue(EpicCalendarMode.Weeks(1).supportsTimeline)
     }

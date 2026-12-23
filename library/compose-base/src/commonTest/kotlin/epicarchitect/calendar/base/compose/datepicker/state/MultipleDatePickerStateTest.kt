@@ -165,6 +165,43 @@ class MultipleDatePickerStateTest {
     }
 
     @Test
+    fun changingSelectableDatesDropsInvalidDates() {
+        val first = LocalDate(2026, 10, 1)
+        val second = LocalDate(2026, 10, 2)
+        val state = MultipleDatePickerState(
+            selectedDates = listOf(first, second),
+            maxSize = null,
+            selectableDates = SelectableDates.All,
+            dateRange = null,
+        )
+
+        state.selectableDates = object : SelectableDates {
+            override fun isSelectableDate(date: LocalDate) = date != first
+        }
+
+        assertEquals(listOf(second), state.selectedDates)
+    }
+
+    @Test
+    fun selectedDateCanBeDeselectedAfterPredicateChange() {
+        val date = LocalDate(2026, 10, 1)
+        var isSelectable = true
+        val state = MultipleDatePickerState(
+            selectedDates = emptyList(),
+            maxSize = null,
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(date: LocalDate) = isSelectable
+            },
+        )
+
+        state.toggleDateSelection(date)
+        isSelectable = false
+        state.toggleDateSelection(date)
+
+        assertEquals(emptyList(), state.selectedDates)
+    }
+
+    @Test
     fun programmaticSelectionRejectsNotSelectableDates() {
         val blocked = LocalDate(2026, 10, 1)
         val selectableDates = object : SelectableDates {

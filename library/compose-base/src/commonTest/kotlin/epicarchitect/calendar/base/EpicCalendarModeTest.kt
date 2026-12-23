@@ -14,7 +14,7 @@ class EpicCalendarModeTest {
             EpicCalendarMode.Days(0)
         }
         assertFailsWith<IllegalArgumentException> {
-            EpicCalendarMode.Days(EpicCalendarConstants.MaxPageCellAmount + 1)
+            EpicCalendarMode.Days(EpicCalendarConstants.DayOfWeekAmount + 1)
         }
     }
 
@@ -34,13 +34,13 @@ class EpicCalendarModeTest {
     fun maxPageModesProduceBoundedPages() {
         val daysPage = calculateEpicCalendarPage(
             pageDate = LocalDate(2026, 1, 1),
-            mode = EpicCalendarMode.Days(EpicCalendarConstants.MaxPageCellAmount),
+            mode = EpicCalendarMode.Days(EpicCalendarConstants.DayOfWeekAmount),
             firstDayOfWeek = DayOfWeek.MONDAY,
             fixedSixWeekGrid = false,
         )
         assertEquals(1, daysPage.rows.size)
-        assertEquals(EpicCalendarConstants.MaxPageCellAmount, daysPage.columnCount)
-        assertEquals(EpicCalendarConstants.MaxPageCellAmount, daysPage.rows.single().size)
+        assertEquals(EpicCalendarConstants.DayOfWeekAmount, daysPage.columnCount)
+        assertEquals(EpicCalendarConstants.DayOfWeekAmount, daysPage.rows.single().size)
 
         val weeksPage = calculateEpicCalendarPage(
             pageDate = LocalDate(2026, 1, 1),

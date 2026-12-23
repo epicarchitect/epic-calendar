@@ -91,6 +91,7 @@ fun MonthCalendarConfigControls(
         SliderControl(
             label = "dayViewHeight: ${config.dayViewHeight}",
             value = config.dayViewHeight.value,
+            valueRange = 1f..100f,
             onValueChange = { onConfigChange(config.copy(dayViewHeight = it.dp)) },
         )
 
@@ -107,6 +108,7 @@ private fun SliderControl(
     label: String,
     value: Float,
     onValueChange: (Float) -> Unit,
+    valueRange: ClosedFloatingPointRange<Float> = 0f..100f,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Text(
@@ -116,7 +118,7 @@ private fun SliderControl(
         Slider(
             value = value,
             onValueChange = onValueChange,
-            valueRange = 0f..100f,
+            valueRange = valueRange,
         )
     }
 }

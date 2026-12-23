@@ -22,6 +22,16 @@ class RangeDatePickerState(
     selectableDates = selectableDates,
     dateRange = dateRange,
 ) {
+    constructor(
+        selectedStartDate: LocalDate?,
+        selectedEndDate: LocalDate?,
+        selectableDates: SelectableDates,
+    ) : this(
+        selectedStartDate = selectedStartDate,
+        selectedEndDate = selectedEndDate,
+        selectableDates = selectableDates,
+        dateRange = null,
+    )
     private var _selectedStartDate by mutableStateOf<LocalDate?>(null)
     private var _selectedEndDate by mutableStateOf<LocalDate?>(null)
 
@@ -48,7 +58,9 @@ class RangeDatePickerState(
     }
 
     override fun toggleDateSelection(date: LocalDate) {
-        if (!isDateInRange(date) || !selectableDates.isSelectableDate(date)) return
+        if (!isDateInRange(date)) return
+        val isSelected = date == selectedStartDate || date == selectedEndDate
+        if (!isSelected && !selectableDates.isSelectableDate(date)) return
 
         when {
             selectedStartDate == null -> setSelection(
@@ -119,6 +131,16 @@ class RangeDatePickerState(
         _selectedStartDate = startDate
         _selectedEndDate = endDate
     }
+
+    override fun onSelectableDatesChanged() {
+        val start = _selectedStartDate
+        if (start != null && !selectableDates.isSelectableDate(start)) {
+            _selectedStartDate = null
+            _selectedEndDate = null
+        } else if (_selectedEndDate?.let { !selectableDates.isSelectableDate(it) } == true) {
+            _selectedEndDate = null
+        }
+    }
 }
 
 @Composable
@@ -150,10 +172,20 @@ internal fun rangeDatePickerStateSaver(
     },
     restore = { saved ->
         val dates = saved.split(RangeDatesSeparator)
+        val start = dates.getOrNull(0)?.toLocalDateOrNull()?.takeIf { date ->
+            (dateRange == null || date in dateRange) &&
+                selectableDates.isSelectableDate(date)
+        }
+        val end = dates.getOrNull(1)?.toLocalDateOrNull()?.takeIf { date ->
+            start != null &&
+                date >= start &&
+                (dateRange == null || date in dateRange) &&
+                selectableDates.isSelectableDate(date)
+        }
 
         RangeDatePickerState(
-            selectedStartDate = dates[0].toLocalDateOrNull(),
-            selectedEndDate = dates[1].toLocalDateOrNull(),
+            selectedStartDate = start,
+            selectedEndDate = end,
             selectableDates = selectableDates,
             dateRange = dateRange,
         )

@@ -21,6 +21,14 @@ class SingleDatePickerState(
     selectableDates = selectableDates,
     dateRange = dateRange,
 ) {
+    constructor(
+        selectedDate: LocalDate?,
+        selectableDates: SelectableDates,
+    ) : this(
+        selectedDate = selectedDate,
+        selectableDates = selectableDates,
+        dateRange = null,
+    )
     private var _selectedDate by mutableStateOf<LocalDate?>(null)
 
     var selectedDate: LocalDate?
@@ -44,12 +52,17 @@ class SingleDatePickerState(
     }
 
     override fun toggleDateSelection(date: LocalDate) {
-        if (!isDateInRange(date) || !selectableDates.isSelectableDate(date)) return
+        if (!isDateInRange(date)) return
+        if (selectedDate == date) {
+            selectedDate = null
+        } else if (selectableDates.isSelectableDate(date)) {
+            selectedDate = date
+        }
+    }
 
-        selectedDate = if (selectedDate == date) {
-            null
-        } else {
-            date
+    override fun onSelectableDatesChanged() {
+        if (selectedDate?.let { !selectableDates.isSelectableDate(it) } == true) {
+            _selectedDate = null
         }
     }
 }
@@ -78,8 +91,12 @@ internal fun singleDatePickerStateSaver(
 ): Saver<SingleDatePickerState, String> = Saver(
     save = { state -> state.selectedDate.toSaveableDate() },
     restore = { saved ->
+        val date = saved.toLocalDateOrNull()?.takeIf { date ->
+            (dateRange == null || date in dateRange) &&
+                selectableDates.isSelectableDate(date)
+        }
         SingleDatePickerState(
-            selectedDate = saved.toLocalDateOrNull(),
+            selectedDate = date,
             selectableDates = selectableDates,
             dateRange = dateRange,
         )

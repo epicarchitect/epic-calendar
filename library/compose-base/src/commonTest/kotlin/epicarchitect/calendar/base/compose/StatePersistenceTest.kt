@@ -5,6 +5,9 @@ import androidx.compose.runtime.saveable.SaverScope
 import epicarchitect.calendar.base.EpicCalendarMode
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarCoreState
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarCoreStateSaver
+import epicarchitect.calendar.base.compose.calendar.BaseTimeSelection
+import epicarchitect.calendar.base.compose.calendar.BaseTimeSelectionState
+import epicarchitect.calendar.base.compose.calendar.BaseTimeSelectionStateSaver
 import epicarchitect.calendar.base.compose.datepicker.state.MultipleDatePickerState
 import epicarchitect.calendar.base.compose.datepicker.state.RangeDatePickerState
 import epicarchitect.calendar.base.compose.datepicker.state.SelectableDates
@@ -14,6 +17,8 @@ import epicarchitect.calendar.base.compose.datepicker.state.rangeDatePickerState
 import epicarchitect.calendar.base.compose.datepicker.state.singleDatePickerStateSaver
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -50,6 +55,27 @@ class StatePersistenceTest {
                 actual = restored.mode,
             )
         }
+    }
+
+    @Test
+    fun timeSelectionStateRestoresSelectionAndSnapMinutes() {
+        val start = LocalDateTime(LocalDate(2026, 7, 21), LocalTime(9, 0))
+        val end = LocalDateTime(LocalDate(2026, 7, 21), LocalTime(10, 30))
+        val selected = BaseTimeSelectionState(snapMinutes = 30).apply {
+            setSelection(start = start, endExclusive = end)
+        }
+        val empty = BaseTimeSelectionState(snapMinutes = 30)
+
+        val selectedRestored = BaseTimeSelectionStateSaver.saveAndRestore(selected)
+        val emptyRestored = BaseTimeSelectionStateSaver.saveAndRestore(empty)
+
+        assertEquals(expected = 30, actual = selectedRestored.snapMinutes)
+        assertEquals(
+            expected = BaseTimeSelection(start = start, endExclusive = end),
+            actual = selectedRestored.selection,
+        )
+        assertEquals(expected = 30, actual = emptyRestored.snapMinutes)
+        assertNull(emptyRestored.selection)
     }
 
     @Test
@@ -123,6 +149,68 @@ class StatePersistenceTest {
             expected = emptyList(),
             actual = emptyRestored.selectedDates,
         )
+    }
+
+    @Test
+    fun singlePickerRestoreDropsInvalidSelection() {
+        val selectedDate = LocalDate(2026, 7, 21)
+        val state = SingleDatePickerState(
+            selectedDate = selectedDate,
+            selectableDates = SelectableDates.All,
+        )
+
+        val outOfRangeSaver = singleDatePickerStateSaver(
+            selectableDates = SelectableDates.All,
+            dateRange = LocalDate(2026, 8, 1)..LocalDate(2026, 8, 31),
+        )
+        val notSelectableSaver = singleDatePickerStateSaver(
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(date: LocalDate) = date != selectedDate
+            },
+            dateRange = null,
+        )
+
+        assertNull(outOfRangeSaver.saveAndRestore(state).selectedDate)
+        assertNull(notSelectableSaver.saveAndRestore(state).selectedDate)
+    }
+
+    @Test
+    fun multiplePickerRestoreFiltersDuplicatesUnsortedAndOutOfRangeDates() {
+        val saver = multipleDatePickerStateSaver(
+            maxSize = 2,
+            selectableDates = SelectableDates.All,
+            dateRange = LocalDate(2026, 7, 1)..LocalDate(2026, 7, 5),
+        )
+
+        val restored = requireNotNull(
+            saver.restore(
+                "2026-07-05,2026-07-01,2026-07-01,2026-07-09",
+            ),
+        )
+
+        assertEquals(
+            listOf(LocalDate(2026, 7, 1), LocalDate(2026, 7, 5)),
+            restored.selectedDates,
+        )
+    }
+
+    @Test
+    fun rangePickerRestoreDropsInvalidEndpoints() {
+        val saver = rangeDatePickerStateSaver(
+            selectableDates = SelectableDates.All,
+            dateRange = LocalDate(2026, 7, 1)..LocalDate(2026, 7, 5),
+        )
+
+        val reversed = requireNotNull(saver.restore("2026-07-05|2026-07-01"))
+        val outOfRange = requireNotNull(saver.restore("2026-07-01|2026-07-09"))
+        val noStart = requireNotNull(saver.restore("|2026-07-05"))
+
+        assertEquals(LocalDate(2026, 7, 5), reversed.selectedStartDate)
+        assertNull(reversed.selectedEndDate)
+        assertEquals(LocalDate(2026, 7, 1), outOfRange.selectedStartDate)
+        assertNull(outOfRange.selectedEndDate)
+        assertNull(noStart.selectedStartDate)
+        assertNull(noStart.selectedEndDate)
     }
 
     @Test

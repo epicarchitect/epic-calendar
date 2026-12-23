@@ -11,17 +11,31 @@ abstract class BaseDatePickerState(
     selectableDates: SelectableDates,
     val dateRange: ClosedRange<LocalDate>?,
 ) {
+    constructor(selectableDates: SelectableDates) : this(
+        selectableDates = selectableDates,
+        dateRange = null,
+    )
+
     init {
         require(dateRange == null || dateRange.start <= dateRange.endInclusive) {
             "dateRange start must be <= endInclusive"
         }
     }
 
-    var selectableDates by mutableStateOf(selectableDates)
+    private var _selectableDates by mutableStateOf(selectableDates)
+
+    var selectableDates: SelectableDates
+        get() = _selectableDates
+        set(value) {
+            _selectableDates = value
+            onSelectableDatesChanged()
+        }
 
     abstract val selectionRanges: List<ClosedRange<LocalDate>>
 
     abstract fun toggleDateSelection(date: LocalDate)
+
+    protected open fun onSelectableDatesChanged() = Unit
 
     protected fun isDateInRange(date: LocalDate): Boolean = dateRange == null || date in dateRange
 }

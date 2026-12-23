@@ -221,6 +221,51 @@ class RangeDatePickerStateTest {
     }
 
     @Test
+    fun changingSelectableDatesClearsInvalidStartOrEnd() {
+        val start = LocalDate(2026, 10, 5)
+        val end = LocalDate(2026, 10, 10)
+        val state = RangeDatePickerState(
+            selectedStartDate = start,
+            selectedEndDate = end,
+            selectableDates = SelectableDates.All,
+        )
+
+        state.selectableDates = object : SelectableDates {
+            override fun isSelectableDate(date: LocalDate) = date != end
+        }
+
+        assertEquals(start, state.selectedStartDate)
+        assertNull(state.selectedEndDate)
+
+        state.selectableDates = object : SelectableDates {
+            override fun isSelectableDate(date: LocalDate) = date != start
+        }
+
+        assertNull(state.selectedStartDate)
+        assertNull(state.selectedEndDate)
+    }
+
+    @Test
+    fun selectedDateCanBeDeselectedAfterPredicateChange() {
+        val date = LocalDate(2026, 10, 5)
+        var isSelectable = true
+        val state = RangeDatePickerState(
+            selectedStartDate = null,
+            selectedEndDate = null,
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(date: LocalDate) = isSelectable
+            },
+        )
+
+        state.toggleDateSelection(date)
+        isSelectable = false
+        state.toggleDateSelection(date)
+
+        assertNull(state.selectedStartDate)
+        assertNull(state.selectedEndDate)
+    }
+
+    @Test
     fun programmaticSelectionRejectsNotSelectableDates() {
         val blocked = LocalDate(2026, 10, 5)
         val selectable = LocalDate(2026, 10, 10)

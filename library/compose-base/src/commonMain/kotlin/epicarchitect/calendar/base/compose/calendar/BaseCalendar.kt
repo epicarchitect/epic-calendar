@@ -57,9 +57,14 @@ fun BaseCalendar(
     }
 
     LaunchedEffect(state, userScrollEnabled) {
+        var previousFocusedDate = state.focusedDate
         snapshotFlow { state.focusedDate }
             .collect {
-                state.syncPageToFocusedDate(animate = userScrollEnabled)
+                state.syncPageToFocusedDate(
+                    animate = userScrollEnabled,
+                    restoreFocusedDate = previousFocusedDate,
+                )
+                previousFocusedDate = state.focusedDate
             }
     }
 
@@ -125,6 +130,7 @@ private fun BaseCalendarPageContent(
 ) {
     val timelineSection = timeline?.takeIf { state.mode.supportsTimeline }
     val layoutDirection = LocalLayoutDirection.current
+    val pageDates = remember(page) { page.rows.flatten() }
 
     Column(modifier = Modifier.fillMaxSize()) {
         Row(modifier = Modifier.fillMaxWidth()) {
@@ -146,10 +152,9 @@ private fun BaseCalendarPageContent(
         if (timelineSection != null) {
             BaseTimelineSection(
                 timeline = timelineSection,
-                dates = page.rows.flatten(),
+                dates = pageDates,
                 dateRange = state.dateRange,
                 now = now,
-                showDayHeader = false,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()

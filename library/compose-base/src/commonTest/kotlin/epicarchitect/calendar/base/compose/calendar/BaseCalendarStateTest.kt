@@ -4,11 +4,19 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.pager.PagerState
 import epicarchitect.calendar.base.EpicCalendarMode
 import epicarchitect.calendar.base.EpicCalendarPageMapping
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import kotlin.coroutines.Continuation
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
+import kotlin.coroutines.startCoroutine
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalFoundationApi::class)
 class BaseCalendarStateTest {
@@ -194,6 +202,103 @@ class BaseCalendarStateTest {
         state.syncFocusedDate(settledPage = 2)
 
         assertEquals(LocalDate(2024, 3, 10), state.focusedDate)
+    }
+
+    @Test
+    fun interruptedScrollReportsIncomplete() {
+        val completed = runSuspend {
+            runInterruptibleScroll {
+                throw CancellationException("interrupted")
+            }
+        }
+
+        assertFalse(completed)
+    }
+
+    @Test
+    fun completedScrollReportsComplete() {
+        val completed = runSuspend {
+            runInterruptibleScroll {}
+        }
+
+        assertTrue(completed)
+    }
+
+    @Test
+    fun inactiveCoroutineCancellationIsRethrown() {
+        val job = Job().apply { cancel() }
+
+        val failure = runSuspendFailure(job) {
+            runInterruptibleScroll {
+                throw CancellationException("cancelled")
+            }
+        }
+
+        assertTrue(failure is CancellationException)
+    }
+
+    @Test
+    fun scrollMethodsReportOutOfRangeTargetsAsIncomplete() {
+        val state = calendarState(
+            dateRange = LocalDate(2024, 1, 1)..LocalDate(2024, 12, 31),
+            focusedDate = LocalDate(2024, 2, 10),
+            firstDayOfWeek = DayOfWeek.MONDAY,
+            initialMode = EpicCalendarMode.Month,
+        )
+
+        assertFalse(runSuspend { state.scrollToDate(LocalDate(2025, 1, 1)) })
+        assertFalse(runSuspend { state.scrollPages(100) })
+    }
+
+    private fun runSuspend(block: suspend () -> Boolean): Boolean {
+        var completed = false
+        var value = false
+        var failure: Throwable? = null
+        block.startCoroutine(
+            object : Continuation<Boolean> {
+                override val context: CoroutineContext = EmptyCoroutineContext
+
+                override fun resumeWith(result: Result<Boolean>) {
+                    result.fold(
+                        onSuccess = {
+                            completed = true
+                            value = it
+                        },
+                        onFailure = { failure = it },
+                    )
+                }
+            },
+        )
+        failure?.let { throw it }
+        check(completed) {
+            "Suspend block did not complete synchronously"
+        }
+        return value
+    }
+
+    private fun runSuspendFailure(
+        coroutineContext: CoroutineContext,
+        block: suspend () -> Boolean,
+    ): Throwable? {
+        var completed = false
+        var failure: Throwable? = null
+        block.startCoroutine(
+            object : Continuation<Boolean> {
+                override val context: CoroutineContext = coroutineContext
+
+                override fun resumeWith(result: Result<Boolean>) {
+                    result.fold(
+                        onSuccess = { completed = true },
+                        onFailure = { failure = it },
+                    )
+                }
+            },
+        )
+        failure?.let { return it }
+        check(completed) {
+            "Suspend block did not complete synchronously"
+        }
+        return null
     }
 
     private fun calendarState(

@@ -13,7 +13,6 @@ class BaseTimelineConfigTest {
 
         assertEquals(expected = 64.dp, actual = config.hourHeight)
         assertEquals(expected = 52.dp, actual = config.timeAxisWidth)
-        assertEquals(expected = 58.dp, actual = config.dayHeaderHeight)
         assertEquals(expected = 30.dp, actual = config.allDayEventHeight)
         assertEquals(expected = 2.dp, actual = config.eventGap)
         assertEquals(expected = 0, actual = config.startHour)
@@ -47,13 +46,6 @@ class BaseTimelineConfigTest {
     fun timeAxisWidthMustBeNonNegative() {
         assertFailsWith<IllegalArgumentException> {
             defaultBaseTimelineConfig().copy(timeAxisWidth = (-1).dp)
-        }
-    }
-
-    @Test
-    fun dayHeaderHeightMustBeNonNegative() {
-        assertFailsWith<IllegalArgumentException> {
-            defaultBaseTimelineConfig().copy(dayHeaderHeight = (-1).dp)
         }
     }
 

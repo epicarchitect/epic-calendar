@@ -9,6 +9,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
@@ -32,19 +33,24 @@ class TimelineEventItem(
 @Stable
 class BaseCalendarTimeline(
     val events: TimelineEventsContent,
-    val dayHeaderContent: TimelineDayHeaderContent,
     val timeLabelContent: TimelineTimeLabelContent,
     val config: BaseTimelineConfig,
     val timeScrollState: ScrollState,
     val initialScrollTime: LocalTime,
     val timeSelection: BaseTimeSelectionState?,
     val selectionColor: Color,
-)
+) {
+    init {
+        val windowMinutes = config.endMinute - config.startMinute
+        require(timeSelection == null || timeSelection.snapMinutes <= windowMinutes) {
+            "timeSelection.snapMinutes must be <= timeline window ($windowMinutes minutes)"
+        }
+    }
+}
 
 @Composable
 fun rememberBaseCalendarTimeline(
     events: TimelineEventsContent,
-    dayHeaderContent: TimelineDayHeaderContent,
     timeLabelContent: TimelineTimeLabelContent,
     config: BaseTimelineConfig = rememberBaseTimelineConfig(),
     initialScrollTime: LocalTime = remember { LocalTime(hour = 8, minute = 0) },
@@ -54,6 +60,8 @@ fun rememberBaseCalendarTimeline(
     val timeScrollState = rememberScrollState()
     val density = LocalDensity.current
     var initialScrollApplied by rememberSaveable { mutableStateOf(false) }
+    val currentEvents by rememberUpdatedState(events)
+    val currentTimeLabelContent by rememberUpdatedState(timeLabelContent)
 
     LaunchedEffect(timeScrollState, initialScrollTime, config, density) {
         if (initialScrollApplied) return@LaunchedEffect
@@ -68,9 +76,6 @@ fun rememberBaseCalendarTimeline(
     }
 
     return remember(
-        events,
-        dayHeaderContent,
-        timeLabelContent,
         config,
         initialScrollTime,
         timeSelection,
@@ -78,9 +83,8 @@ fun rememberBaseCalendarTimeline(
         timeScrollState,
     ) {
         BaseCalendarTimeline(
-            events = events,
-            dayHeaderContent = dayHeaderContent,
-            timeLabelContent = timeLabelContent,
+            events = { dateRange -> currentEvents(dateRange) },
+            timeLabelContent = { time -> currentTimeLabelContent(time) },
             config = config,
             timeScrollState = timeScrollState,
             initialScrollTime = initialScrollTime,

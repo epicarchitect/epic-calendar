@@ -25,10 +25,10 @@ import epicarchitect.calendar.base.EpicCalendarMode
 import epicarchitect.calendar.base.TimelineEvent
 import epicarchitect.calendar.base.TimelineEventSegment
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
-import epicarchitect.calendar.base.compose.calendar.BaseTimeSelectionState
 import epicarchitect.calendar.base.compose.calendar.defaultBaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.defaultBaseTimelineConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
+import epicarchitect.calendar.base.compose.calendar.rememberBaseTimeSelectionState
 import epicarchitect.calendar.base.defaultBaseCalendarZoom
 import epicarchitect.calendar.base.localDateTimeBySystem
 import epicarchitect.calendar.compose.material3.EpicCalendar
@@ -77,7 +77,7 @@ fun TimelineTesting(
         )
     }
     var selectedEvent by remember { mutableStateOf<EpicTimelineEvent?>(null) }
-    val timeSelection = remember { BaseTimeSelectionState() }
+    val timeSelection = rememberBaseTimeSelectionState()
     val zoom = remember {
         defaultBaseCalendarZoom().copy(
             modes = listOf(

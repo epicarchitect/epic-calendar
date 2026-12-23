@@ -147,7 +147,8 @@ state.mode = EpicCalendarMode.Days(1)
 ```
 
 The timeline is shown only when the current mode has at most 7 days: `Days(1..7)` and `Weeks(1)`.
-In `Month` and `Weeks(2)` the timeline section is simply hidden.
+In `Month` and `Weeks(2)` the timeline section is simply hidden. `Days` accepts 1..7 days in a row,
+`Weeks` accepts 1..6 weeks per page.
 
 `userScrollEnabled = false` disables user gestures but keeps the same state: programmatic changes of
 `focusedDate` and `scrollToDate` still navigate between pages.
@@ -199,8 +200,12 @@ scope.launch {
 }
 ```
 
-`scrollToDate` only navigates when the date belongs to `dateRange`. To move focus without scrolling,
-change `state.focusedDate`; to scroll to a date, call `scrollToDate`.
+`scrollToDate` only navigates when the date belongs to `dateRange`. Changing `state.focusedDate`
+also scrolls the pager to the page containing the new date: with animation when
+`userScrollEnabled = true`, or without animation when `userScrollEnabled = false`. `scrollToDate`
+and `scrollPages` return `true` when the scroll completes and `false` when the date is out of range
+or the animation is interrupted by user input; an interrupted programmatic scroll keeps
+`focusedDate` consistent with the settled page.
 
 The visible month title can read `state.currentRange.start.yearMonth`.
 
@@ -270,7 +275,7 @@ time-zone conversion stay outside the library.
 content slot, and is rendered with the segment the layout engine calculates:
 
 ```kotlin
-val timeSelection = remember { BaseTimeSelectionState() }
+val timeSelection = rememberBaseTimeSelectionState()
 
 val timeline = rememberBaseCalendarTimeline(
     events = { dateRange ->
@@ -287,7 +292,6 @@ val timeline = rememberBaseCalendarTimeline(
             )
         }
     },
-    dayHeaderContent = { date -> MyDayHeader(date) },
     timeLabelContent = { time -> MyTimeLabel(time) },
     timeSelection = timeSelection,
 )
@@ -302,7 +306,8 @@ BaseCalendar(
 
 The `events` lambda is invoked only for pages currently composed by the pager, so adjacent pages work
 as a natural prefetch window. The library does not make requests or keep a long-term cache. When a
-page changes or mode changes, the lambda is called again with the new page range.
+page changes or mode changes, the lambda is called again with the new page range. Event keys must be
+unique within a page; otherwise the timeline fails with `IllegalArgumentException`.
 
 Timeline behavior:
 
@@ -333,14 +338,15 @@ The built-in timeline stores current `now` in a stable provider internally, so t
 Time selection is part of the timeline feature and lives next to events:
 
 ```kotlin
-val timeSelection = remember {
-    BaseTimeSelectionState(snapMinutes = 15)
-}
+val timeSelection = rememberBaseTimeSelectionState(snapMinutes = 15)
 ```
 
 Use `timeSelection.setSelection(start, endExclusive)` / `timeSelection.clear()` to control it, or
 use long-press drag on the timeline to select a range. The selection is drawn over the time grid with
-`selectionColor` and clipped per day.
+`selectionColor` and clipped per day. `rememberBaseTimeSelectionState` saves the selection and
+`snapMinutes` across configuration changes; `snapMinutes` must fit the visible timeline window
+(`endHour - startHour` hours). The state validates that `endExclusive` is after `start`; the timeline
+clips selection dates to the calendar `dateRange` when drawing.
 
 ### Material 3 module
 
@@ -422,19 +428,22 @@ Date selection is an optional layer of `EpicCalendar` backed by a separate state
 - `MultipleDatePickerState` — a set of dates (`selectedDates`) with an optional `maxSize`.
 - `RangeDatePickerState` — a date range (`selectedStartDate` and `selectedEndDate`).
 
-Choose the state type when creating the picker:
+Choose the state type when creating the picker. Pass the same `dateRange` to the picker state and
+the calendar state so clicks, programmatic setters and validation use the same bounds:
 
 ```kotlin
-val pickerState = rememberSingleDatePickerState()
-// or
-// val pickerState = rememberMultipleDatePickerState(maxSize = 5)
-// or
-// val pickerState = rememberRangeDatePickerState()
-
 val timeZone = TimeZoneContext.System.currentTimeZone()
 val today = remember { todayBySystem(timeZone) }
+val dateRange = remember(today) { defaultBaseCalendarDateRange(today) }
+
+val pickerState = rememberSingleDatePickerState(dateRange = dateRange)
+// or
+// val pickerState = rememberMultipleDatePickerState(maxSize = 5, dateRange = dateRange)
+// or
+// val pickerState = rememberRangeDatePickerState(dateRange = dateRange)
+
 val state = rememberBaseCalendarState(
-    dateRange = remember(today) { defaultBaseCalendarDateRange(today) },
+    dateRange = dateRange,
     initialFocusedDate = today,
 )
 
@@ -450,8 +459,13 @@ be changed through `selectedDate` (single), `selectedDates` (multiple), or
 limit; with a limit, it keeps the latest dates when the limit is reached. `RangeDatePickerState`
 validates that `startDate <= endDate`. Programmatic values are validated the same way as clicks:
 dates must be in `dateRange` and selectable, `selectedDates` must be unique and sorted, otherwise
-`IllegalArgumentException` is thrown and the selection stays unchanged. Changing the display does
-not reset selection.
+`IllegalArgumentException` is thrown and the selection stays unchanged. Changing `selectableDates`
+revalidates the current selection and drops dates that are no longer selectable. Restored
+`remember*DatePickerState` selections are filtered the same way instead of throwing. `dateRange`
+and `initialSelectableDates` passed to `remember*DatePickerState` are initial values: to change the
+picker range, recreate the state with a new key or state instance. Changing the display does not
+reset selection. If a picker state is used without `dateRange`, programmatic selection is not
+bounded by the calendar range; pass the calendar's `dateRange` when strict bounds are required.
 
 For the framework, selection is composed explicitly with `BaseCalendar`: pass
 `pickerState.selectionRanges` through the `ranges` lambda and use `pickerState::toggleDateSelection`
@@ -463,6 +477,7 @@ Restrict which dates can be selected (for example, only future dates):
 
 ```kotlin
 val pickerState = rememberSingleDatePickerState(
+    dateRange = dateRange,
     initialSelectableDates = object : SelectableDates {
         override fun isSelectableDate(date: LocalDate): Boolean = date >= today
     },
@@ -475,7 +490,8 @@ EpicCalendar(
 
 Non-selectable dates are rendered semi-transparent by the Material 3 defaults, and clicks on them
 are ignored by the picker states. Programmatic selection setters reject non-selectable dates with
-`IllegalArgumentException`.
+`IllegalArgumentException`. Updating `pickerState.selectableDates` revalidates the selection and
+removes dates that are no longer selectable; clicking an already selected date still deselects it.
 
 ### Ranges selection
 
@@ -529,7 +545,8 @@ The public API is date-based and has one calendar component per layer:
 - Timeline events and calendar ranges are provided per page date range through lambdas.
 - `EpicDatePickerDefaults` was replaced by `EpicSelectionDefaults`.
 - `defaultEpicCalendarPagerDateRange` was replaced by `defaultBaseCalendarDateRange`.
-- Time selection is available through `BaseTimeSelectionState` inside the timeline feature.
+- Time selection is available through `BaseTimeSelectionState` and `rememberBaseTimeSelectionState`
+  inside the timeline feature.
 - Zoom is opt-in and configured through `BaseCalendarZoom` / `EpicCalendarZoom` (mode ladder and
   transition animation); Material 3 provides `EpicCalendarZoomSwitcher`.
 

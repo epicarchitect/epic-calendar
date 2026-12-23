@@ -11,7 +11,6 @@ import androidx.compose.ui.unit.dp
 data class BaseTimelineConfig(
     val hourHeight: Dp,
     val timeAxisWidth: Dp,
-    val dayHeaderHeight: Dp,
     val allDayEventHeight: Dp,
     val eventGap: Dp,
     val eventShape: Shape,
@@ -26,7 +25,6 @@ data class BaseTimelineConfig(
     init {
         require(hourHeight > 0.dp) { "hourHeight must be > 0.dp" }
         require(timeAxisWidth >= 0.dp) { "timeAxisWidth must be >= 0.dp" }
-        require(dayHeaderHeight >= 0.dp) { "dayHeaderHeight must be >= 0.dp" }
         require(allDayEventHeight > 0.dp) { "allDayEventHeight must be > 0.dp" }
         require(eventGap >= 0.dp) { "eventGap must be >= 0.dp" }
         require(startHour in MinHour..MaxStartHour) {
@@ -46,7 +44,6 @@ data class BaseTimelineConfig(
 fun defaultBaseTimelineConfig(): BaseTimelineConfig = BaseTimelineConfig(
     hourHeight = 64.dp,
     timeAxisWidth = 52.dp,
-    dayHeaderHeight = 58.dp,
     allDayEventHeight = 30.dp,
     eventGap = 2.dp,
     eventShape = RoundedCornerShape(8.dp),

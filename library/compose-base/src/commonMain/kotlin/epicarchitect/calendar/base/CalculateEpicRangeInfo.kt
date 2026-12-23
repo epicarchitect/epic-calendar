@@ -3,12 +3,16 @@ package epicarchitect.calendar.base
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 
-fun calculateEpicRangeInfo(
+internal fun calculateEpicRangeInfo(
     displayOutsideDays: Boolean,
     page: EpicCalendarPage,
     startDate: LocalDate,
     endDate: LocalDate,
 ): EpicRangeInfo? {
+    require(startDate <= endDate) {
+        "range startDate must be <= endDate"
+    }
+
     val visibleStartDate = if (displayOutsideDays) page.firstDate else page.currentRange.start
     val visibleEndDate = if (displayOutsideDays) page.lastDate else page.currentRange.endInclusive
 

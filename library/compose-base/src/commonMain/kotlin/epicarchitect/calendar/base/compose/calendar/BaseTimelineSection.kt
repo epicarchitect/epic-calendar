@@ -12,11 +12,13 @@ internal fun BaseTimelineSection(
     dateRange: ClosedRange<LocalDate>,
     now: () -> LocalDateTime,
     modifier: Modifier = Modifier,
-    showDayHeader: Boolean = true,
 ) {
     val eventsStart = maxOf(a = dates.first(), b = dateRange.start)
     val eventsEnd = minOf(a = dates.last(), b = dateRange.endInclusive)
     val events = timeline.events(eventsStart..eventsEnd)
+    require(events.map { it.key }.toSet().size == events.size) {
+        "timeline event keys must be unique within the page"
+    }
 
     BaseTimelinePageLayout(
         scrollState = timeline.timeScrollState,
@@ -25,7 +27,6 @@ internal fun BaseTimelineSection(
         events = events,
         timeline = timeline,
         now = now,
-        showDayHeader = showDayHeader,
         modifier = modifier,
     )
 }

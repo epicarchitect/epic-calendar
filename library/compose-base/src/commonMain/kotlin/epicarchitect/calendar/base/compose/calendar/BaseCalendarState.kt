@@ -21,6 +21,9 @@ import epicarchitect.calendar.base.EpicCalendarPageMapping
 import epicarchitect.calendar.base.firstDayOfWeek
 import epicarchitect.calendar.base.toSaveableDate
 import epicarchitect.calendar.base.todayBySystem
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -64,29 +67,47 @@ class BaseCalendarState internal constructor(
 
     val currentRange: ClosedRange<LocalDate> get() = currentRangeState.value
 
-    suspend fun scrollToDate(date: LocalDate) {
-        val targetIndex = mapping.indexOf(date) ?: return
+    suspend fun scrollToDate(date: LocalDate): Boolean {
+        val targetIndex = mapping.indexOf(date) ?: return false
 
-        pagerState.animateScrollToPage(targetIndex)
-        focusedDate = date
+        val completed = runInterruptibleScroll {
+            pagerState.animateScrollToPage(targetIndex)
+        }
+        if (completed) {
+            focusedDate = date
+        }
+        return completed
     }
 
-    suspend fun scrollPages(amount: Int) {
+    suspend fun scrollPages(amount: Int): Boolean {
         val targetIndex = pagerState.currentPage + amount
-        if (targetIndex !in 0 until mapping.pageCount) return
+        if (targetIndex !in 0 until mapping.pageCount) return false
 
-        pagerState.animateScrollToPage(targetIndex)
-        syncFocusedDate(targetIndex)
+        val completed = runInterruptibleScroll {
+            pagerState.animateScrollToPage(targetIndex)
+        }
+        if (completed) {
+            syncFocusedDate(targetIndex)
+        }
+        return completed
     }
 
-    internal suspend fun syncPageToFocusedDate(animate: Boolean) {
+    internal suspend fun syncPageToFocusedDate(
+        animate: Boolean,
+        restoreFocusedDate: LocalDate,
+    ) {
         val targetIndex = requireNotNull(mapping.indexOf(focusedDate)) {
             "focusedDate must be in dateRange"
         }
         if (targetIndex == pagerState.currentPage || targetIndex == pagerState.settledPage) return
 
         if (animate) {
-            pagerState.animateScrollToPage(targetIndex)
+            val completed = runInterruptibleScroll {
+                pagerState.animateScrollToPage(targetIndex)
+            }
+            if (!completed) {
+                focusedDate = restoreFocusedDate
+            }
         } else {
             pagerState.scrollToPage(targetIndex)
         }
@@ -106,6 +127,18 @@ class BaseCalendarState internal constructor(
             }
         }
     }
+}
+
+internal suspend fun runInterruptibleScroll(scroll: suspend () -> Unit): Boolean {
+    try {
+        scroll()
+    } catch (cancellation: CancellationException) {
+        if (!currentCoroutineContext().isActive) {
+            throw cancellation
+        }
+        return false
+    }
+    return true
 }
 
 @Stable

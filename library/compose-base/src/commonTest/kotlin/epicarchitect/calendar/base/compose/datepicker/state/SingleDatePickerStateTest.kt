@@ -113,6 +113,41 @@ class SingleDatePickerStateTest {
     }
 
     @Test
+    fun changingSelectableDatesClearsInvalidSelection() {
+        val selected = LocalDate(2026, 10, 1)
+        val state = SingleDatePickerState(
+            selectedDate = selected,
+            selectableDates = SelectableDates.All,
+            dateRange = null,
+        )
+
+        state.selectableDates = object : SelectableDates {
+            override fun isSelectableDate(date: LocalDate) = date != selected
+        }
+
+        assertNull(state.selectedDate)
+    }
+
+    @Test
+    fun selectedDateCanBeDeselectedAfterPredicateChange() {
+        val date = LocalDate(2026, 10, 1)
+        var isSelectable = true
+        val state = SingleDatePickerState(
+            selectedDate = null,
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(date: LocalDate) = isSelectable
+            },
+            dateRange = null,
+        )
+
+        state.toggleDateSelection(date)
+        isSelectable = false
+        state.toggleDateSelection(date)
+
+        assertNull(state.selectedDate)
+    }
+
+    @Test
     fun programmaticSelectionRejectsNotSelectableDate() {
         val blocked = LocalDate(2026, 10, 1)
         val selectableDates = object : SelectableDates {

@@ -46,7 +46,6 @@ internal fun BaseTimelinePageLayout(
     timeline: BaseCalendarTimeline,
     now: () -> LocalDateTime,
     modifier: Modifier = Modifier,
-    showDayHeader: Boolean = true,
 ) {
     val config = timeline.config
     val timelineEvents = remember(events) {
@@ -84,14 +83,6 @@ internal fun BaseTimelinePageLayout(
     val layoutDirection = LocalLayoutDirection.current
 
     Column(modifier = modifier) {
-        if (showDayHeader) {
-            TimelineDayHeader(
-                dates = dates,
-                dateRange = dateRange,
-                config = config,
-                dayHeaderContent = timeline.dayHeaderContent,
-            )
-        }
         if (config.showAllDayEvents) {
             TimelineAllDayLane(
                 layouts = dayLayouts,
@@ -173,41 +164,6 @@ private fun RowScope.TimelineDayColumns(
                 selectionColor = selectionColor,
                 modifier = Modifier.weight(1f),
             )
-        }
-    }
-}
-
-@Composable
-private fun TimelineDayHeader(
-    dates: List<LocalDate>,
-    dateRange: ClosedRange<LocalDate>,
-    config: BaseTimelineConfig,
-    dayHeaderContent: TimelineDayHeaderContent,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(config.dayHeaderHeight),
-    ) {
-        Spacer(modifier = Modifier.width(config.timeAxisWidth))
-        dates.forEach { date ->
-            if (date in dateRange) {
-                key(date) {
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight(),
-                    ) {
-                        dayHeaderContent(date)
-                    }
-                }
-            } else {
-                Spacer(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight(),
-                )
-            }
         }
     }
 }

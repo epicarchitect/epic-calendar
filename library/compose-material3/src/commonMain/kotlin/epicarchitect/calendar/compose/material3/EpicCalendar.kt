@@ -3,7 +3,9 @@ package epicarchitect.calendar.compose.material3
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import epicarchitect.calendar.base.TimelineEventSegment
@@ -17,7 +19,6 @@ import epicarchitect.calendar.base.compose.calendar.BaseDayContent
 import epicarchitect.calendar.base.compose.calendar.BaseDayOfWeekContent
 import epicarchitect.calendar.base.compose.calendar.BaseTimeSelectionState
 import epicarchitect.calendar.base.compose.calendar.BaseTimelineConfig
-import epicarchitect.calendar.base.compose.calendar.TimelineDayHeaderContent
 import epicarchitect.calendar.base.compose.calendar.TimelineEventItem
 import epicarchitect.calendar.base.compose.calendar.TimelineEventsContent
 import epicarchitect.calendar.base.compose.calendar.TimelineTimeLabelContent
@@ -36,12 +37,14 @@ import kotlinx.datetime.TimeZoneContext
 typealias EpicCalendarTimeline = BaseCalendarTimeline
 
 sealed interface EpicCalendarSelection {
-    class Picker internal constructor(
+    @ConsistentCopyVisibility
+    data class Picker internal constructor(
         val state: BaseDatePickerState,
         val colors: EpicSelectionColors,
     ) : EpicCalendarSelection
 
-    class Ranges internal constructor(
+    @ConsistentCopyVisibility
+    data class Ranges internal constructor(
         val color: Color,
         val onDayClick: ((LocalDate) -> Unit)?,
         val ranges: @Composable (ClosedRange<LocalDate>) -> List<ClosedRange<LocalDate>>,
@@ -173,29 +176,29 @@ fun rememberEpicCalendarTimeline(
             item = item,
         )
     },
-    dayHeaderContent: TimelineDayHeaderContent = { date ->
-        EpicTimelineDefaults.DayHeaderContent(date)
-    },
     timeLabelContent: TimelineTimeLabelContent = { time ->
         EpicTimelineDefaults.TimeLabelContent(time)
     },
     selectionColor: Color = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
 ): EpicCalendarTimeline {
-    val baseEvents: TimelineEventsContent = { dateRange ->
-        events(dateRange).map { epicEvent ->
-            TimelineEventItem(
-                event = epicEvent.event,
-                key = epicEvent.key,
-                content = { segment ->
-                    eventContent(segment, epicEvent.item)
-                },
-            )
+    val currentEvents by rememberUpdatedState(events)
+    val currentEventContent by rememberUpdatedState(eventContent)
+    val baseEvents: TimelineEventsContent = remember {
+        { dateRange ->
+            currentEvents(dateRange).map { epicEvent ->
+                TimelineEventItem(
+                    event = epicEvent.event,
+                    key = epicEvent.key,
+                    content = { segment ->
+                        currentEventContent(segment, epicEvent.item)
+                    },
+                )
+            }
         }
     }
 
     return rememberBaseCalendarTimeline(
         events = baseEvents,
-        dayHeaderContent = dayHeaderContent,
         timeLabelContent = timeLabelContent,
         config = config,
         initialScrollTime = initialScrollTime,

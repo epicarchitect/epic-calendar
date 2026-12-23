@@ -1,11 +1,11 @@
 package epicarchitect.calendar.base
 
-data class EpicGridCoordinates(
+internal data class EpicGridCoordinates(
     val x: Int,
     val y: Int,
 )
 
-data class EpicRangeInfo(
+internal data class EpicRangeInfo(
     val startCoordinates: EpicGridCoordinates,
     val endCoordinates: EpicGridCoordinates,
     val isStartInGrid: Boolean,

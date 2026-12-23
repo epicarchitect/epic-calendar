@@ -1,9 +1,12 @@
 package epicarchitect.calendar.base.compose.calendar
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import kotlinx.datetime.LocalDateTime
 
@@ -62,5 +65,39 @@ class BaseTimeSelectionState(
         selection = null
     }
 }
+
+@Composable
+fun rememberBaseTimeSelectionState(
+    initialSelection: BaseTimeSelection? = null,
+    snapMinutes: Int = DefaultSnapMinutes,
+): BaseTimeSelectionState = rememberSaveable(saver = BaseTimeSelectionStateSaver) {
+    BaseTimeSelectionState(
+        initialSelection = initialSelection,
+        snapMinutes = snapMinutes,
+    )
+}
+
+internal val BaseTimeSelectionStateSaver = listSaver<BaseTimeSelectionState, String>(
+    save = { state ->
+        val selection = state.selection
+        listOf(
+            state.snapMinutes.toString(),
+            selection?.start?.toString().orEmpty(),
+            selection?.endExclusive?.toString().orEmpty(),
+        )
+    },
+    restore = { saved ->
+        val selection = saved[1].takeIf { it.isNotEmpty() }?.let { start ->
+            BaseTimeSelection(
+                start = LocalDateTime.parse(start),
+                endExclusive = LocalDateTime.parse(saved[2]),
+            )
+        }
+        BaseTimeSelectionState(
+            initialSelection = selection,
+            snapMinutes = saved[0].toInt(),
+        )
+    },
+)
 
 private const val DefaultSnapMinutes = 15

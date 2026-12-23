@@ -15,7 +15,7 @@ sealed interface EpicCalendarMode {
     data class Days(val count: Int) : EpicCalendarMode {
         init {
             require(count >= 1) { "count must be >= 1, but was $count" }
-            require(count <= EpicCalendarConstants.MaxPageCellAmount) {
+            require(count <= EpicCalendarConstants.DayOfWeekAmount) {
                 "count is too large: $count"
             }
         }

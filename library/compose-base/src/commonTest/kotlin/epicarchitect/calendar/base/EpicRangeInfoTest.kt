@@ -4,6 +4,7 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -133,6 +134,18 @@ class EpicRangeInfoTest {
                 endDate = LocalDate(2024, 3, 10),
             ),
         )
+    }
+
+    @Test
+    fun invertedRangeThrows() {
+        assertFailsWith<IllegalArgumentException> {
+            calculateEpicRangeInfo(
+                displayOutsideDays = true,
+                page = februaryPage,
+                startDate = LocalDate(2024, 2, 10),
+                endDate = LocalDate(2024, 2, 5),
+            )
+        }
     }
 
     @Test

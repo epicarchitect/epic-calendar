@@ -9,7 +9,7 @@ import kotlinx.datetime.LocalDate
  * alignment, so they may contain dates outside [currentRange] (adjacent month days or edge days of
  * partial weeks/days pages).
  */
-class EpicCalendarPage internal constructor(
+internal class EpicCalendarPage(
     val currentRange: ClosedRange<LocalDate>,
     val rows: List<List<LocalDate>>,
 ) {
