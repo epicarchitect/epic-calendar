@@ -17,7 +17,11 @@ class RangeDatePickerState(
     selectedStartDate: LocalDate?,
     selectedEndDate: LocalDate?,
     selectableDates: SelectableDates,
-) : BaseDatePickerState(selectableDates) {
+    dateRange: ClosedRange<LocalDate>?,
+) : BaseDatePickerState(
+    selectableDates = selectableDates,
+    dateRange = dateRange,
+) {
     private var _selectedStartDate by mutableStateOf<LocalDate?>(null)
     private var _selectedEndDate by mutableStateOf<LocalDate?>(null)
 
@@ -44,7 +48,7 @@ class RangeDatePickerState(
     }
 
     override fun toggleDateSelection(date: LocalDate) {
-        if (!selectableDates.isSelectableDate(date)) return
+        if (!isDateInRange(date) || !selectableDates.isSelectableDate(date)) return
 
         when {
             selectedStartDate == null -> setSelection(
@@ -99,6 +103,12 @@ class RangeDatePickerState(
         require(startDate == null || endDate == null || startDate <= endDate) {
             "startDate must be <= endDate"
         }
+        require(startDate == null || isDateInRange(startDate)) {
+            "startDate must be in dateRange"
+        }
+        require(endDate == null || isDateInRange(endDate)) {
+            "endDate must be in dateRange"
+        }
 
         _selectedStartDate = startDate
         _selectedEndDate = endDate
@@ -110,17 +120,25 @@ fun rememberRangeDatePickerState(
     initialSelectedStartDate: LocalDate? = null,
     initialSelectedEndDate: LocalDate? = null,
     initialSelectableDates: SelectableDates = SelectableDates.All,
+    dateRange: ClosedRange<LocalDate>? = null,
 ): RangeDatePickerState = rememberSaveable(
-    saver = rangeDatePickerStateSaver(initialSelectableDates),
+    saver = rangeDatePickerStateSaver(
+        selectableDates = initialSelectableDates,
+        dateRange = dateRange,
+    ),
 ) {
     RangeDatePickerState(
         selectedStartDate = initialSelectedStartDate,
         selectedEndDate = initialSelectedEndDate,
         selectableDates = initialSelectableDates,
+        dateRange = dateRange,
     )
 }
 
-internal fun rangeDatePickerStateSaver(selectableDates: SelectableDates): Saver<RangeDatePickerState, String> = Saver(
+internal fun rangeDatePickerStateSaver(
+    selectableDates: SelectableDates,
+    dateRange: ClosedRange<LocalDate>?,
+): Saver<RangeDatePickerState, String> = Saver(
     save = { state ->
         "${state.selectedStartDate.toSaveableDate()}$RangeDatesSeparator${state.selectedEndDate.toSaveableDate()}"
     },
@@ -131,6 +149,7 @@ internal fun rangeDatePickerStateSaver(selectableDates: SelectableDates): Saver<
             selectedStartDate = dates[0].toLocalDateOrNull(),
             selectedEndDate = dates[1].toLocalDateOrNull(),
             selectableDates = selectableDates,
+            dateRange = dateRange,
         )
     },
 )

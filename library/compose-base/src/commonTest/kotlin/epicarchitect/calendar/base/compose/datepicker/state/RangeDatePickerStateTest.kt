@@ -18,6 +18,7 @@ class RangeDatePickerStateTest {
             selectedStartDate = null,
             selectedEndDate = null,
             selectableDates = SelectableDates.All,
+            dateRange = null,
         )
 
         state.toggleDateSelection(start)
@@ -42,6 +43,7 @@ class RangeDatePickerStateTest {
             selectedStartDate = null,
             selectedEndDate = null,
             selectableDates = SelectableDates.All,
+            dateRange = null,
         )
 
         state.toggleDateSelection(end)
@@ -61,6 +63,7 @@ class RangeDatePickerStateTest {
             selectedStartDate = null,
             selectedEndDate = null,
             selectableDates = SelectableDates.All,
+            dateRange = null,
         )
 
         state.toggleDateSelection(start)
@@ -80,6 +83,7 @@ class RangeDatePickerStateTest {
             selectedStartDate = null,
             selectedEndDate = null,
             selectableDates = SelectableDates.All,
+            dateRange = null,
         )
 
         state.toggleDateSelection(start)
@@ -99,6 +103,7 @@ class RangeDatePickerStateTest {
             selectedStartDate = null,
             selectedEndDate = null,
             selectableDates = SelectableDates.All,
+            dateRange = null,
         )
 
         state.toggleDateSelection(start)
@@ -118,6 +123,7 @@ class RangeDatePickerStateTest {
             selectedStartDate = start,
             selectedEndDate = end,
             selectableDates = SelectableDates.All,
+            dateRange = null,
         )
 
         assertEquals(listOf(start..end), state.selectionRanges)
@@ -133,6 +139,7 @@ class RangeDatePickerStateTest {
                 selectedStartDate = null,
                 selectedEndDate = end,
                 selectableDates = SelectableDates.All,
+                dateRange = null,
             )
         }
         assertFailsWith<IllegalArgumentException> {
@@ -140,6 +147,7 @@ class RangeDatePickerStateTest {
                 selectedStartDate = end,
                 selectedEndDate = start,
                 selectableDates = SelectableDates.All,
+                dateRange = null,
             )
         }
     }
@@ -152,6 +160,7 @@ class RangeDatePickerStateTest {
             selectedStartDate = null,
             selectedEndDate = null,
             selectableDates = SelectableDates.All,
+            dateRange = null,
         )
 
         state.setSelection(startDate = start, endDate = end)
@@ -167,6 +176,32 @@ class RangeDatePickerStateTest {
     }
 
     @Test
+    fun dateRangeRestrictsToggleAndProgrammaticSelection() {
+        val range = LocalDate(2026, 10, 5)..LocalDate(2026, 10, 10)
+        val state = RangeDatePickerState(
+            selectedStartDate = null,
+            selectedEndDate = null,
+            selectableDates = SelectableDates.All,
+            dateRange = range,
+        )
+
+        state.toggleDateSelection(LocalDate(2026, 10, 4))
+        assertNull(state.selectedStartDate)
+
+        state.toggleDateSelection(LocalDate(2026, 10, 5))
+        assertEquals(LocalDate(2026, 10, 5), state.selectedStartDate)
+
+        assertFailsWith<IllegalArgumentException> {
+            state.setSelection(
+                startDate = LocalDate(2026, 10, 5),
+                endDate = LocalDate(2026, 10, 11),
+            )
+        }
+        assertEquals(LocalDate(2026, 10, 5), state.selectedStartDate)
+        assertNull(state.selectedEndDate)
+    }
+
+    @Test
     fun notSelectableDateIsIgnored() {
         val blocked = LocalDate(2026, 10, 5)
         val state = RangeDatePickerState(
@@ -175,6 +210,7 @@ class RangeDatePickerStateTest {
             selectableDates = object : SelectableDates {
                 override fun isSelectableDate(date: LocalDate) = date != blocked
             },
+            dateRange = null,
         )
 
         state.toggleDateSelection(blocked)

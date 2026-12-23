@@ -2,6 +2,13 @@ package epicarchitect.calendar.base
 
 import kotlinx.datetime.LocalDate
 
+/**
+ * A calendar page grid.
+ *
+ * [currentRange] is clipped to the calendar's date range. [rows] keep complete grid cells for
+ * alignment, so they may contain dates outside [currentRange] (adjacent month days or edge days of
+ * partial weeks/days pages).
+ */
 class EpicCalendarPage internal constructor(
     val currentRange: ClosedRange<LocalDate>,
     val rows: List<List<LocalDate>>,

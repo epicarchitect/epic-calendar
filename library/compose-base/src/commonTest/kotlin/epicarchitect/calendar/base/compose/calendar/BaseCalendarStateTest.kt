@@ -163,7 +163,7 @@ class BaseCalendarStateTest {
             initialMode = EpicCalendarMode.Weeks(1),
         )
 
-        assertEquals(LocalDate(2024, 2, 5), state.currentRange.start)
+        assertEquals(LocalDate(2024, 2, 7), state.currentRange.start)
         assertEquals(LocalDate(2024, 2, 11), state.currentRange.endInclusive)
 
         val secondPage = state.mapping.pageAt(
@@ -171,7 +171,7 @@ class BaseCalendarStateTest {
             fixedSixWeekGrid = false,
         )
         assertEquals(LocalDate(2024, 2, 12), secondPage.currentRange.start)
-        assertEquals(LocalDate(2024, 2, 18), secondPage.currentRange.endInclusive)
+        assertEquals(LocalDate(2024, 2, 13), secondPage.currentRange.endInclusive)
     }
 
     @Test

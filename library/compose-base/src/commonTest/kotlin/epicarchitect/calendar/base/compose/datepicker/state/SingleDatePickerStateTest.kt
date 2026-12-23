@@ -3,6 +3,7 @@ package epicarchitect.calendar.base.compose.datepicker.state
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -12,7 +13,11 @@ class SingleDatePickerStateTest {
     @Test
     fun toggleSelectsAndUpdatesRanges() {
         val date = LocalDate(2026, 10, 1)
-        val state = SingleDatePickerState(selectedDate = null, selectableDates = SelectableDates.All)
+        val state = SingleDatePickerState(
+            selectedDate = null,
+            selectableDates = SelectableDates.All,
+            dateRange = null,
+        )
 
         state.toggleDateSelection(date)
 
@@ -24,7 +29,11 @@ class SingleDatePickerStateTest {
     @Test
     fun toggleDeselectsAlreadySelectedDate() {
         val date = LocalDate(2026, 10, 1)
-        val state = SingleDatePickerState(selectedDate = null, selectableDates = SelectableDates.All)
+        val state = SingleDatePickerState(
+            selectedDate = null,
+            selectableDates = SelectableDates.All,
+            dateRange = null,
+        )
 
         state.toggleDateSelection(date)
         state.toggleDateSelection(date)
@@ -38,7 +47,11 @@ class SingleDatePickerStateTest {
     fun selectingNewDateReplacesPreviousSelection() {
         val first = LocalDate(2026, 10, 1)
         val second = LocalDate(2026, 10, 2)
-        val state = SingleDatePickerState(selectedDate = null, selectableDates = SelectableDates.All)
+        val state = SingleDatePickerState(
+            selectedDate = null,
+            selectableDates = SelectableDates.All,
+            dateRange = null,
+        )
 
         state.toggleDateSelection(first)
         state.toggleDateSelection(second)
@@ -50,10 +63,35 @@ class SingleDatePickerStateTest {
     @Test
     fun seededSelectionExposesRange() {
         val date = LocalDate(2026, 10, 1)
-        val state = SingleDatePickerState(selectedDate = date, selectableDates = SelectableDates.All)
+        val state = SingleDatePickerState(
+            selectedDate = date,
+            selectableDates = SelectableDates.All,
+            dateRange = null,
+        )
 
         assertEquals(date, state.selectedDate)
         assertEquals(listOf(date..date), state.selectionRanges)
+    }
+
+    @Test
+    fun dateRangeRestrictsToggleAndProgrammaticSelection() {
+        val range = LocalDate(2026, 10, 5)..LocalDate(2026, 10, 10)
+        val state = SingleDatePickerState(
+            selectedDate = null,
+            selectableDates = SelectableDates.All,
+            dateRange = range,
+        )
+
+        state.toggleDateSelection(LocalDate(2026, 10, 4))
+        assertNull(state.selectedDate)
+
+        state.toggleDateSelection(LocalDate(2026, 10, 5))
+        assertEquals(LocalDate(2026, 10, 5), state.selectedDate)
+
+        assertFailsWith<IllegalArgumentException> {
+            state.selectedDate = LocalDate(2026, 10, 11)
+        }
+        assertEquals(LocalDate(2026, 10, 5), state.selectedDate)
     }
 
     @Test
@@ -64,6 +102,7 @@ class SingleDatePickerStateTest {
             selectableDates = object : SelectableDates {
                 override fun isSelectableDate(date: LocalDate) = date != blocked
             },
+            dateRange = null,
         )
 
         state.toggleDateSelection(blocked)

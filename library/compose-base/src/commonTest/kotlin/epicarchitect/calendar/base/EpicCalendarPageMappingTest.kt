@@ -58,7 +58,7 @@ class EpicCalendarPageMappingTest {
 
         assertEquals(3, mapping.pageCount)
         assertEquals(
-            LocalDate(2024, 2, 1),
+            LocalDate(2024, 2, 15),
             mapping.pageAt(
                 index = 0,
                 fixedSixWeekGrid = false,
@@ -79,7 +79,7 @@ class EpicCalendarPageMappingTest {
             ).currentRange.start,
         )
         assertEquals(
-            LocalDate(2024, 4, 30),
+            LocalDate(2024, 4, 10),
             mapping.pageAt(
                 index = 2,
                 fixedSixWeekGrid = false,
@@ -149,7 +149,7 @@ class EpicCalendarPageMappingTest {
 
         assertEquals(2, partialMapping.pageCount)
         assertEquals(
-            LocalDate(2024, 2, 5),
+            LocalDate(2024, 2, 7),
             partialMapping.pageAt(
                 index = 0,
                 fixedSixWeekGrid = false,
@@ -170,7 +170,7 @@ class EpicCalendarPageMappingTest {
             ).currentRange.start,
         )
         assertEquals(
-            LocalDate(2024, 2, 18),
+            LocalDate(2024, 2, 13),
             partialMapping.pageAt(
                 index = 1,
                 fixedSixWeekGrid = false,
@@ -241,7 +241,7 @@ class EpicCalendarPageMappingTest {
 
         assertEquals(2, partialMapping.pageCount)
         assertEquals(
-            LocalDate(2024, 2, 5),
+            LocalDate(2024, 2, 7),
             partialMapping.pageAt(
                 index = 0,
                 fixedSixWeekGrid = false,
@@ -262,7 +262,7 @@ class EpicCalendarPageMappingTest {
             ).currentRange.start,
         )
         assertEquals(
-            LocalDate(2024, 3, 3),
+            LocalDate(2024, 3, 1),
             partialMapping.pageAt(
                 index = 1,
                 fixedSixWeekGrid = false,
@@ -385,7 +385,7 @@ class EpicCalendarPageMappingTest {
             ).currentRange.start,
         )
         assertEquals(
-            LocalDate(2024, 2, 15),
+            LocalDate(2024, 2, 13),
             partialMapping.pageAt(
                 index = 2,
                 fixedSixWeekGrid = false,
@@ -438,6 +438,24 @@ class EpicCalendarPageMappingTest {
             LocalDate(2024, 2, 15),
             weeksMapping.focusedDateForPageMove(
                 focusedDate = LocalDate(2024, 2, 8),
+                fromPageIndex = 0,
+                toPageIndex = 1,
+            ),
+        )
+    }
+
+    @Test
+    fun focusedDateForPageMovePreservesRawMonthOffsetForPartialDateRange() {
+        val mapping = EpicCalendarPageMapping(
+            dateRange = LocalDate(2024, 2, 15)..LocalDate(2024, 4, 10),
+            mode = EpicCalendarMode.Month,
+            firstDayOfWeek = DayOfWeek.MONDAY,
+        )
+
+        assertEquals(
+            LocalDate(2024, 3, 20),
+            mapping.focusedDateForPageMove(
+                focusedDate = LocalDate(2024, 2, 20),
                 fromPageIndex = 0,
                 toPageIndex = 1,
             ),

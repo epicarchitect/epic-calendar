@@ -9,15 +9,19 @@ import kotlinx.datetime.LocalDateTime
 internal fun BaseTimelineSection(
     timeline: BaseCalendarTimeline,
     dates: List<LocalDate>,
+    dateRange: ClosedRange<LocalDate>,
     now: () -> LocalDateTime,
     modifier: Modifier = Modifier,
     showDayHeader: Boolean = true,
 ) {
-    val events = timeline.events(dates.first()..dates.last())
+    val eventsStart = maxOf(a = dates.first(), b = dateRange.start)
+    val eventsEnd = minOf(a = dates.last(), b = dateRange.endInclusive)
+    val events = timeline.events(eventsStart..eventsEnd)
 
     BaseTimelinePageLayout(
         scrollState = timeline.timeScrollState,
         dates = dates,
+        dateRange = dateRange,
         events = events,
         timeline = timeline,
         now = now,

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -40,6 +41,7 @@ import kotlin.math.roundToInt
 internal fun BaseTimelinePageLayout(
     scrollState: ScrollState,
     dates: List<LocalDate>,
+    dateRange: ClosedRange<LocalDate>,
     events: List<TimelineEventItem>,
     timeline: BaseCalendarTimeline,
     now: () -> LocalDateTime,
@@ -50,27 +52,31 @@ internal fun BaseTimelinePageLayout(
     val timelineEvents = remember(events) {
         events.map { it.event }
     }
-    val dayLayouts = remember(dates, timelineEvents, config.startMinute, config.endMinute) {
+    val visibleDates = remember(dates, dateRange) {
+        dates.filter { it in dateRange }
+    }
+    val dayLayouts = remember(dates, dateRange, timelineEvents, config.startMinute, config.endMinute) {
         dates.map { date ->
-            calculateTimelineDayLayout(
-                date = date,
-                events = timelineEvents,
-                startMinute = config.startMinute,
-                endMinute = config.endMinute,
-            )
+            if (date in dateRange) {
+                calculateTimelineDayLayout(
+                    date = date,
+                    events = timelineEvents,
+                    startMinute = config.startMinute,
+                    endMinute = config.endMinute,
+                )
+            } else {
+                null
+            }
         }
     }
     val selectionSpans = rememberTimelineSelectionSpans(
         timeSelection = timeline.timeSelection,
-        dates = dates,
+        dates = visibleDates,
         config = config,
     )
-    val maxAllDayEvents = dayLayouts.maxOfOrNull { it.allDaySegments.size } ?: 0
+    val maxAllDayEvents = dayLayouts.maxOfOrNull { it?.allDaySegments?.size ?: 0 } ?: 0
     val allDayLaneHeight = if (config.showAllDayEvents) {
-        allDayLaneHeight(
-            config = config,
-            eventCount = maxAllDayEvents,
-        )
+        allDayLaneHeight(config = config, eventCount = maxAllDayEvents)
     } else {
         0.dp
     }
@@ -81,6 +87,7 @@ internal fun BaseTimelinePageLayout(
         if (showDayHeader) {
             TimelineDayHeader(
                 dates = dates,
+                dateRange = dateRange,
                 config = config,
                 dayHeaderContent = timeline.dayHeaderContent,
             )
@@ -121,21 +128,19 @@ internal fun BaseTimelinePageLayout(
                         .timelineSelection(
                             timeSelection = timeline.timeSelection,
                             dates = dates,
+                            dateRange = dateRange,
                             config = config,
                             layoutDirection = layoutDirection,
                         ),
                 ) {
-                    dayLayouts.forEach { layout ->
-                        TimelineDayColumn(
-                            layout = layout,
-                            config = config,
-                            now = now,
-                            items = events,
-                            selection = selectionSpans[layout.date],
-                            selectionColor = timeline.selectionColor,
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
+                    TimelineDayColumns(
+                        dayLayouts = dayLayouts,
+                        config = config,
+                        now = now,
+                        items = events,
+                        selectionSpans = selectionSpans,
+                        selectionColor = timeline.selectionColor,
+                    )
                 }
             }
         }
@@ -143,8 +148,39 @@ internal fun BaseTimelinePageLayout(
 }
 
 @Composable
+private fun RowScope.TimelineDayColumns(
+    dayLayouts: List<TimelineDayLayout?>,
+    config: BaseTimelineConfig,
+    now: () -> LocalDateTime,
+    items: List<TimelineEventItem>,
+    selectionSpans: Map<LocalDate, MinuteSpan>,
+    selectionColor: Color,
+) {
+    dayLayouts.forEach { layout ->
+        if (layout == null) {
+            Spacer(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
+            )
+        } else {
+            TimelineDayColumn(
+                layout = layout,
+                config = config,
+                now = now,
+                items = items,
+                selection = selectionSpans[layout.date],
+                selectionColor = selectionColor,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+@Composable
 private fun TimelineDayHeader(
     dates: List<LocalDate>,
+    dateRange: ClosedRange<LocalDate>,
     config: BaseTimelineConfig,
     dayHeaderContent: TimelineDayHeaderContent,
 ) {
@@ -155,14 +191,22 @@ private fun TimelineDayHeader(
     ) {
         Spacer(modifier = Modifier.width(config.timeAxisWidth))
         dates.forEach { date ->
-            key(date) {
-                Box(
+            if (date in dateRange) {
+                key(date) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight(),
+                    ) {
+                        dayHeaderContent(date)
+                    }
+                }
+            } else {
+                Spacer(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight(),
-                ) {
-                    dayHeaderContent(date)
-                }
+                )
             }
         }
     }
@@ -170,7 +214,7 @@ private fun TimelineDayHeader(
 
 @Composable
 private fun TimelineAllDayLane(
-    layouts: List<TimelineDayLayout>,
+    layouts: List<TimelineDayLayout?>,
     height: Dp,
     config: BaseTimelineConfig,
     items: List<TimelineEventItem>,
@@ -182,22 +226,30 @@ private fun TimelineAllDayLane(
     ) {
         Spacer(modifier = Modifier.width(config.timeAxisWidth))
         layouts.forEach { layout ->
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight(),
-                verticalArrangement = Arrangement.spacedBy(config.eventGap),
-            ) {
-                layout.allDaySegments.forEach { segment ->
-                    val item = items[segment.eventIndex]
-                    key(item.key, segment.date) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(config.allDayEventHeight)
-                                .clip(config.allDayShape),
-                        ) {
-                            item.content(this, segment)
+            if (layout == null) {
+                Spacer(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                )
+            } else {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
+                    verticalArrangement = Arrangement.spacedBy(config.eventGap),
+                ) {
+                    layout.allDaySegments.forEach { segment ->
+                        val item = items[segment.eventIndex]
+                        key(item.key, segment.date) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(config.allDayEventHeight)
+                                    .clip(config.allDayShape),
+                            ) {
+                                item.content(this, segment)
+                            }
                         }
                     }
                 }

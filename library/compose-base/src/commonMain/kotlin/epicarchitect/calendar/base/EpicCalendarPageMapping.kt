@@ -44,12 +44,26 @@ internal class EpicCalendarPageMapping(
     fun pageAt(
         index: Int,
         fixedSixWeekGrid: Boolean,
-    ): EpicCalendarPage = calculateEpicCalendarPage(
-        pageDate = pageDateAt(index),
-        mode = mode,
-        firstDayOfWeek = firstDayOfWeek,
-        fixedSixWeekGrid = fixedSixWeekGrid,
-    )
+    ): EpicCalendarPage {
+        val page = calculateEpicCalendarPage(
+            pageDate = pageDateAt(index),
+            mode = mode,
+            firstDayOfWeek = firstDayOfWeek,
+            fixedSixWeekGrid = fixedSixWeekGrid,
+        )
+        val clippedStart = maxOf(
+            a = page.currentRange.start,
+            b = dateRange.start,
+        )
+        val clippedEnd = minOf(
+            a = page.currentRange.endInclusive,
+            b = dateRange.endInclusive,
+        )
+        return EpicCalendarPage(
+            currentRange = clippedStart..clippedEnd,
+            rows = page.rows,
+        )
+    }
 
     fun pageKey(index: Int): Long = if (index in 0 until pageCount) {
         pageDateAt(index).toEpochDays()
@@ -78,12 +92,16 @@ internal class EpicCalendarPageMapping(
         fromPageIndex: Int,
         toPageIndex: Int,
     ): LocalDate {
-        val fromPage = pageAt(
-            index = fromPageIndex,
+        val fromPage = calculateEpicCalendarPage(
+            pageDate = pageDateAt(fromPageIndex),
+            mode = mode,
+            firstDayOfWeek = firstDayOfWeek,
             fixedSixWeekGrid = false,
         )
-        val toPage = pageAt(
-            index = toPageIndex,
+        val toPage = calculateEpicCalendarPage(
+            pageDate = pageDateAt(toPageIndex),
+            mode = mode,
+            firstDayOfWeek = firstDayOfWeek,
             fixedSixWeekGrid = false,
         )
         val offset = fromPage.currentRange.start.daysUntil(focusedDate).coerceAtLeast(0)

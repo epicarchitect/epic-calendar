@@ -16,15 +16,34 @@ import kotlinx.datetime.LocalDate
 class SingleDatePickerState(
     selectedDate: LocalDate?,
     selectableDates: SelectableDates,
-) : BaseDatePickerState(selectableDates) {
-    var selectedDate by mutableStateOf(selectedDate)
+    dateRange: ClosedRange<LocalDate>?,
+) : BaseDatePickerState(
+    selectableDates = selectableDates,
+    dateRange = dateRange,
+) {
+    private var _selectedDate by mutableStateOf(selectedDate)
+
+    init {
+        require(selectedDate == null || isDateInRange(selectedDate)) {
+            "selectedDate must be in dateRange"
+        }
+    }
+
+    var selectedDate: LocalDate?
+        get() = _selectedDate
+        set(value) {
+            require(value == null || isDateInRange(value)) {
+                "selectedDate must be in dateRange"
+            }
+            _selectedDate = value
+        }
 
     override val selectionRanges by derivedStateOf {
         this.selectedDate?.let { listOf(it..it) }.orEmpty()
     }
 
     override fun toggleDateSelection(date: LocalDate) {
-        if (!selectableDates.isSelectableDate(date)) return
+        if (!isDateInRange(date) || !selectableDates.isSelectableDate(date)) return
 
         selectedDate = if (selectedDate == date) {
             null
@@ -38,21 +57,30 @@ class SingleDatePickerState(
 fun rememberSingleDatePickerState(
     initialSelectedDate: LocalDate? = null,
     initialSelectableDates: SelectableDates = SelectableDates.All,
+    dateRange: ClosedRange<LocalDate>? = null,
 ): SingleDatePickerState = rememberSaveable(
-    saver = singleDatePickerStateSaver(initialSelectableDates),
+    saver = singleDatePickerStateSaver(
+        selectableDates = initialSelectableDates,
+        dateRange = dateRange,
+    ),
 ) {
     SingleDatePickerState(
         selectedDate = initialSelectedDate,
         selectableDates = initialSelectableDates,
+        dateRange = dateRange,
     )
 }
 
-internal fun singleDatePickerStateSaver(selectableDates: SelectableDates): Saver<SingleDatePickerState, String> = Saver(
+internal fun singleDatePickerStateSaver(
+    selectableDates: SelectableDates,
+    dateRange: ClosedRange<LocalDate>?,
+): Saver<SingleDatePickerState, String> = Saver(
     save = { state -> state.selectedDate.toSaveableDate() },
     restore = { saved ->
         SingleDatePickerState(
             selectedDate = saved.toLocalDateOrNull(),
             selectableDates = selectableDates,
+            dateRange = dateRange,
         )
     },
 )

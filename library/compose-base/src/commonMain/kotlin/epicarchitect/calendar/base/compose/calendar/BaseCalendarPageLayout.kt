@@ -22,6 +22,7 @@ import kotlinx.datetime.LocalDate
 @Composable
 internal fun BaseCalendarPageLayout(
     page: EpicCalendarPage,
+    dateRange: ClosedRange<LocalDate>,
     config: BaseCalendarConfig,
     today: LocalDate,
     dayContent: BaseDayContent,
@@ -64,6 +65,7 @@ internal fun BaseCalendarPageLayout(
             BaseCalendarWeekRow(
                 rowDates = rowDates,
                 currentRange = page.currentRange,
+                dateRange = dateRange,
                 today = today,
                 config = config,
                 onDayClick = onDayClick,
@@ -106,6 +108,7 @@ private fun BaseCalendarDaysOfWeek(
 private fun BaseCalendarWeekRow(
     rowDates: List<LocalDate>,
     currentRange: ClosedRange<LocalDate>,
+    dateRange: ClosedRange<LocalDate>,
     today: LocalDate,
     config: BaseCalendarConfig,
     onDayClick: ((LocalDate) -> Unit)?,
@@ -119,6 +122,7 @@ private fun BaseCalendarWeekRow(
             BaseCalendarDay(
                 date = date,
                 isInCurrentRange = date in currentRange,
+                isInDateRange = date in dateRange,
                 today = today,
                 config = config,
                 modifier = Modifier.weight(1f),
@@ -133,6 +137,7 @@ private fun BaseCalendarWeekRow(
 private fun BaseCalendarDay(
     date: LocalDate,
     isInCurrentRange: Boolean,
+    isInDateRange: Boolean,
     today: LocalDate,
     config: BaseCalendarConfig,
     onDayClick: ((LocalDate) -> Unit)?,
@@ -141,7 +146,7 @@ private fun BaseCalendarDay(
 ) {
     key(date) {
         val isVisible = config.displayOutsideDays || isInCurrentRange
-        val clickModifier = if (isVisible && onDayClick != null) {
+        val clickModifier = if (isVisible && isInDateRange && onDayClick != null) {
             Modifier.clickable {
                 onDayClick(date)
             }

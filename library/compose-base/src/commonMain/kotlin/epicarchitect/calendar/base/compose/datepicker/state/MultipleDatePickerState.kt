@@ -15,10 +15,17 @@ class MultipleDatePickerState(
     selectedDates: List<LocalDate>,
     val maxSize: Int?,
     selectableDates: SelectableDates,
-) : BaseDatePickerState(selectableDates) {
+    dateRange: ClosedRange<LocalDate>?,
+) : BaseDatePickerState(
+    selectableDates = selectableDates,
+    dateRange = dateRange,
+) {
     init {
         require(maxSize == null || maxSize >= 1) {
             "maxSize must be null or >= 1, but was $maxSize"
+        }
+        require(selectedDates.all(::isDateInRange)) {
+            "selectedDates must be in dateRange"
         }
     }
 
@@ -27,6 +34,9 @@ class MultipleDatePickerState(
     var selectedDates: List<LocalDate>
         get() = _selectedDates
         set(value) {
+            require(value.all(::isDateInRange)) {
+                "selectedDates must be in dateRange"
+            }
             _selectedDates = value.limitToMaxSize()
         }
 
@@ -35,7 +45,7 @@ class MultipleDatePickerState(
     }
 
     override fun toggleDateSelection(date: LocalDate) {
-        if (!selectableDates.isSelectableDate(date)) return
+        if (!isDateInRange(date) || !selectableDates.isSelectableDate(date)) return
 
         selectedDates = if (date in selectedDates) {
             selectedDates - date
@@ -52,22 +62,26 @@ fun rememberMultipleDatePickerState(
     initialSelectedDates: List<LocalDate> = emptyList(),
     maxSize: Int? = null,
     initialSelectableDates: SelectableDates = SelectableDates.All,
+    dateRange: ClosedRange<LocalDate>? = null,
 ): MultipleDatePickerState = rememberSaveable(
     saver = multipleDatePickerStateSaver(
         maxSize = maxSize,
         selectableDates = initialSelectableDates,
+        dateRange = dateRange,
     ),
 ) {
     MultipleDatePickerState(
         selectedDates = initialSelectedDates,
         maxSize = maxSize,
         selectableDates = initialSelectableDates,
+        dateRange = dateRange,
     )
 }
 
 internal fun multipleDatePickerStateSaver(
     maxSize: Int?,
     selectableDates: SelectableDates,
+    dateRange: ClosedRange<LocalDate>?,
 ): Saver<MultipleDatePickerState, String> = Saver(
     save = { state -> state.selectedDates.joinToString(separator = MultipleDatesSeparator) },
     restore = { saved ->
@@ -79,6 +93,7 @@ internal fun multipleDatePickerStateSaver(
             },
             maxSize = maxSize,
             selectableDates = selectableDates,
+            dateRange = dateRange,
         )
     },
 )

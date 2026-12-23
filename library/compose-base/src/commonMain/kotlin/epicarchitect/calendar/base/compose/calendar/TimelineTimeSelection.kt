@@ -38,12 +38,13 @@ internal fun rememberTimelineSelectionSpans(
 internal fun Modifier.timelineSelection(
     timeSelection: BaseTimeSelectionState?,
     dates: List<LocalDate>,
+    dateRange: ClosedRange<LocalDate>,
     config: BaseTimelineConfig,
     layoutDirection: LayoutDirection,
 ): Modifier = if (timeSelection == null) {
     this
 } else {
-    pointerInput(dates, config, timeSelection, layoutDirection) {
+    pointerInput(dates, dateRange, config, timeSelection, layoutDirection) {
         var anchorDate: LocalDate? = null
         var anchorMinute = 0
         val hourHeightPx = config.hourHeight.toPx()
@@ -58,15 +59,17 @@ internal fun Modifier.timelineSelection(
                     hourHeightPx = hourHeightPx,
                     layoutDirection = layoutDirection,
                 )
-                anchorDate = position.date
-                anchorMinute = position.minute
-                val endMinute = (anchorMinute + timeSelection.snapMinutes)
-                    .coerceAtMost(config.endMinute)
-                if (endMinute > anchorMinute) {
-                    timeSelection.setSelection(
-                        start = dateTimeAt(date = position.date, minute = anchorMinute),
-                        endExclusive = dateTimeAt(date = position.date, minute = endMinute),
-                    )
+                anchorDate = position.date.takeIf { it in dateRange }
+                if (anchorDate != null) {
+                    anchorMinute = position.minute
+                    val endMinute = (anchorMinute + timeSelection.snapMinutes)
+                        .coerceAtMost(config.endMinute)
+                    if (endMinute > anchorMinute) {
+                        timeSelection.setSelection(
+                            start = dateTimeAt(date = position.date, minute = anchorMinute),
+                            endExclusive = dateTimeAt(date = position.date, minute = endMinute),
+                        )
+                    }
                 }
             },
             onDrag = { change, _ ->

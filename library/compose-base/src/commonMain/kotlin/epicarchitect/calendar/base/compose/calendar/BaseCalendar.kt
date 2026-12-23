@@ -130,6 +130,7 @@ private fun BaseCalendarPageContent(
             }
             BaseCalendarPageLayout(
                 page = page,
+                dateRange = state.dateRange,
                 config = config,
                 today = today,
                 dayContent = dayContent,
@@ -143,6 +144,7 @@ private fun BaseCalendarPageContent(
             BaseTimelineSection(
                 timeline = timelineSection,
                 dates = page.rows.flatten(),
+                dateRange = state.dateRange,
                 now = now,
                 showDayHeader = false,
                 modifier = Modifier

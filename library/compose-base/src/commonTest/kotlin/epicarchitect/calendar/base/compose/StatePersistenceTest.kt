@@ -54,19 +54,24 @@ class StatePersistenceTest {
 
     @Test
     fun singlePickerStateRestoresSelection() {
-        val saver = singleDatePickerStateSaver(selectableDates = SelectableDates.All)
+        val saver = singleDatePickerStateSaver(
+            selectableDates = SelectableDates.All,
+            dateRange = null,
+        )
         val date = LocalDate(2026, 7, 21)
 
         val selectedRestored = saver.saveAndRestore(
             SingleDatePickerState(
                 selectedDate = date,
                 selectableDates = SelectableDates.All,
+                dateRange = null,
             ),
         )
         val emptyRestored = saver.saveAndRestore(
             SingleDatePickerState(
                 selectedDate = null,
                 selectableDates = SelectableDates.All,
+                dateRange = null,
             ),
         )
 
@@ -82,6 +87,7 @@ class StatePersistenceTest {
         val saver = multipleDatePickerStateSaver(
             maxSize = 3,
             selectableDates = SelectableDates.All,
+            dateRange = null,
         )
         val dates = listOf(
             LocalDate(2026, 7, 21),
@@ -93,6 +99,7 @@ class StatePersistenceTest {
                 selectedDates = dates,
                 maxSize = 3,
                 selectableDates = SelectableDates.All,
+                dateRange = null,
             ),
         )
         val emptyRestored = saver.saveAndRestore(
@@ -100,6 +107,7 @@ class StatePersistenceTest {
                 selectedDates = emptyList(),
                 maxSize = 3,
                 selectableDates = SelectableDates.All,
+                dateRange = null,
             ),
         )
 
@@ -119,7 +127,10 @@ class StatePersistenceTest {
 
     @Test
     fun rangePickerStateRestoresSelection() {
-        val saver = rangeDatePickerStateSaver(selectableDates = SelectableDates.All)
+        val saver = rangeDatePickerStateSaver(
+            selectableDates = SelectableDates.All,
+            dateRange = null,
+        )
         val start = LocalDate(2026, 7, 21)
         val end = LocalDate(2026, 7, 25)
 
@@ -128,6 +139,7 @@ class StatePersistenceTest {
                 selectedStartDate = start,
                 selectedEndDate = end,
                 selectableDates = SelectableDates.All,
+                dateRange = null,
             ),
         )
         val startOnlyRestored = saver.saveAndRestore(
@@ -135,6 +147,7 @@ class StatePersistenceTest {
                 selectedStartDate = start,
                 selectedEndDate = null,
                 selectableDates = SelectableDates.All,
+                dateRange = null,
             ),
         )
         val emptyRestored = saver.saveAndRestore(
@@ -142,6 +155,7 @@ class StatePersistenceTest {
                 selectedStartDate = null,
                 selectedEndDate = null,
                 selectableDates = SelectableDates.All,
+                dateRange = null,
             ),
         )
 

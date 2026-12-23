@@ -39,17 +39,21 @@ fun DatePickerTesting(
 ) {
     var calendarConfig by remember(baseConfig) { mutableStateOf(baseConfig) }
     var pickerVariant by remember { mutableStateOf(DatePickerVariant.Single) }
-    val singleState = rememberSingleDatePickerState()
-    val multipleState = rememberMultipleDatePickerState(maxSize = 3)
-    val rangeState = rememberRangeDatePickerState()
+    val today = remember { todayBySystem(TimeZoneContext.System.currentTimeZone()) }
+    val dateRange = remember(today) { defaultBaseCalendarDateRange(today) }
+    val singleState = rememberSingleDatePickerState(dateRange = dateRange)
+    val multipleState = rememberMultipleDatePickerState(
+        maxSize = 3,
+        dateRange = dateRange,
+    )
+    val rangeState = rememberRangeDatePickerState(dateRange = dateRange)
     val pickerState: BaseDatePickerState = when (pickerVariant) {
         DatePickerVariant.Single -> singleState
         DatePickerVariant.Multiple -> multipleState
         DatePickerVariant.Range -> rangeState
     }
-    val today = remember { todayBySystem(TimeZoneContext.System.currentTimeZone()) }
     val calendarState = rememberBaseCalendarState(
-        dateRange = remember(today) { defaultBaseCalendarDateRange(today) },
+        dateRange = dateRange,
         initialFocusedDate = today,
     )
 

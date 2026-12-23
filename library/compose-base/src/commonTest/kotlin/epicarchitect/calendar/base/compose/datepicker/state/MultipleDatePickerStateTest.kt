@@ -17,6 +17,7 @@ class MultipleDatePickerStateTest {
             selectedDates = emptyList(),
             maxSize = null,
             selectableDates = SelectableDates.All,
+            dateRange = null,
         )
 
         state.toggleDateSelection(first)
@@ -41,6 +42,7 @@ class MultipleDatePickerStateTest {
             selectedDates = emptyList(),
             maxSize = 2,
             selectableDates = SelectableDates.All,
+            dateRange = null,
         )
 
         state.toggleDateSelection(first)
@@ -62,6 +64,7 @@ class MultipleDatePickerStateTest {
             selectedDates = emptyList(),
             maxSize = null,
             selectableDates = SelectableDates.All,
+            dateRange = null,
         )
 
         dates.forEach(state::toggleDateSelection)
@@ -79,6 +82,7 @@ class MultipleDatePickerStateTest {
             ),
             maxSize = 2,
             selectableDates = SelectableDates.All,
+            dateRange = null,
         )
 
         assertEquals(
@@ -93,6 +97,7 @@ class MultipleDatePickerStateTest {
             selectedDates = emptyList(),
             maxSize = 2,
             selectableDates = SelectableDates.All,
+            dateRange = null,
         )
 
         state.selectedDates = listOf(
@@ -114,8 +119,31 @@ class MultipleDatePickerStateTest {
                 selectedDates = emptyList(),
                 maxSize = 0,
                 selectableDates = SelectableDates.All,
+                dateRange = null,
             )
         }
+    }
+
+    @Test
+    fun dateRangeRestrictsToggleAndProgrammaticSelection() {
+        val range = LocalDate(2026, 10, 5)..LocalDate(2026, 10, 10)
+        val state = MultipleDatePickerState(
+            selectedDates = emptyList(),
+            maxSize = null,
+            selectableDates = SelectableDates.All,
+            dateRange = range,
+        )
+
+        state.toggleDateSelection(LocalDate(2026, 10, 4))
+        assertEquals(emptyList(), state.selectedDates)
+
+        state.toggleDateSelection(LocalDate(2026, 10, 5))
+        assertEquals(listOf(LocalDate(2026, 10, 5)), state.selectedDates)
+
+        assertFailsWith<IllegalArgumentException> {
+            state.selectedDates = listOf(LocalDate(2026, 10, 11))
+        }
+        assertEquals(listOf(LocalDate(2026, 10, 5)), state.selectedDates)
     }
 
     @Test
@@ -127,6 +155,7 @@ class MultipleDatePickerStateTest {
             selectableDates = object : SelectableDates {
                 override fun isSelectableDate(date: LocalDate) = date != blocked
             },
+            dateRange = null,
         )
 
         state.toggleDateSelection(blocked)
