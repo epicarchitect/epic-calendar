@@ -141,22 +141,18 @@ private fun BaseCalendarDay(
 ) {
     key(date) {
         val isVisible = config.displayOutsideDays || isInCurrentRange
-        val cellModifier = if (isVisible) {
-            val clickModifier = if (onDayClick == null) {
-                Modifier
-            } else {
-                Modifier.clickable {
-                    onDayClick(date)
-                }
+        val clickModifier = if (isVisible && onDayClick != null) {
+            Modifier.clickable {
+                onDayClick(date)
             }
-            modifier
-                .clip(config.dayShape)
-                .height(config.dayViewHeight)
-                .fillMaxWidth()
-                .then(clickModifier)
         } else {
-            modifier
+            Modifier
         }
+        val cellModifier = modifier
+            .clip(config.dayShape)
+            .height(config.dayViewHeight)
+            .fillMaxWidth()
+            .then(clickModifier)
 
         Box(
             modifier = cellModifier,
