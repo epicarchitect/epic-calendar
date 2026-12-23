@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import epicarchitect.calendar.base.toLocalDateOrNull
 import kotlinx.datetime.LocalDate
 
 @Stable
@@ -109,7 +110,7 @@ internal fun multipleDatePickerStateSaver(
         val dates = if (saved.isEmpty()) {
             emptyList()
         } else {
-            saved.split(MultipleDatesSeparator).map { LocalDate.parse(it) }
+            saved.split(MultipleDatesSeparator).mapNotNull { it.toLocalDateOrNull() }
         }
         val validDates = dates
             .filter { date ->

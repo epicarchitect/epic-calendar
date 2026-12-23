@@ -21,11 +21,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import epicarchitect.calendar.base.BaseCalendarZoom
 import epicarchitect.calendar.base.EpicCalendarPage
-import epicarchitect.calendar.base.localDateTimeBySystem
+import epicarchitect.calendar.base.rememberLocalDateTime
 import epicarchitect.calendar.base.supportsTimeline
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZoneContext
 
 typealias BaseCalendarRangesContent = @Composable (ClosedRange<LocalDate>) -> BaseCalendarRanges?
 
@@ -37,9 +36,7 @@ fun BaseCalendar(
     dayOfWeekContent: BaseDayOfWeekContent,
     state: BaseCalendarState,
     modifier: Modifier = Modifier,
-    now: LocalDateTime = remember {
-        localDateTimeBySystem(TimeZoneContext.System.currentTimeZone())
-    },
+    now: LocalDateTime = rememberLocalDateTime(),
     userScrollEnabled: Boolean = true,
     zoom: BaseCalendarZoom? = null,
     config: BaseCalendarConfig = rememberBaseCalendarConfig(),

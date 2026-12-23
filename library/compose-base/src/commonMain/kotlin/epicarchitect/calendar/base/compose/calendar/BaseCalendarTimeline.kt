@@ -59,12 +59,27 @@ fun rememberBaseCalendarTimeline(
 ): BaseCalendarTimeline {
     val timeScrollState = rememberScrollState()
     val density = LocalDensity.current
-    var initialScrollApplied by rememberSaveable { mutableStateOf(false) }
+    var appliedScrollKey by rememberSaveable { mutableStateOf<String?>(null) }
     val currentEvents by rememberUpdatedState(events)
     val currentTimeLabelContent by rememberUpdatedState(timeLabelContent)
+    val scrollKey = remember(
+        initialScrollTime,
+        config.startHour,
+        config.endHour,
+        config.hourHeight,
+        density,
+    ) {
+        listOf(
+            initialScrollTime.toString(),
+            config.startHour.toString(),
+            config.endHour.toString(),
+            config.hourHeight.toString(),
+            density.toString(),
+        ).joinToString(separator = "|")
+    }
 
-    LaunchedEffect(timeScrollState, initialScrollTime, config, density) {
-        if (initialScrollApplied) return@LaunchedEffect
+    LaunchedEffect(timeScrollState, scrollKey) {
+        if (appliedScrollKey == scrollKey) return@LaunchedEffect
 
         val timeMinute = initialScrollTime.hour * MinutesPerHour + initialScrollTime.minute
         val targetMinute = timeMinute
@@ -72,7 +87,7 @@ fun rememberBaseCalendarTimeline(
         val hourHeightPx = with(density) { config.hourHeight.toPx() }
         val offsetPx = (hourHeightPx * targetMinute / MinutesPerHour).toInt()
         timeScrollState.scrollTo(offsetPx)
-        initialScrollApplied = true
+        appliedScrollKey = scrollKey
     }
 
     return remember(

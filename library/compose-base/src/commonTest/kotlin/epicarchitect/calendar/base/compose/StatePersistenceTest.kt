@@ -152,6 +152,18 @@ class StatePersistenceTest {
     }
 
     @Test
+    fun timeSelectionStateRestoreToleratesMalformedState() {
+        val restored = requireNotNull(
+            BaseTimeSelectionStateSaver.restore(
+                listOf("not-a-number", "not-a-date", "also-not-a-date"),
+            ),
+        )
+
+        assertNull(restored.selection)
+        assertEquals(expected = 15, actual = restored.snapMinutes)
+    }
+
+    @Test
     fun singlePickerRestoreDropsInvalidSelection() {
         val selectedDate = LocalDate(2026, 7, 21)
         val state = SingleDatePickerState(
@@ -190,6 +202,24 @@ class StatePersistenceTest {
 
         assertEquals(
             listOf(LocalDate(2026, 7, 1), LocalDate(2026, 7, 5)),
+            restored.selectedDates,
+        )
+    }
+
+    @Test
+    fun multiplePickerRestoreToleratesMalformedDates() {
+        val saver = multipleDatePickerStateSaver(
+            maxSize = 2,
+            selectableDates = SelectableDates.All,
+            dateRange = LocalDate(2026, 7, 1)..LocalDate(2026, 7, 5),
+        )
+
+        val restored = requireNotNull(
+            saver.restore("not-a-date,2026-07-01,2026-07-02"),
+        )
+
+        assertEquals(
+            listOf(LocalDate(2026, 7, 1), LocalDate(2026, 7, 2)),
             restored.selectedDates,
         )
     }

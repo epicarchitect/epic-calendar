@@ -28,11 +28,10 @@ import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarTimeline
 import epicarchitect.calendar.base.compose.calendar.rememberBaseTimelineConfig
 import epicarchitect.calendar.base.compose.datepicker.state.BaseDatePickerState
 import epicarchitect.calendar.base.defaultBaseCalendarDateRange
-import epicarchitect.calendar.base.localDateTimeBySystem
+import epicarchitect.calendar.base.rememberLocalDateTime
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.TimeZoneContext
 
 typealias EpicCalendarTimeline = BaseCalendarTimeline
 
@@ -84,9 +83,7 @@ sealed interface EpicCalendarSelection {
 @Composable
 fun EpicCalendar(
     modifier: Modifier = Modifier,
-    now: LocalDateTime = remember {
-        localDateTimeBySystem(TimeZoneContext.System.currentTimeZone())
-    },
+    now: LocalDateTime = rememberLocalDateTime(),
     state: BaseCalendarState = rememberDefaultEpicCalendarState(now),
     userScrollEnabled: Boolean = true,
     zoom: EpicCalendarZoom? = null,

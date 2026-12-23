@@ -62,4 +62,52 @@ class BaseTimeSelectionStateTest {
             )
         }
     }
+
+    @Test
+    fun selectionSpanKeepsSnapLengthAtWindowEnd() {
+        assertEquals(
+            expected = MinuteSpan(start = 570, end = 660),
+            actual = resolveTimelineSelectionSpan(
+                anchorMinute = 600,
+                minute = 600,
+                snapMinutes = 90,
+                startMinute = 540,
+                endMinute = 660,
+            ),
+        )
+        assertEquals(
+            expected = MinuteSpan(start = 570, end = 660),
+            actual = resolveTimelineSelectionSpan(
+                anchorMinute = 660,
+                minute = 660,
+                snapMinutes = 90,
+                startMinute = 540,
+                endMinute = 660,
+            ),
+        )
+        assertEquals(
+            expected = MinuteSpan(start = 540, end = 630),
+            actual = resolveTimelineSelectionSpan(
+                anchorMinute = 540,
+                minute = 600,
+                snapMinutes = 90,
+                startMinute = 540,
+                endMinute = 660,
+            ),
+        )
+    }
+
+    @Test
+    fun selectionSpanFitsWindowWithEqualSnapAndWindow() {
+        assertEquals(
+            expected = MinuteSpan(start = 540, end = 600),
+            actual = resolveTimelineSelectionSpan(
+                anchorMinute = 600,
+                minute = 600,
+                snapMinutes = 60,
+                startMinute = 540,
+                endMinute = 600,
+            ),
+        )
+    }
 }

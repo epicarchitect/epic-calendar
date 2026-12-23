@@ -188,7 +188,8 @@ EpicCalendar(
 `animationScale` tune the mode transition; entering and exiting content scale around
 `1 ± animationScale`. `defaultBaseCalendarZoom()` returns the default ladder with the default
 animation settings. The Material 3 switcher can be placed anywhere around the calendar, while base
-users can drive `state.mode` directly or render their own control from `zoom.modes`.
+users can drive `state.mode` directly or render their own control from `zoom.modes`. The Material 3
+switcher uses localized labels from Compose resources by default; pass `modeLabel` to override them.
 
 Navigation is available through suspend functions:
 
@@ -316,8 +317,8 @@ Timeline behavior:
 - timed events crossing midnight or the visible hour window are clipped with continuation flags
 - overlapping events receive columns inside each overlap cluster
 - all-day events are rendered in a separate lane
-- `now` drives today highlighting and the timeline current-time indicator; pass a fixed `LocalDateTime` in previews/tests
-- `timeScrollState` and `initialScrollTime` control the vertical time position
+- `now` drives today highlighting and the timeline current-time indicator; when omitted it updates at minute boundaries, and a fixed `LocalDateTime` can be passed in previews/tests
+- `timeScrollState` and `initialScrollTime` control the vertical time position; changing `initialScrollTime` or the visible hour window/row height repositions the scroll to `initialScrollTime`
 - mode changes animate between day, three-day and week views when zoom is configured
 - the timeline section is hidden for `Month` and `Weeks(2)`
 - dynamic data can be read inside slots; the `now` provider is read only by the current-time indicator, so ticking it does not recompose the whole timeline
@@ -329,7 +330,7 @@ Fast-changing data is read inside the slots that render it, so ticking state doe
 - badges: read the ticking state inside `dayContent`;
 - ranges: read it inside the `ranges` provider lambda;
 - events: read it inside the `events` provider lambda;
-- current time: pass `now: LocalDateTime`; keep the ticking state in a small wrapper around the calendar so only that subtree recomposes.
+- current time: omit `now` to update once per minute, or pass `now: LocalDateTime` and keep the ticking state in a small wrapper around the calendar so only that subtree recomposes.
 
 The built-in timeline stores current `now` in a stable provider internally, so the timeline current-time indicator is isolated from the event layout. Read other ticking state inside the slot lambda instead of at the screen level to avoid unnecessary recompositions.
 
@@ -404,6 +405,9 @@ EpicCalendar(
     ),
 )
 ```
+
+When `now` is omitted, the calendar uses `rememberLocalDateTime()`, which updates at minute
+boundaries so today highlighting and the current-time indicator stay current.
 
 If you build your own component on the framework but want the Material 3 cell appearance, call the
 defaults functions in your slots:

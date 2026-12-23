@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import epicarchitect.calendar.base.toLocalDateTimeOrNull
 import kotlinx.datetime.LocalDateTime
 
 internal data class MinuteSpan(
@@ -87,15 +88,23 @@ internal val BaseTimeSelectionStateSaver = listSaver<BaseTimeSelectionState, Str
         )
     },
     restore = { saved ->
-        val selection = saved[1].takeIf { it.isNotEmpty() }?.let { start ->
+        val snapMinutes = saved.getOrNull(0)
+            ?.toIntOrNull()
+            ?.takeIf { it > 0 }
+            ?: DefaultSnapMinutes
+        val start = saved.getOrNull(1)?.toLocalDateTimeOrNull()
+        val end = saved.getOrNull(2)?.toLocalDateTimeOrNull()
+        val selection = if (start != null && end != null && end > start) {
             BaseTimeSelection(
-                start = LocalDateTime.parse(start),
-                endExclusive = LocalDateTime.parse(saved[2]),
+                start = start,
+                endExclusive = end,
             )
+        } else {
+            null
         }
         BaseTimeSelectionState(
             initialSelection = selection,
-            snapMinutes = saved[0].toInt(),
+            snapMinutes = snapMinutes,
         )
     },
 )

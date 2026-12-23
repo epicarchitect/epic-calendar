@@ -62,14 +62,17 @@ internal fun Modifier.timelineSelection(
                 anchorDate = position.date.takeIf { it in dateRange }
                 if (anchorDate != null) {
                     anchorMinute = position.minute
-                    val endMinute = (anchorMinute + timeSelection.snapMinutes)
-                        .coerceAtMost(config.endMinute)
-                    if (endMinute > anchorMinute) {
-                        timeSelection.setSelection(
-                            start = dateTimeAt(date = position.date, minute = anchorMinute),
-                            endExclusive = dateTimeAt(date = position.date, minute = endMinute),
-                        )
-                    }
+                    val span = resolveTimelineSelectionSpan(
+                        anchorMinute = anchorMinute,
+                        minute = anchorMinute,
+                        snapMinutes = timeSelection.snapMinutes,
+                        startMinute = config.startMinute,
+                        endMinute = config.endMinute,
+                    )
+                    timeSelection.setSelection(
+                        start = dateTimeAt(date = position.date, minute = span.start),
+                        endExclusive = dateTimeAt(date = position.date, minute = span.end),
+                    )
                 }
             },
             onDrag = { change, _ ->
@@ -81,14 +84,16 @@ internal fun Modifier.timelineSelection(
                     config = config,
                     snapMinutes = timeSelection.snapMinutes,
                 )
-                val startMinute = minOf(a = anchorMinute, b = minute)
-                    .coerceAtMost(config.endMinute - timeSelection.snapMinutes)
-                val endMinute = maxOf(a = anchorMinute, b = minute)
-                    .coerceAtLeast(startMinute + timeSelection.snapMinutes)
-                    .coerceAtMost(config.endMinute)
+                val span = resolveTimelineSelectionSpan(
+                    anchorMinute = anchorMinute,
+                    minute = minute,
+                    snapMinutes = timeSelection.snapMinutes,
+                    startMinute = config.startMinute,
+                    endMinute = config.endMinute,
+                )
                 timeSelection.setSelection(
-                    start = dateTimeAt(date = date, minute = startMinute),
-                    endExclusive = dateTimeAt(date = date, minute = endMinute),
+                    start = dateTimeAt(date = date, minute = span.start),
+                    endExclusive = dateTimeAt(date = date, minute = span.end),
                 )
             },
         )
@@ -99,6 +104,21 @@ private data class TimelinePosition(
     val date: LocalDate,
     val minute: Int,
 )
+
+internal fun resolveTimelineSelectionSpan(
+    anchorMinute: Int,
+    minute: Int,
+    snapMinutes: Int,
+    startMinute: Int,
+    endMinute: Int,
+): MinuteSpan {
+    val maxStart = endMinute - snapMinutes
+    val start = minOf(anchorMinute, minute).coerceIn(startMinute, maxStart)
+    val end = maxOf(anchorMinute, minute)
+        .coerceAtLeast(start + snapMinutes)
+        .coerceAtMost(endMinute)
+    return MinuteSpan(start = start, end = end)
+}
 
 private fun BaseTimeSelection.clippedSpan(
     date: LocalDate,

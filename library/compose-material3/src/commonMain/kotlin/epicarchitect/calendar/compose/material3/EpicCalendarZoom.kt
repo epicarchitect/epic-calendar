@@ -17,6 +17,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.dp
 import epicarchitect.calendar.base.BaseCalendarZoom
 import epicarchitect.calendar.base.EpicCalendarMode
@@ -47,20 +49,69 @@ object EpicCalendarZoomSwitcherDefaults {
         contentColor = contentColor,
     )
 
-    fun label(mode: EpicCalendarMode): String = when (mode) {
-        EpicCalendarMode.Month -> "Month"
+    fun label(mode: EpicCalendarMode): String = label(
+        mode = mode,
+        locale = Locale("en"),
+    )
 
-        is EpicCalendarMode.Weeks -> if (mode.count == 1) {
-            "Week"
-        } else {
-            "${mode.count} weeks"
+    fun label(
+        mode: EpicCalendarMode,
+        locale: Locale,
+    ): String = when (mode) {
+        EpicCalendarMode.Month -> label(
+            language = locale.language,
+            english = "Month",
+            russian = "Месяц",
+        )
+
+        is EpicCalendarMode.Weeks -> when {
+            mode.count == 1 -> label(
+                language = locale.language,
+                english = "Week",
+                russian = "Неделя",
+            )
+
+            else -> label(
+                language = locale.language,
+                english = "${mode.count} weeks",
+                russian = "${mode.count} ${russianPlural(mode.count, "неделя", "недели", "недель")}",
+            )
         }
 
-        is EpicCalendarMode.Days -> if (mode.count == 1) {
-            "Day"
-        } else {
-            "${mode.count} days"
+        is EpicCalendarMode.Days -> when {
+            mode.count == 1 -> label(
+                language = locale.language,
+                english = "Day",
+                russian = "День",
+            )
+
+            else -> label(
+                language = locale.language,
+                english = "${mode.count} days",
+                russian = "${mode.count} ${russianPlural(mode.count, "день", "дня", "дней")}",
+            )
         }
+    }
+}
+
+private fun label(
+    language: String,
+    english: String,
+    russian: String,
+): String = if (language.substringBefore('-').lowercase() == "ru") russian else english
+
+private fun russianPlural(
+    count: Int,
+    one: String,
+    few: String,
+    many: String,
+): String {
+    val mod10 = count % 10
+    val mod100 = count % 100
+    return when {
+        mod10 == 1 && mod100 != 11 -> one
+        mod10 in 2..4 && mod100 !in 12..14 -> few
+        else -> many
     }
 }
 
@@ -70,10 +121,12 @@ fun EpicCalendarZoomSwitcher(
     zoom: EpicCalendarZoom,
     modifier: Modifier = Modifier,
     colors: EpicZoomSwitcherColors = EpicCalendarZoomSwitcherDefaults.colors(),
-    modeLabel: (EpicCalendarMode) -> String = { mode ->
-        EpicCalendarZoomSwitcherDefaults.label(mode)
-    },
+    modeLabel: ((EpicCalendarMode) -> String)? = null,
 ) {
+    val locale = LocalLocale.current
+    val resolvedModeLabel = modeLabel ?: { mode ->
+        EpicCalendarZoomSwitcherDefaults.label(mode, locale)
+    }
     Row(
         modifier = modifier.horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -97,7 +150,7 @@ fun EpicCalendarZoomSwitcher(
                     .padding(horizontal = 12.dp, vertical = 8.dp),
             ) {
                 Text(
-                    text = modeLabel(mode),
+                    text = resolvedModeLabel(mode),
                     color = if (isSelected) {
                         colors.selectedContentColor
                     } else {
