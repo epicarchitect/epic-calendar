@@ -12,8 +12,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,7 +28,7 @@ import epicarchitect.calendar.base.compose.calendar.defaultBaseTimelineConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
 import epicarchitect.calendar.base.compose.calendar.rememberBaseTimeSelectionState
 import epicarchitect.calendar.base.defaultBaseCalendarZoom
-import epicarchitect.calendar.base.localDateTimeBySystem
+import epicarchitect.calendar.base.todayBySystem
 import epicarchitect.calendar.compose.material3.EpicCalendar
 import epicarchitect.calendar.compose.material3.EpicCalendarZoomSwitcher
 import epicarchitect.calendar.compose.material3.EpicTimelineDefaults
@@ -39,7 +37,6 @@ import epicarchitect.calendar.compose.material3.EpicTimelineItem
 import epicarchitect.calendar.compose.material3.rememberEpicCalendarTimeline
 import epicarchitect.sample.Switch
 import epicarchitect.sample.TestingLayout
-import kotlinx.coroutines.delay
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -54,9 +51,7 @@ fun TimelineTesting(
     modifier: Modifier = Modifier,
     onBack: () -> Unit = {},
 ) {
-    val nowState = rememberTickingNow()
-    val now = nowState.value
-    val today = now.date
+    val today = remember { todayBySystem(TimeZoneContext.System.currentTimeZone()) }
     var showCurrentTime by remember { mutableStateOf(true) }
     var showAllDayEvents by remember { mutableStateOf(true) }
     val state = rememberBaseCalendarState(
@@ -67,12 +62,11 @@ fun TimelineTesting(
         initialMode = EpicCalendarMode.Days(1),
     )
     val events = remember(today) { timelineEvents(today) }
-    val config = remember(showCurrentTime, showAllDayEvents) {
+    val config = remember(showAllDayEvents) {
         defaultBaseTimelineConfig().copy(
             hourHeight = 60.dp,
             startHour = 0,
             endHour = 24,
-            showCurrentTime = showCurrentTime,
             showAllDayEvents = showAllDayEvents,
         )
     }
@@ -139,10 +133,10 @@ fun TimelineTesting(
                     .weight(1f)
                     .fillMaxWidth(),
                 state = state,
-                now = now,
                 zoom = zoom,
                 config = baseConfig,
                 timeline = timeline,
+                showCurrentTime = showCurrentTime,
             )
         }
     }
@@ -153,20 +147,6 @@ fun TimelineTesting(
             onDismiss = { selectedEvent = null },
         )
     }
-}
-
-@Composable
-private fun rememberTickingNow(): State<LocalDateTime> {
-    val nowState = remember {
-        mutableStateOf(localDateTimeBySystem(TimeZoneContext.System.currentTimeZone()))
-    }
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(TickMillis)
-            nowState.value = localDateTimeBySystem(TimeZoneContext.System.currentTimeZone())
-        }
-    }
-    return nowState
 }
 
 @Composable
@@ -347,7 +327,6 @@ private fun TimelineTestingPreview() {
     }
 }
 
-private const val TickMillis = 1000L
 private const val DayOffsetTomorrow = 1
 private const val DayOffsetNextWeek = 5
 private const val Midnight = 0

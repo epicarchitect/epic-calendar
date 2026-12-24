@@ -1,7 +1,9 @@
 package epicarchitect.calendar.base.compose.ranges
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.LayoutDirection
 import epicarchitect.calendar.base.EpicGridCoordinates
 import epicarchitect.calendar.base.EpicRangeInfo
@@ -104,6 +106,63 @@ class DrawRangeTest {
             ),
             rects,
         )
+    }
+
+    @Test
+    fun baseRangeDrawCachesRectsAndOutlineOffsets() {
+        val color = Color.Red
+        val draw = calculateBaseRangeDraw(
+            rangeInfo = rangeInfo(
+                start = EpicGridCoordinates(x = 0, y = 0),
+                end = EpicGridCoordinates(x = 2, y = 1),
+                isStartInGrid = true,
+                isEndInGrid = true,
+            ),
+            color = color,
+            itemSize = itemSize,
+            rowsSpacerHeightPx = 5f,
+            columnCount = 7,
+            layoutDirection = LayoutDirection.Ltr,
+        )
+
+        assertEquals(color, draw.color)
+        assertEquals(
+            listOf(
+                Rect(left = 5f, top = 0f, right = 70f, bottom = 20f),
+                Rect(left = 0f, top = 25f, right = 25f, bottom = 45f),
+            ),
+            draw.rects,
+        )
+        assertEquals(
+            listOf(
+                Offset(x = 0f, y = 0f),
+                Offset(x = 20f, y = 25f),
+            ),
+            draw.outlineOffsets,
+        )
+    }
+
+    @Test
+    fun baseRangeDrawSkipsOutlineOffsetsOutsideGrid() {
+        val draw = calculateBaseRangeDraw(
+            rangeInfo = rangeInfo(
+                start = EpicGridCoordinates(x = 0, y = 0),
+                end = EpicGridCoordinates(x = 2, y = 0),
+                isStartInGrid = false,
+                isEndInGrid = false,
+            ),
+            color = Color.Blue,
+            itemSize = itemSize,
+            rowsSpacerHeightPx = 0f,
+            columnCount = 7,
+            layoutDirection = LayoutDirection.Rtl,
+        )
+
+        assertEquals(
+            listOf(Rect(left = 40f, top = 0f, right = 70f, bottom = 20f)),
+            draw.rects,
+        )
+        assertEquals(emptyList(), draw.outlineOffsets)
     }
 
     private fun rangeInfo(

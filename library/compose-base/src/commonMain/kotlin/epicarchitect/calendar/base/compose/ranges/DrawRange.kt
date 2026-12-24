@@ -1,71 +1,65 @@
 package epicarchitect.calendar.base.compose.ranges
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.drawOutline
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.LayoutDirection
 import epicarchitect.calendar.base.EpicRangeInfo
 
-internal fun DrawScope.drawBaseRange(
+internal data class DrawRange(
+    val color: Color,
+    val rects: List<Rect>,
+    val outlineOffsets: List<Offset>,
+)
+
+internal fun calculateBaseRangeDraw(
     rangeInfo: EpicRangeInfo,
     color: Color,
     itemSize: Size,
     rowsSpacerHeightPx: Float,
     columnCount: Int,
     layoutDirection: LayoutDirection,
-    itemShapeOutline: Outline,
-) {
-    calculateBaseRangeRects(
-        rangeInfo = rangeInfo,
-        itemSize = itemSize,
-        rowsSpacerHeightPx = rowsSpacerHeightPx,
-        columnCount = columnCount,
-        layoutDirection = layoutDirection,
-    ).forEach { rect ->
-        drawRect(
-            color = color,
-            topLeft = rect.topLeft,
-            size = rect.size,
-        )
-    }
-
+): DrawRange {
     val rowHeight = itemSize.height + rowsSpacerHeightPx
-
-    if (rangeInfo.isStartInGrid) {
-        translate(
-            left = visualColumn(
-                column = rangeInfo.startCoordinates.x,
-                columnCount = columnCount,
-                layoutDirection = layoutDirection,
-            ) * itemSize.width,
-            top = rangeInfo.startCoordinates.y * rowHeight,
-        ) {
-            drawOutline(
-                outline = itemShapeOutline,
-                color = color,
+    val outlineOffsets = buildList {
+        if (rangeInfo.isStartInGrid) {
+            add(
+                Offset(
+                    x = visualColumn(
+                        column = rangeInfo.startCoordinates.x,
+                        columnCount = columnCount,
+                        layoutDirection = layoutDirection,
+                    ) * itemSize.width,
+                    y = rangeInfo.startCoordinates.y * rowHeight,
+                ),
+            )
+        }
+        if (rangeInfo.isEndInGrid) {
+            add(
+                Offset(
+                    x = visualColumn(
+                        column = rangeInfo.endCoordinates.x,
+                        columnCount = columnCount,
+                        layoutDirection = layoutDirection,
+                    ) * itemSize.width,
+                    y = rangeInfo.endCoordinates.y * rowHeight,
+                ),
             )
         }
     }
 
-    if (rangeInfo.isEndInGrid) {
-        translate(
-            left = visualColumn(
-                column = rangeInfo.endCoordinates.x,
-                columnCount = columnCount,
-                layoutDirection = layoutDirection,
-            ) * itemSize.width,
-            top = rangeInfo.endCoordinates.y * rowHeight,
-        ) {
-            drawOutline(
-                outline = itemShapeOutline,
-                color = color,
-            )
-        }
-    }
+    return DrawRange(
+        color = color,
+        rects = calculateBaseRangeRects(
+            rangeInfo = rangeInfo,
+            itemSize = itemSize,
+            rowsSpacerHeightPx = rowsSpacerHeightPx,
+            columnCount = columnCount,
+            layoutDirection = layoutDirection,
+        ),
+        outlineOffsets = outlineOffsets,
+    )
 }
 
 internal fun calculateBaseRangeRects(

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -37,7 +36,6 @@ import epicarchitect.calendar.base.TimelineDayLayout
 import epicarchitect.calendar.base.TimelineEventSegment
 import epicarchitect.calendar.base.calculateTimelineDayLayout
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlin.math.roundToInt
 
@@ -47,7 +45,7 @@ internal fun BaseTimelinePageLayout(
     dateRange: ClosedRange<LocalDate>,
     events: List<TimelineEventItem>,
     timeline: BaseCalendarTimeline,
-    now: () -> LocalDateTime,
+    dayOverlay: TimelineDayOverlayContent?,
     modifier: Modifier = Modifier,
 ) {
     val scrollState = rememberTimelinePageScrollState(timeline)
@@ -131,7 +129,7 @@ internal fun BaseTimelinePageLayout(
                     TimelineDayColumns(
                         dayLayouts = dayLayouts,
                         config = config,
-                        now = now,
+                        dayOverlay = dayOverlay,
                         items = events,
                         selectionSpans = selectionSpans,
                         selectionColor = timeline.selectionColor,
@@ -198,7 +196,7 @@ private fun rememberTimelinePageScrollState(timeline: BaseCalendarTimeline): Scr
 private fun RowScope.TimelineDayColumns(
     dayLayouts: List<TimelineDayLayout?>,
     config: BaseTimelineConfig,
-    now: () -> LocalDateTime,
+    dayOverlay: TimelineDayOverlayContent?,
     items: List<TimelineEventItem>,
     selectionSpans: Map<LocalDate, MinuteSpan>,
     selectionColor: Color,
@@ -214,7 +212,7 @@ private fun RowScope.TimelineDayColumns(
             TimelineDayColumn(
                 layout = layout,
                 config = config,
-                now = now,
+                dayOverlay = dayOverlay,
                 items = items,
                 selection = selectionSpans[layout.date],
                 selectionColor = selectionColor,
@@ -303,7 +301,7 @@ private fun TimelineTimeAxis(
 private fun TimelineDayColumn(
     layout: TimelineDayLayout,
     config: BaseTimelineConfig,
-    now: () -> LocalDateTime,
+    dayOverlay: TimelineDayOverlayContent?,
     items: List<TimelineEventItem>,
     selection: MinuteSpan?,
     selectionColor: Color,
@@ -348,35 +346,8 @@ private fun TimelineDayColumn(
             config = config,
             items = items,
         )
-        if (config.showCurrentTime) {
-            TimelineCurrentTimeIndicator(
-                date = layout.date,
-                now = now,
-                config = config,
-            )
-        }
+        dayOverlay?.invoke(this, layout.date)
     }
-}
-
-@Composable
-private fun TimelineCurrentTimeIndicator(
-    date: LocalDate,
-    now: () -> LocalDateTime,
-    config: BaseTimelineConfig,
-) {
-    val current = now()
-    if (current.date != date) return
-    val nowMinute = current.hour * MinutesPerHour + current.minute
-    if (nowMinute !in config.startMinute until config.endMinute) return
-
-    val offset = config.hourHeight * ((nowMinute - config.startMinute) / MinutesPerHour.toFloat())
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .offset(y = offset)
-            .height(1.dp)
-            .drawBehind { drawRect(config.currentTimeColor) },
-    )
 }
 
 @Composable

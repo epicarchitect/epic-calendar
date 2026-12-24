@@ -21,6 +21,8 @@ typealias TimelineEventsProvider = (ClosedRange<LocalDate>) -> List<TimelineEven
 
 typealias TimelineEventItemContent = @Composable BoxScope.(TimelineEventSegment) -> Unit
 
+typealias TimelineDayOverlayContent = @Composable BoxScope.(LocalDate) -> Unit
+
 class TimelineEventItem(
     val event: TimelineEvent,
     val key: Any,

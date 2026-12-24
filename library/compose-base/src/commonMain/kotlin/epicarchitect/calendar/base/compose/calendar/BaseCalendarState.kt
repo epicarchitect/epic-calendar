@@ -88,10 +88,7 @@ class BaseCalendarState internal constructor(
     internal lateinit var pagerState: PagerState
 
     private val currentRangeState = derivedStateOf {
-        mapping.pageAt(
-            index = pagerState.currentPage,
-            fixedSixWeekGrid = false,
-        ).currentRange
+        mapping.currentRangeAt(index = pagerState.currentPage)
     }
 
     val currentRange: ClosedRange<LocalDate> get() = currentRangeState.value

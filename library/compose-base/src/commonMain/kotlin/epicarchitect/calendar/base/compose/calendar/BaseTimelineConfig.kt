@@ -14,11 +14,9 @@ data class BaseTimelineConfig(
     val eventShape: Shape,
     val allDayShape: Shape,
     val gridLineColor: Color,
-    val currentTimeColor: Color,
     val startHour: Int,
     val endHour: Int,
     val showAllDayEvents: Boolean,
-    val showCurrentTime: Boolean,
 ) {
     init {
         require(hourHeight > 0.dp) { "hourHeight must be > 0.dp" }
@@ -47,11 +45,9 @@ fun defaultBaseTimelineConfig(): BaseTimelineConfig = BaseTimelineConfig(
     eventShape = RoundedCornerShape(8.dp),
     allDayShape = RoundedCornerShape(7.dp),
     gridLineColor = DefaultGridLineColor,
-    currentTimeColor = DefaultCurrentTimeColor,
     startHour = 0,
     endHour = 24,
     showAllDayEvents = true,
-    showCurrentTime = true,
 )
 
 private const val MinutesPerHour = 60
@@ -60,4 +56,3 @@ private const val MaxStartHour = 23
 private const val MinEndHour = 1
 private const val MaxEndHour = 24
 private val DefaultGridLineColor = Color(0x18FFFFFF)
-private val DefaultCurrentTimeColor = Color(0xFFFF5A5F)

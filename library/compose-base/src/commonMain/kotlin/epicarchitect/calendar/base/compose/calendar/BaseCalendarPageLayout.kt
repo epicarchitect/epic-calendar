@@ -24,7 +24,6 @@ internal fun BaseCalendarPageLayout(
     page: EpicCalendarPage,
     dateRange: ClosedRange<LocalDate>,
     config: BaseCalendarConfig,
-    today: LocalDate,
     dayContent: BaseDayContent,
     dayOfWeekContent: BaseDayOfWeekContent,
     modifier: Modifier = Modifier,
@@ -72,7 +71,6 @@ internal fun BaseCalendarPageLayout(
                 rowDates = rowDates,
                 currentRange = page.currentRange,
                 dateRange = dateRange,
-                today = today,
                 config = config,
                 onDayClick = onDayClick,
                 dayContent = dayContent,
@@ -115,7 +113,6 @@ private fun BaseCalendarWeekRow(
     rowDates: List<LocalDate>,
     currentRange: ClosedRange<LocalDate>,
     dateRange: ClosedRange<LocalDate>,
-    today: LocalDate,
     config: BaseCalendarConfig,
     onDayClick: ((LocalDate) -> Unit)?,
     dayContent: BaseDayContent,
@@ -129,7 +126,6 @@ private fun BaseCalendarWeekRow(
                 date = date,
                 isInCurrentRange = date in currentRange,
                 isInDateRange = date in dateRange,
-                today = today,
                 config = config,
                 modifier = Modifier.weight(1f),
                 onDayClick = onDayClick,
@@ -144,7 +140,6 @@ private fun BaseCalendarDay(
     date: LocalDate,
     isInCurrentRange: Boolean,
     isInDateRange: Boolean,
-    today: LocalDate,
     config: BaseCalendarConfig,
     onDayClick: ((LocalDate) -> Unit)?,
     dayContent: BaseDayContent,
@@ -174,7 +169,6 @@ private fun BaseCalendarDay(
                     BaseDayCell(
                         date = date,
                         isInCurrentRange = isInCurrentRange,
-                        isToday = date == today,
                     ),
                 )
             }

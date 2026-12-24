@@ -66,8 +66,7 @@ and always has a pager inside; `userScrollEnabled = false` renders a static page
 ```kotlin
 val timeZone = TimeZoneContext.System.currentTimeZone()
 val locale = LocalLocale.current
-val now = remember { localDateTimeBySystem(timeZone) }
-val today = now.date
+val today = remember { todayBySystem(timeZone) }
 val state = rememberBaseCalendarState(
     dateRange = remember(today) { defaultBaseCalendarDateRange(today) },
     timeZone = timeZone,
@@ -77,14 +76,13 @@ val state = rememberBaseCalendarState(
 
 BaseCalendar(
     dayContent = { cell ->
-        // BaseDayCell with date / isInCurrentRange / isToday
+        // BaseDayCell with date / isInCurrentRange
         Text(text = cell.date.day.toString())
     },
     dayOfWeekContent = { dayOfWeek ->
         Text(text = dayOfWeek.localized(locale))
     },
     state = state,
-    now = now,
     userScrollEnabled = false,
     config = remember {
         defaultBaseCalendarConfig().copy(
@@ -213,22 +211,26 @@ The visible month title can read `state.currentRange.start.yearMonth`.
 
 ### Custom day cells
 
-Day content receives a `BaseDayCell` with `date`, `isInCurrentRange` and `isToday`:
+Day content receives a `BaseDayCell` with `date` and `isInCurrentRange`; the framework does not
+know the current date. Compare `cell.date` with your own `today` when you need a today marker:
 
 ```kotlin
+val today = remember { todayBySystem(TimeZoneContext.System.currentTimeZone()) }
+
 BaseCalendar(
     dayContent = { cell ->
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            val isToday = cell.date == today
             Text(
                 modifier = Modifier.alpha(if (cell.isInCurrentRange) 1f else 0.5f),
                 text = cell.date.day.toString(),
-                style = if (cell.isToday) MaterialTheme.typography.titleMedium
+                style = if (isToday) MaterialTheme.typography.titleMedium
                 else MaterialTheme.typography.bodyMedium,
             )
 
-            if (cell.isToday) {
+            if (isToday) {
                 Box(
                     modifier = Modifier
                         .size(4.dp)
@@ -330,13 +332,13 @@ Timeline behavior:
 - timed events crossing midnight or the visible hour window are clipped with continuation flags
 - overlapping events receive columns inside each overlap cluster
 - all-day events are rendered in a separate lane
-- `now` drives today highlighting and the timeline current-time indicator; when omitted it updates at minute boundaries, and a fixed `LocalDateTime` can be passed in previews/tests
+- the base calendar and timeline do not know the current date or time; pass `timelineDayOverlay` to `BaseCalendar` if you need an app-drawn current-time line; Material 3 `EpicCalendar` renders its own current-time indicator from its `now`
 - `initialScrollTime` sets the vertical time position when the timeline is created; later changes to it do not move the scroll
 - `timeline.scrollTime` reads the logical top time and moves the scroll when assigned; changing the visible hour window or row height keeps that time
 - each composed timeline page owns its vertical scroll state, so pages and zoom sides stay aligned by the logical time position
 - mode changes animate between day, three-day and week views when zoom is configured
 - the timeline section is hidden for `Month` and `Weeks(2)`
-- dynamic data can be read inside slots; the `now` provider is read only by the current-time indicator, so ticking it does not recompose the whole timeline
+- dynamic data can be read inside slots; in Material 3 `EpicCalendar`, `now` is used for today highlighting and the current-time indicator, so ticking it does not recompose the base timeline event layout
 
 ### Frequent updates
 
@@ -345,9 +347,9 @@ Fast-changing data is read inside the slots that render it, so ticking state doe
 - badges: read the ticking state inside `dayContent`;
 - ranges: read it inside the `ranges` provider lambda;
 - events: read it inside the `events` provider lambda;
-- current time: omit `now` to update once per minute, or pass `now: LocalDateTime` and keep the ticking state in a small wrapper around the calendar so only that subtree recomposes.
+- current time: pass `now` to Material 3 `EpicCalendar` (or omit it to use `rememberLocalDateTime()`), or provide your own `timelineDayOverlay` slot in the base layer.
 
-The built-in timeline stores current `now` in a stable provider internally, so the timeline current-time indicator is isolated from the event layout. Read other ticking state inside the slot lambda instead of at the screen level to avoid unnecessary recompositions.
+`BaseCalendar` never reads the clock. In Material 3 `EpicCalendar`, `now` drives today highlighting and the timeline current-time indicator; read other ticking state inside the slot lambda instead of at the screen level to avoid unnecessary recompositions.
 
 ### Timeline time selection
 
@@ -419,16 +421,24 @@ EpicCalendar(
 )
 ```
 
-When `now` is omitted, the calendar uses `rememberLocalDateTime()`, which updates at minute
-boundaries so today highlighting and the current-time indicator stay current.
+`now` is a Material 3 `EpicCalendar` parameter used for today highlighting and the timeline
+current-time indicator. When it is omitted, `rememberLocalDateTime()` updates at minute boundaries.
+Use `showCurrentTime = false` to hide the timeline current-time indicator, and the base
+`BaseCalendar` / `BaseCalendarTimeline` remain time-agnostic (`BaseDayCell` has no `isToday`; pass
+your own `today` to custom day content).
 
 If you build your own component on the framework but want the Material 3 cell appearance, call the
 defaults functions in your slots:
 
 ```kotlin
+val today = remember { todayBySystem(TimeZoneContext.System.currentTimeZone()) }
+
 BaseCalendar(
     dayContent = { cell ->
-        EpicCalendarDefaults.DayContent(cell)
+        EpicCalendarDefaults.DayContent(
+            cell = cell,
+            isToday = cell.date == today,
+        )
     },
     dayOfWeekContent = { dayOfWeek ->
         EpicCalendarDefaults.DayOfWeekContent(dayOfWeek)

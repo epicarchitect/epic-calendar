@@ -22,6 +22,8 @@ object EpicCalendarDefaults {
         textStyle: TextStyle = MaterialTheme.typography.bodyMedium,
         contentColor: Color = MaterialTheme.colorScheme.onSurface,
         outsideDaysAlpha: Float = 0.5f,
+        isToday: Boolean = false,
+        todayContentColor: Color = MaterialTheme.colorScheme.primary,
     ) {
         Text(
             modifier = modifier.alpha(
@@ -29,7 +31,7 @@ object EpicCalendarDefaults {
             ),
             text = cell.date.day.toString(),
             style = textStyle,
-            color = contentColor,
+            color = if (isToday) todayContentColor else contentColor,
         )
     }
 

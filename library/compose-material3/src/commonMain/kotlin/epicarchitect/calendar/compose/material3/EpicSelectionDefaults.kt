@@ -29,6 +29,8 @@ object EpicSelectionDefaults {
         selectionColors: EpicSelectionColors = colors(),
         textStyle: TextStyle = MaterialTheme.typography.bodyMedium,
         contentColor: Color = MaterialTheme.colorScheme.onSurface,
+        todayContentColor: Color = MaterialTheme.colorScheme.primary,
+        isToday: Boolean = false,
     ) {
         val isSelected = state.isDateSelected(cell.date)
         val isSelectable = state.isDateSelectable(cell.date)
@@ -42,7 +44,11 @@ object EpicSelectionDefaults {
             modifier = modifier.alpha(alpha),
             text = cell.date.day.toString(),
             style = textStyle,
-            color = if (isSelected) selectionColors.contentColor else contentColor,
+            color = when {
+                isSelected -> selectionColors.contentColor
+                isToday -> todayContentColor
+                else -> contentColor
+            },
         )
     }
 }

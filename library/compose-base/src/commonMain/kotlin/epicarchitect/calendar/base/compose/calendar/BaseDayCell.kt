@@ -10,7 +10,6 @@ import kotlinx.datetime.LocalDate
 data class BaseDayCell(
     val date: LocalDate,
     val isInCurrentRange: Boolean,
-    val isToday: Boolean,
 )
 
 typealias BaseDayContent = @Composable BoxScope.(BaseDayCell) -> Unit

@@ -16,32 +16,65 @@ internal fun calculateEpicCalendarPage(
 ): EpicCalendarPage = when (mode) {
     EpicCalendarMode.Month -> monthPage(
         pageDate = pageDate,
+        mode = EpicCalendarMode.Month,
         firstDayOfWeek = firstDayOfWeek,
         fixedSixWeekGrid = fixedSixWeekGrid,
     )
 
     is EpicCalendarMode.Weeks -> weeksPage(
         pageDate = pageDate,
-        count = mode.count,
+        mode = mode,
         firstDayOfWeek = firstDayOfWeek,
     )
 
     is EpicCalendarMode.Days -> daysPage(
         pageDate = pageDate,
-        count = mode.count,
+        mode = mode,
+        firstDayOfWeek = firstDayOfWeek,
+    )
+}
+
+internal fun calculateEpicCalendarPageRange(
+    pageDate: LocalDate,
+    mode: EpicCalendarMode,
+    firstDayOfWeek: DayOfWeek,
+): ClosedRange<LocalDate> = when (mode) {
+    EpicCalendarMode.Month -> {
+        val month = pageDate.yearMonth
+        month.onDay(1)..month.onDay(month.numberOfDays)
+    }
+
+    is EpicCalendarMode.Weeks -> {
+        val firstDate = pageDate.minus(
+            value = pageDate.dayOfWeek.index(firstDayOfWeek),
+            unit = DateTimeUnit.DAY,
+        )
+        firstDate..firstDate.plus(
+            value = mode.count * EpicCalendarConstants.DayOfWeekAmount - 1,
+            unit = DateTimeUnit.DAY,
+        )
+    }
+
+    is EpicCalendarMode.Days -> pageDate..pageDate.plus(
+        value = mode.count - 1,
+        unit = DateTimeUnit.DAY,
     )
 }
 
 private fun monthPage(
     pageDate: LocalDate,
+    mode: EpicCalendarMode.Month,
     firstDayOfWeek: DayOfWeek,
     fixedSixWeekGrid: Boolean,
 ): EpicCalendarPage {
-    val month = pageDate.yearMonth
-    val monthFirstDate = month.onDay(1)
-    val monthLastDate = month.onDay(month.numberOfDays)
+    val currentRange = calculateEpicCalendarPageRange(
+        pageDate = pageDate,
+        mode = mode,
+        firstDayOfWeek = firstDayOfWeek,
+    )
+    val monthFirstDate = currentRange.start
     val leadingDays = monthFirstDate.dayOfWeek.index(firstDayOfWeek)
-    val monthCellCount = leadingDays + month.numberOfDays
+    val monthCellCount = leadingDays + pageDate.yearMonth.numberOfDays
     val rowCount = if (fixedSixWeekGrid) {
         EpicCalendarConstants.FixedMonthRowAmount
     } else {
@@ -54,7 +87,7 @@ private fun monthPage(
     )
 
     return page(
-        currentRange = monthFirstDate..monthLastDate,
+        currentRange = currentRange,
         firstDate = firstDate,
         cellCount = rowCount * EpicCalendarConstants.DayOfWeekAmount,
         columnCount = EpicCalendarConstants.DayOfWeekAmount,
@@ -63,22 +96,19 @@ private fun monthPage(
 
 private fun weeksPage(
     pageDate: LocalDate,
-    count: Int,
+    mode: EpicCalendarMode.Weeks,
     firstDayOfWeek: DayOfWeek,
 ): EpicCalendarPage {
-    val firstDate = pageDate.minus(
-        value = pageDate.dayOfWeek.index(firstDayOfWeek),
-        unit = DateTimeUnit.DAY,
+    val currentRange = calculateEpicCalendarPageRange(
+        pageDate = pageDate,
+        mode = mode,
+        firstDayOfWeek = firstDayOfWeek,
     )
-    val cellCount = count * EpicCalendarConstants.DayOfWeekAmount
-    val lastDate = firstDate.plus(
-        value = cellCount - 1,
-        unit = DateTimeUnit.DAY,
-    )
+    val cellCount = mode.count * EpicCalendarConstants.DayOfWeekAmount
 
     return page(
-        currentRange = firstDate..lastDate,
-        firstDate = firstDate,
+        currentRange = currentRange,
+        firstDate = currentRange.start,
         cellCount = cellCount,
         columnCount = EpicCalendarConstants.DayOfWeekAmount,
     )
@@ -86,16 +116,22 @@ private fun weeksPage(
 
 private fun daysPage(
     pageDate: LocalDate,
-    count: Int,
-): EpicCalendarPage = page(
-    currentRange = pageDate..pageDate.plus(
-        value = count - 1,
-        unit = DateTimeUnit.DAY,
-    ),
-    firstDate = pageDate,
-    cellCount = count,
-    columnCount = count,
-)
+    mode: EpicCalendarMode.Days,
+    firstDayOfWeek: DayOfWeek,
+): EpicCalendarPage {
+    val currentRange = calculateEpicCalendarPageRange(
+        pageDate = pageDate,
+        mode = mode,
+        firstDayOfWeek = firstDayOfWeek,
+    )
+
+    return page(
+        currentRange = currentRange,
+        firstDate = pageDate,
+        cellCount = mode.count,
+        columnCount = mode.count,
+    )
+}
 
 private fun page(
     currentRange: ClosedRange<LocalDate>,

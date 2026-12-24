@@ -11,10 +11,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,13 +20,11 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import epicarchitect.calendar.base.BaseCalendarZoom
 import epicarchitect.calendar.base.EpicCalendarMode
 import epicarchitect.calendar.base.EpicCalendarPage
-import epicarchitect.calendar.base.rememberLocalDateTime
 import epicarchitect.calendar.base.supportsTimeline
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalDateTime
 
 typealias BaseCalendarRangesProvider = (ClosedRange<LocalDate>) -> List<BaseCalendarRanges>
 
@@ -40,17 +36,14 @@ fun BaseCalendar(
     dayOfWeekContent: BaseDayOfWeekContent,
     state: BaseCalendarState,
     modifier: Modifier = Modifier,
-    now: LocalDateTime = rememberLocalDateTime(),
     userScrollEnabled: Boolean = true,
     zoom: BaseCalendarZoom? = null,
     config: BaseCalendarConfig = remember { defaultBaseCalendarConfig() },
     ranges: BaseCalendarRangesProvider = { emptyList() },
     onDayClick: ((LocalDate) -> Unit)? = null,
     timeline: BaseCalendarTimeline? = null,
+    timelineDayOverlay: TimelineDayOverlayContent? = null,
 ) {
-    val currentNow = rememberUpdatedState(now)
-    val nowProvider = remember { { currentNow.value } }
-    val today = remember { derivedStateOf { currentNow.value.date } }.value
     val mapping = state.mapping
     val pagerState = state.pagerState
     val contentTarget = remember(mapping, pagerState) {
@@ -113,14 +106,13 @@ fun BaseCalendar(
                     page = page,
                     mode = targetMapping.mode,
                     dateRange = targetMapping.dateRange,
-                    today = today,
                     config = config,
                     ranges = pageRanges,
                     onDayClick = onDayClick,
                     dayContent = dayContent,
                     dayOfWeekContent = dayOfWeekContent,
                     timeline = timeline,
-                    now = nowProvider,
+                    timelineDayOverlay = timelineDayOverlay,
                 )
             }
         }
@@ -133,14 +125,13 @@ private fun BaseCalendarPageContent(
     page: EpicCalendarPage,
     mode: EpicCalendarMode,
     dateRange: ClosedRange<LocalDate>,
-    today: LocalDate,
     config: BaseCalendarConfig,
     ranges: List<BaseCalendarRanges>,
     onDayClick: ((LocalDate) -> Unit)?,
     dayContent: BaseDayContent,
     dayOfWeekContent: BaseDayOfWeekContent,
     timeline: BaseCalendarTimeline?,
-    now: () -> LocalDateTime,
+    timelineDayOverlay: TimelineDayOverlayContent?,
 ) {
     val timelineSection = timeline?.takeIf { mode.supportsTimeline }
     val layoutDirection = LocalLayoutDirection.current
@@ -155,7 +146,6 @@ private fun BaseCalendarPageContent(
                 page = page,
                 dateRange = dateRange,
                 config = config,
-                today = today,
                 dayContent = dayContent,
                 dayOfWeekContent = dayOfWeekContent,
                 modifier = Modifier.weight(1f),
@@ -168,7 +158,7 @@ private fun BaseCalendarPageContent(
                 timeline = timelineSection,
                 dates = pageDates,
                 dateRange = dateRange,
-                now = now,
+                dayOverlay = timelineDayOverlay,
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxWidth()

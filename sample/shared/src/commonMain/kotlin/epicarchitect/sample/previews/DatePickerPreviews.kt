@@ -137,7 +137,6 @@ private fun PickerPreview(
                 EpicCalendar(
                     modifier = Modifier.fillMaxWidth(),
                     state = calendarState,
-                    now = previewNow,
                     selection = pickerState,
                     selectionColors = selectionColors,
                 )

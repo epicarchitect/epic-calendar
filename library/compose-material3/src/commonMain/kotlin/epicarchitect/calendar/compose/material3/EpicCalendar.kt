@@ -19,6 +19,7 @@ import epicarchitect.calendar.base.compose.calendar.BaseDayContent
 import epicarchitect.calendar.base.compose.calendar.BaseDayOfWeekContent
 import epicarchitect.calendar.base.compose.calendar.BaseTimeSelectionState
 import epicarchitect.calendar.base.compose.calendar.BaseTimelineConfig
+import epicarchitect.calendar.base.compose.calendar.TimelineDayOverlayContent
 import epicarchitect.calendar.base.compose.calendar.TimelineEventItem
 import epicarchitect.calendar.base.compose.calendar.TimelineEventsProvider
 import epicarchitect.calendar.base.compose.calendar.TimelineTimeLabelContent
@@ -48,16 +49,19 @@ fun EpicCalendar(
     selectionColors: EpicSelectionColors = EpicSelectionDefaults.colors(),
     ranges: BaseCalendarRangesProvider = { emptyList() },
     onDayClick: ((LocalDate) -> Unit)? = null,
-    dayContent: BaseDayContent = remember(selection, selectionColors) {
+    dayContent: BaseDayContent = remember(selection, selectionColors, now.date) {
         defaultEpicDayContent(
             selection = selection,
             selectionColors = selectionColors,
+            today = now.date,
         )
     },
     dayOfWeekContent: BaseDayOfWeekContent = remember {
         { dayOfWeek -> EpicCalendarDefaults.DayOfWeekContent(dayOfWeek) }
     },
     timeline: EpicCalendarTimeline? = null,
+    showCurrentTime: Boolean = true,
+    currentTimeColor: Color = EpicTimelineDefaults.currentTimeColor,
 ) {
     val currentRanges = rememberUpdatedState(ranges)
     val effectiveRanges: BaseCalendarRangesProvider = remember(selection, selectionColors) {
@@ -88,20 +92,51 @@ fun EpicCalendar(
             }
         }
     }
+    val timelineOverlay = rememberTimelineOverlay(
+        timeline = timeline,
+        now = now,
+        showCurrentTime = showCurrentTime,
+        currentTimeColor = currentTimeColor,
+    )
 
     BaseCalendar(
         dayContent = dayContent,
         dayOfWeekContent = dayOfWeekContent,
         state = state,
         modifier = modifier,
-        now = now,
         userScrollEnabled = userScrollEnabled,
         zoom = zoom,
         config = config,
         ranges = effectiveRanges,
         onDayClick = effectiveOnDayClick,
         timeline = timeline,
+        timelineDayOverlay = timelineOverlay,
     )
+}
+
+@Composable
+private fun rememberTimelineOverlay(
+    timeline: EpicCalendarTimeline?,
+    now: LocalDateTime,
+    showCurrentTime: Boolean,
+    currentTimeColor: Color,
+): TimelineDayOverlayContent? {
+    val timelineConfig = timeline?.config
+    return remember(now, timelineConfig, showCurrentTime, currentTimeColor) {
+        if (!showCurrentTime || timelineConfig == null) {
+            null
+        } else {
+            val overlay: TimelineDayOverlayContent = { date ->
+                EpicTimelineDefaults.CurrentTimeIndicator(
+                    date = date,
+                    now = now,
+                    config = timelineConfig,
+                    color = currentTimeColor,
+                )
+            }
+            overlay
+        }
+    }
 }
 
 @Composable
@@ -117,14 +152,21 @@ private fun rememberDefaultEpicCalendarState(now: LocalDateTime): BaseCalendarSt
 private fun defaultEpicDayContent(
     selection: BaseDatePickerState?,
     selectionColors: EpicSelectionColors,
+    today: LocalDate,
 ): BaseDayContent = if (selection == null) {
-    { cell -> EpicCalendarDefaults.DayContent(cell) }
+    { cell ->
+        EpicCalendarDefaults.DayContent(
+            cell = cell,
+            isToday = cell.date == today,
+        )
+    }
 } else {
     { cell ->
         EpicSelectionDefaults.DayContent(
             cell = cell,
             state = selection,
             selectionColors = selectionColors,
+            isToday = cell.date == today,
         )
     }
 }

@@ -51,18 +51,30 @@ internal class EpicCalendarPageMapping(
             firstDayOfWeek = firstDayOfWeek,
             fixedSixWeekGrid = fixedSixWeekGrid,
         )
+        return EpicCalendarPage(
+            currentRange = clipToDateRange(page.currentRange),
+            rows = page.rows,
+        )
+    }
+
+    fun currentRangeAt(index: Int): ClosedRange<LocalDate> = clipToDateRange(
+        calculateEpicCalendarPageRange(
+            pageDate = pageDateAt(index),
+            mode = mode,
+            firstDayOfWeek = firstDayOfWeek,
+        ),
+    )
+
+    private fun clipToDateRange(range: ClosedRange<LocalDate>): ClosedRange<LocalDate> {
         val clippedStart = maxOf(
-            a = page.currentRange.start,
+            a = range.start,
             b = dateRange.start,
         )
         val clippedEnd = minOf(
-            a = page.currentRange.endInclusive,
+            a = range.endInclusive,
             b = dateRange.endInclusive,
         )
-        return EpicCalendarPage(
-            currentRange = clippedStart..clippedEnd,
-            rows = page.rows,
-        )
+        return clippedStart..clippedEnd
     }
 
     fun pageKey(index: Int): Long = if (index in 0 until pageCount) {

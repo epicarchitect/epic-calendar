@@ -44,7 +44,6 @@ private fun EpicCalendarPagerPreview() {
                         dateRange = previewDateRange,
                         initialFocusedDate = previewFocusedDate,
                     ),
-                    now = previewNow,
                     ranges = previewRangesProvider(MaterialTheme.colorScheme.primaryContainer),
                 )
             }
@@ -82,7 +81,6 @@ private fun EpicCalendarPagerCustomPreview() {
                         initialFocusedDate = previewFocusedDate,
                     ),
                     config = config,
-                    now = previewNow,
                     ranges = previewRangesProvider(MaterialTheme.colorScheme.tertiaryContainer),
                 )
             }
@@ -120,7 +118,6 @@ private fun BaseCalendarPagerPreview() {
                         dateRange = previewDateRange,
                         initialFocusedDate = previewFocusedDate,
                     ),
-                    now = previewNow,
                     ranges = previewRangesProvider(MaterialTheme.colorScheme.secondaryContainer),
                 )
             }
@@ -148,7 +145,6 @@ private fun DefaultPagerDateRangePreview() {
                         dateRange = remember { defaultBaseCalendarDateRange(previewToday) },
                         initialFocusedDate = previewToday,
                     ),
-                    now = previewNow,
                 )
             }
         }

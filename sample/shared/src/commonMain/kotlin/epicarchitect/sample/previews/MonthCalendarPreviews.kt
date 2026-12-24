@@ -28,6 +28,7 @@ import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
 import epicarchitect.calendar.base.localized
 import epicarchitect.calendar.compose.material3.EpicCalendar
 import epicarchitect.calendar.compose.material3.EpicCalendarDefaults
+import kotlinx.datetime.LocalDate
 
 private const val AdjacentMonthAlpha = 0.5f
 
@@ -59,7 +60,6 @@ private fun EpicCalendarPreview() {
                         dateRange = previewDateRange,
                         initialFocusedDate = previewFocusedDate,
                     ),
-                    now = previewNow,
                     ranges = previewRangesProvider(MaterialTheme.colorScheme.primaryContainer),
                 )
             }
@@ -97,10 +97,9 @@ private fun EpicCalendarCustomPreview() {
                         initialFocusedDate = previewFocusedDate,
                     ),
                     config = config,
-                    now = previewNow,
                     ranges = previewRangesProvider(MaterialTheme.colorScheme.primaryContainer),
                     dayContent = { cell ->
-                        EpicCalendarCustomDay(cell)
+                        EpicCalendarCustomDay(cell = cell, today = previewToday)
                     },
                 )
             }
@@ -109,7 +108,10 @@ private fun EpicCalendarCustomPreview() {
 }
 
 @Composable
-private fun EpicCalendarCustomDay(cell: BaseDayCell) {
+private fun EpicCalendarCustomDay(
+    cell: BaseDayCell,
+    today: LocalDate,
+) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             modifier = Modifier.alpha(
@@ -117,13 +119,13 @@ private fun EpicCalendarCustomDay(cell: BaseDayCell) {
             ),
             text = cell.date.day.toString(),
             style = MaterialTheme.typography.bodyMedium,
-            color = if (cell.isToday) {
+            color = if (cell.date == today) {
                 MaterialTheme.colorScheme.primary
             } else {
                 MaterialTheme.colorScheme.onSurface
             },
         )
-        if (cell.isToday) {
+        if (cell.date == today) {
             Box(
                 modifier = Modifier
                     .size(4.dp)
@@ -164,7 +166,6 @@ private fun BaseCalendarPreview() {
                         dateRange = previewDateRange,
                         initialFocusedDate = previewFocusedDate,
                     ),
-                    now = previewNow,
                     ranges = previewRangesProvider(MaterialTheme.colorScheme.secondaryContainer),
                 )
             }
@@ -213,7 +214,6 @@ private fun BaseCalendarVariableRowsPreview() {
                         initialFocusedDate = previewFocusedDate,
                     ),
                     config = config,
-                    now = previewNow,
                     ranges = previewRangesProvider(MaterialTheme.colorScheme.tertiaryContainer),
                 )
             }

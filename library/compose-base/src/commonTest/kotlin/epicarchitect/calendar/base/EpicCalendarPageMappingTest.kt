@@ -401,6 +401,45 @@ class EpicCalendarPageMappingTest {
     }
 
     @Test
+    fun currentRangeAtMatchesPageAtForAllModesAndPartialRanges() {
+        val dateRanges = listOf(
+            LocalDate(2024, 1, 1)..LocalDate(2024, 12, 31),
+            LocalDate(2024, 2, 15)..LocalDate(2024, 4, 10),
+            LocalDate(2024, 2, 7)..LocalDate(2024, 2, 13),
+        )
+        val modes = listOf(
+            EpicCalendarMode.Month,
+            EpicCalendarMode.Weeks(1),
+            EpicCalendarMode.Weeks(2),
+            EpicCalendarMode.Days(1),
+            EpicCalendarMode.Days(3),
+            EpicCalendarMode.Days(7),
+        )
+        val mappings = dateRanges.flatMap { dateRange ->
+            modes.map { mode ->
+                EpicCalendarPageMapping(
+                    dateRange = dateRange,
+                    mode = mode,
+                    firstDayOfWeek = DayOfWeek.MONDAY,
+                )
+            }
+        }
+
+        mappings.forEach { mapping ->
+            (0 until mapping.pageCount).forEach { index ->
+                assertEquals(
+                    expected = mapping.pageAt(
+                        index = index,
+                        fixedSixWeekGrid = false,
+                    ).currentRange,
+                    actual = mapping.currentRangeAt(index),
+                    message = "dateRange=${mapping.dateRange} mode=${mapping.mode} index=$index",
+                )
+            }
+        }
+    }
+
+    @Test
     fun reversedDateRangeIsRejected() {
         assertFailsWith<IllegalArgumentException> {
             EpicCalendarPageMapping(

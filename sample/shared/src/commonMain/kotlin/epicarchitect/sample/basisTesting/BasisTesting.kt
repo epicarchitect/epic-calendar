@@ -66,7 +66,7 @@ fun BasisTesting(
                     ),
                     text = cell.date.day.toString(),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (cell.isToday) {
+                    color = if (cell.date == today) {
                         MaterialTheme.colorScheme.primary
                     } else {
                         MaterialTheme.colorScheme.onSurface
