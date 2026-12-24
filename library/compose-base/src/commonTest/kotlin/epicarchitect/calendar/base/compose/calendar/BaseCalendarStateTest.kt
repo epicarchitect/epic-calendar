@@ -1,6 +1,8 @@
 package epicarchitect.calendar.base.compose.calendar
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.MutatePriority
+import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.pager.PagerState
 import epicarchitect.calendar.base.EpicCalendarMode
 import epicarchitect.calendar.base.EpicCalendarPageMapping
@@ -58,20 +60,11 @@ class BaseCalendarStateTest {
     @Test
     fun focusedDateIsClampedWhenOutsideDateRange() {
         val dateRange = LocalDate(2026, 1, 1)..LocalDate(2026, 12, 31)
-        val mapping = EpicCalendarPageMapping(
-            dateRange = dateRange,
-            mode = EpicCalendarMode.Month,
-            firstDayOfWeek = DayOfWeek.MONDAY,
-        )
         val state = BaseCalendarState(
             dateRange = dateRange,
-            core = BaseCalendarCoreState(
-                initialFocusedDate = LocalDate(2027, 1, 1),
-                firstDayOfWeek = DayOfWeek.MONDAY,
-                mode = EpicCalendarMode.Month,
-            ),
-            mapping = mapping,
-            pagerState = PagerState(pageCount = { mapping.pageCount }),
+            initialFocusedDate = LocalDate(2027, 1, 1),
+            initialFirstDayOfWeek = DayOfWeek.MONDAY,
+            initialMode = EpicCalendarMode.Month,
         )
 
         assertEquals(LocalDate(2026, 12, 31), state.focusedDate)
@@ -110,6 +103,39 @@ class BaseCalendarStateTest {
     }
 
     @Test
+    fun stateKeepsModeMappingAndDateRangeConsistent() {
+        val dateRange = LocalDate(2024, 1, 1)..LocalDate(2024, 12, 31)
+        val state = calendarState(
+            dateRange = dateRange,
+            focusedDate = LocalDate(2024, 2, 10),
+            firstDayOfWeek = DayOfWeek.MONDAY,
+            initialMode = EpicCalendarMode.Month,
+        )
+        val reference = state
+
+        state.mode = EpicCalendarMode.Weeks(2)
+        state.firstDayOfWeek = DayOfWeek.SUNDAY
+
+        assertEquals(EpicCalendarMode.Weeks(2), reference.mode)
+        assertEquals(EpicCalendarMode.Weeks(2), reference.mapping.mode)
+        assertEquals(DayOfWeek.SUNDAY, reference.firstDayOfWeek)
+        assertEquals(DayOfWeek.SUNDAY, reference.mapping.firstDayOfWeek)
+
+        val narrowedRange = LocalDate(2024, 2, 1)..LocalDate(2024, 3, 31)
+        state.updateDateRange(narrowedRange)
+
+        assertEquals(narrowedRange, reference.dateRange)
+        assertEquals(narrowedRange, reference.mapping.dateRange)
+        assertEquals(LocalDate(2024, 2, 10), reference.focusedDate)
+
+        val shiftedRange = LocalDate(2024, 3, 10)..LocalDate(2024, 3, 31)
+        state.updateDateRange(shiftedRange)
+
+        assertEquals(shiftedRange, reference.dateRange)
+        assertEquals(LocalDate(2024, 3, 10), reference.focusedDate)
+    }
+
+    @Test
     fun constructorRejectsReversedDateRange() {
         assertFailsWith<IllegalArgumentException> {
             EpicCalendarPageMapping(
@@ -118,26 +144,30 @@ class BaseCalendarStateTest {
                 firstDayOfWeek = DayOfWeek.MONDAY,
             )
         }
+        assertFailsWith<IllegalArgumentException> {
+            BaseCalendarState(
+                dateRange = LocalDate(2024, 2, 10)..LocalDate(2024, 2, 1),
+                initialFocusedDate = LocalDate(2024, 2, 10),
+                initialFirstDayOfWeek = DayOfWeek.MONDAY,
+                initialMode = EpicCalendarMode.Month,
+            )
+        }
     }
 
     @Test
     fun constructorUsesMonthMappingAndExposesHelpers() {
         val dateRange = LocalDate(2024, 1, 1)..LocalDate(2024, 3, 31)
-        val mapping = EpicCalendarPageMapping(
-            dateRange = dateRange,
-            mode = EpicCalendarMode.Month,
-            firstDayOfWeek = DayOfWeek.MONDAY,
-        )
         val state = calendarState(
             dateRange = dateRange,
             focusedDate = LocalDate(2024, 2, 15),
             firstDayOfWeek = DayOfWeek.MONDAY,
             initialMode = EpicCalendarMode.Month,
-            mapping = mapping,
-            pagerState = PagerState(
-                currentPage = 1,
-                pageCount = { mapping.pageCount },
-            ),
+            pagerStateFactory = { mapping ->
+                PagerState(
+                    currentPage = 1,
+                    pageCount = { mapping.pageCount },
+                )
+            },
         )
 
         assertEquals(dateRange, state.dateRange)
@@ -185,23 +215,105 @@ class BaseCalendarStateTest {
     @Test
     fun syncFocusedDateMovesFocusUsingMapping() {
         val dateRange = LocalDate(2024, 1, 1)..LocalDate(2024, 12, 31)
-        val mapping = EpicCalendarPageMapping(
-            dateRange = dateRange,
-            mode = EpicCalendarMode.Month,
-            firstDayOfWeek = DayOfWeek.MONDAY,
-        )
         val state = calendarState(
             dateRange = dateRange,
             focusedDate = LocalDate(2024, 2, 10),
             firstDayOfWeek = DayOfWeek.MONDAY,
             initialMode = EpicCalendarMode.Month,
-            mapping = mapping,
-            pagerState = PagerState(pageCount = { mapping.pageCount }),
         )
 
         state.syncFocusedDate(settledPage = 2)
 
         assertEquals(LocalDate(2024, 3, 10), state.focusedDate)
+    }
+
+    @Test
+    fun syncPageToFocusedDateDoesNothingWhenPagerIsIdleAtTarget() {
+        val state = calendarState(
+            dateRange = LocalDate(2024, 1, 1)..LocalDate(2024, 12, 31),
+            focusedDate = LocalDate(2024, 1, 10),
+            firstDayOfWeek = DayOfWeek.MONDAY,
+            initialMode = EpicCalendarMode.Month,
+            pagerStateFactory = { mapping ->
+                RecordingPagerState(
+                    currentPage = 0,
+                    pageCount = mapping.pageCount,
+                    scrolling = false,
+                    failScroll = false,
+                )
+            },
+        )
+
+        val completed = runSuspend {
+            state.syncPageToFocusedDate(
+                targetDate = LocalDate(2024, 1, 10),
+                animate = true,
+                restoreFocusedDate = LocalDate(2024, 1, 5),
+            )
+        }
+
+        assertTrue(completed)
+        assertEquals(0, (state.pagerState as RecordingPagerState).scrollCalls)
+    }
+
+    @Test
+    fun syncPageToFocusedDateCancelsOngoingScrollWhenTargetMatchesCurrentPage() {
+        val state = calendarState(
+            dateRange = LocalDate(2024, 1, 1)..LocalDate(2024, 12, 31),
+            focusedDate = LocalDate(2024, 1, 10),
+            firstDayOfWeek = DayOfWeek.MONDAY,
+            initialMode = EpicCalendarMode.Month,
+            pagerStateFactory = { mapping ->
+                RecordingPagerState(
+                    currentPage = 0,
+                    pageCount = mapping.pageCount,
+                    scrolling = true,
+                    failScroll = false,
+                )
+            },
+        )
+
+        val completed = runSuspend {
+            state.syncPageToFocusedDate(
+                targetDate = LocalDate(2024, 1, 10),
+                animate = true,
+                restoreFocusedDate = LocalDate(2024, 1, 5),
+            )
+        }
+
+        assertTrue(completed)
+        assertEquals(1, (state.pagerState as RecordingPagerState).scrollCalls)
+        assertEquals(LocalDate(2024, 1, 10), state.focusedDate)
+    }
+
+    @Test
+    fun interruptedPageSyncRestoresFocusedDate() {
+        val state = calendarState(
+            dateRange = LocalDate(2024, 1, 1)..LocalDate(2024, 12, 31),
+            focusedDate = LocalDate(2024, 1, 10),
+            firstDayOfWeek = DayOfWeek.MONDAY,
+            initialMode = EpicCalendarMode.Month,
+            pagerStateFactory = { mapping ->
+                RecordingPagerState(
+                    currentPage = 0,
+                    pageCount = mapping.pageCount,
+                    scrolling = true,
+                    failScroll = true,
+                )
+            },
+        )
+
+        val completed = runSuspend {
+            state.syncPageToFocusedDate(
+                targetDate = LocalDate(2024, 1, 10),
+                animate = true,
+                restoreFocusedDate = LocalDate(2024, 1, 5),
+            )
+        }
+
+        assertFalse(completed)
+        assertEquals(1, (state.pagerState as RecordingPagerState).scrollCalls)
+        assertEquals(LocalDate(2024, 1, 5), state.focusedDate)
     }
 
     @Test
@@ -306,37 +418,53 @@ class BaseCalendarStateTest {
         focusedDate: LocalDate,
         firstDayOfWeek: DayOfWeek,
         initialMode: EpicCalendarMode,
-    ): BaseCalendarState {
-        val mapping = EpicCalendarPageMapping(
-            dateRange = dateRange,
-            mode = initialMode,
-            firstDayOfWeek = firstDayOfWeek,
-        )
-        return calendarState(
-            dateRange = dateRange,
-            focusedDate = focusedDate,
-            firstDayOfWeek = firstDayOfWeek,
-            initialMode = initialMode,
-            mapping = mapping,
-            pagerState = PagerState(pageCount = { mapping.pageCount }),
-        )
-    }
+    ): BaseCalendarState = calendarState(
+        dateRange = dateRange,
+        focusedDate = focusedDate,
+        firstDayOfWeek = firstDayOfWeek,
+        initialMode = initialMode,
+        pagerStateFactory = { mapping ->
+            PagerState(pageCount = { mapping.pageCount })
+        },
+    )
 
     private fun calendarState(
         dateRange: ClosedRange<LocalDate>,
         focusedDate: LocalDate,
         firstDayOfWeek: DayOfWeek,
         initialMode: EpicCalendarMode,
-        mapping: EpicCalendarPageMapping,
-        pagerState: PagerState,
-    ): BaseCalendarState = BaseCalendarState(
-        dateRange = dateRange,
-        core = BaseCalendarCoreState(
+        pagerStateFactory: (EpicCalendarPageMapping) -> PagerState,
+    ): BaseCalendarState {
+        val state = BaseCalendarState(
+            dateRange = dateRange,
             initialFocusedDate = focusedDate,
-            firstDayOfWeek = firstDayOfWeek,
-            mode = initialMode,
-        ),
-        mapping = mapping,
-        pagerState = pagerState,
-    )
+            initialFirstDayOfWeek = firstDayOfWeek,
+            initialMode = initialMode,
+        )
+        state.pagerState = pagerStateFactory(state.mapping)
+        return state
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+private class RecordingPagerState(
+    currentPage: Int,
+    override val pageCount: Int,
+    private val scrolling: Boolean,
+    private val failScroll: Boolean,
+) : PagerState(currentPage = currentPage) {
+    var scrollCalls: Int = 0
+        private set
+
+    override val isScrollInProgress: Boolean get() = scrolling
+
+    override suspend fun scroll(
+        scrollPriority: MutatePriority,
+        block: suspend ScrollScope.() -> Unit,
+    ) {
+        scrollCalls++
+        if (failScroll) {
+            throw CancellationException("interrupted")
+        }
+    }
 }

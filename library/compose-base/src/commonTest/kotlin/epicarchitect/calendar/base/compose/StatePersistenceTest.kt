@@ -3,11 +3,11 @@ package epicarchitect.calendar.base.compose
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.SaverScope
 import epicarchitect.calendar.base.EpicCalendarMode
-import epicarchitect.calendar.base.compose.calendar.BaseCalendarCoreState
-import epicarchitect.calendar.base.compose.calendar.BaseCalendarCoreStateSaver
+import epicarchitect.calendar.base.compose.calendar.BaseCalendarState
 import epicarchitect.calendar.base.compose.calendar.BaseTimeSelection
 import epicarchitect.calendar.base.compose.calendar.BaseTimeSelectionState
 import epicarchitect.calendar.base.compose.calendar.BaseTimeSelectionStateSaver
+import epicarchitect.calendar.base.compose.calendar.baseCalendarStateSaver
 import epicarchitect.calendar.base.compose.datepicker.state.MultipleDatePickerState
 import epicarchitect.calendar.base.compose.datepicker.state.RangeDatePickerState
 import epicarchitect.calendar.base.compose.datepicker.state.SelectableDates
@@ -26,7 +26,8 @@ import kotlin.test.assertNull
 class StatePersistenceTest {
 
     @Test
-    fun calendarCoreStateRestoresFocusedDateFirstDayOfWeekAndMode() {
+    fun calendarStateRestoresFocusedDateFirstDayOfWeekAndMode() {
+        val dateRange = LocalDate(2026, 1, 1)..LocalDate(2026, 12, 31)
         val modes = listOf(
             EpicCalendarMode.Month,
             EpicCalendarMode.Weeks(count = 2),
@@ -34,11 +35,18 @@ class StatePersistenceTest {
         )
 
         modes.forEach { mode ->
-            val restored = BaseCalendarCoreStateSaver.saveAndRestore(
-                BaseCalendarCoreState(
+            val saver = baseCalendarStateSaver(
+                dateRange = dateRange,
+                initialFocusedDate = LocalDate(2026, 1, 1),
+                firstDayOfWeek = DayOfWeek.MONDAY,
+                initialMode = EpicCalendarMode.Month,
+            )
+            val restored = saver.saveAndRestore(
+                BaseCalendarState(
+                    dateRange = dateRange,
                     initialFocusedDate = LocalDate(2026, 7, 21),
-                    firstDayOfWeek = DayOfWeek.SUNDAY,
-                    mode = mode,
+                    initialFirstDayOfWeek = DayOfWeek.SUNDAY,
+                    initialMode = mode,
                 ),
             )
 
@@ -54,7 +62,44 @@ class StatePersistenceTest {
                 expected = mode,
                 actual = restored.mode,
             )
+            assertEquals(
+                expected = dateRange,
+                actual = restored.dateRange,
+            )
         }
+    }
+
+    @Test
+    fun calendarStateRestoreToleratesMalformedState() {
+        val dateRange = LocalDate(2026, 1, 1)..LocalDate(2026, 12, 31)
+        val fallbackDate = LocalDate(2026, 7, 21)
+        val saver = baseCalendarStateSaver(
+            dateRange = dateRange,
+            initialFocusedDate = fallbackDate,
+            firstDayOfWeek = DayOfWeek.MONDAY,
+            initialMode = EpicCalendarMode.Month,
+        )
+
+        val malformed = requireNotNull(
+            saver.restore(listOf("not-a-date", "NOT_A_DAY", "weeks:999")),
+        )
+        val outOfRange = requireNotNull(
+            saver.restore(listOf("2027-01-01", "SUNDAY", "days:0")),
+        )
+        val unknownMode = requireNotNull(
+            saver.restore(listOf("2026-07-21", "SUNDAY", "years:1")),
+        )
+        val empty = requireNotNull(saver.restore(emptyList<String>()))
+
+        assertEquals(fallbackDate, malformed.focusedDate)
+        assertEquals(DayOfWeek.MONDAY, malformed.firstDayOfWeek)
+        assertEquals(EpicCalendarMode.Month, malformed.mode)
+        assertEquals(fallbackDate, outOfRange.focusedDate)
+        assertEquals(EpicCalendarMode.Month, outOfRange.mode)
+        assertEquals(EpicCalendarMode.Month, unknownMode.mode)
+        assertEquals(DayOfWeek.MONDAY, empty.firstDayOfWeek)
+        assertEquals(fallbackDate, empty.focusedDate)
+        assertEquals(EpicCalendarMode.Month, empty.mode)
     }
 
     @Test

@@ -20,9 +20,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
 import epicarchitect.calendar.base.BaseCalendarZoom
+import epicarchitect.calendar.base.EpicCalendarMode
 import epicarchitect.calendar.base.EpicCalendarPage
 import epicarchitect.calendar.base.rememberLocalDateTime
 import epicarchitect.calendar.base.supportsTimeline
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 
@@ -47,44 +51,55 @@ fun BaseCalendar(
     val currentNow = rememberUpdatedState(now)
     val nowProvider = remember { { currentNow.value } }
     val today = remember { derivedStateOf { currentNow.value.date } }.value
-
-    LaunchedEffect(state) {
-        snapshotFlow { state.pagerState.settledPage }
-            .collect(state::syncFocusedDate)
+    val mapping = state.mapping
+    val pagerState = state.pagerState
+    val contentTarget = remember(mapping, pagerState) {
+        mapping to pagerState
     }
 
-    LaunchedEffect(state, userScrollEnabled) {
-        var previousFocusedDate = state.focusedDate
-        snapshotFlow { state.focusedDate }
-            .collect {
-                state.syncPageToFocusedDate(
-                    animate = userScrollEnabled,
-                    restoreFocusedDate = previousFocusedDate,
-                )
-                previousFocusedDate = state.focusedDate
+    LaunchedEffect(state, pagerState, userScrollEnabled) {
+        var appliedFocusedDate = state.focusedDate
+        coroutineScope {
+            launch {
+                snapshotFlow { state.focusedDate }.collectLatest { focusedDate ->
+                    val completed = state.syncPageToFocusedDate(
+                        targetDate = focusedDate,
+                        animate = userScrollEnabled,
+                        restoreFocusedDate = appliedFocusedDate,
+                    )
+                    appliedFocusedDate = if (completed) focusedDate else state.focusedDate
+                }
             }
+            launch {
+                snapshotFlow { pagerState.settledPage }.collect { settledPage ->
+                    if (state.focusedDate == appliedFocusedDate) {
+                        state.syncFocusedDate(settledPage)
+                    }
+                }
+            }
+        }
     }
 
     ModeZoomTransition(
-        target = state,
-        modeOf = { it.mode },
+        target = contentTarget,
+        modeOf = { target -> target.first.mode },
         zoom = zoom,
     ) { targetState ->
-        key(targetState.pagerState) {
+        val (targetMapping, targetPagerState) = targetState
+        key(targetPagerState) {
             HorizontalPager(
                 modifier = modifier,
-                state = targetState.pagerState,
+                state = targetPagerState,
                 userScrollEnabled = userScrollEnabled,
                 verticalAlignment = Alignment.Top,
-                key = { pageIndex -> targetState.mapping.pageKey(pageIndex) },
+                key = { pageIndex -> targetMapping.pageKey(pageIndex) },
             ) { pageIndex ->
                 val page = remember(
                     pageIndex,
-                    targetState.mapping,
-                    targetState.firstDayOfWeek,
+                    targetMapping,
                     config.fixedSixWeekGrid,
                 ) {
-                    targetState.mapping.pageAt(
+                    targetMapping.pageAt(
                         index = pageIndex,
                         fixedSixWeekGrid = config.fixedSixWeekGrid,
                     )
@@ -96,7 +111,8 @@ fun BaseCalendar(
 
                 BaseCalendarPageContent(
                     page = page,
-                    state = targetState,
+                    mode = targetMapping.mode,
+                    dateRange = targetMapping.dateRange,
                     today = today,
                     config = config,
                     ranges = pageRanges,
@@ -115,7 +131,8 @@ fun BaseCalendar(
 @Composable
 private fun BaseCalendarPageContent(
     page: EpicCalendarPage,
-    state: BaseCalendarState,
+    mode: EpicCalendarMode,
+    dateRange: ClosedRange<LocalDate>,
     today: LocalDate,
     config: BaseCalendarConfig,
     ranges: BaseCalendarRanges?,
@@ -125,7 +142,7 @@ private fun BaseCalendarPageContent(
     timeline: BaseCalendarTimeline?,
     now: () -> LocalDateTime,
 ) {
-    val timelineSection = timeline?.takeIf { state.mode.supportsTimeline }
+    val timelineSection = timeline?.takeIf { mode.supportsTimeline }
     val layoutDirection = LocalLayoutDirection.current
     val pageDates = remember(page) { page.rows.flatten() }
 
@@ -136,7 +153,7 @@ private fun BaseCalendarPageContent(
             }
             BaseCalendarPageLayout(
                 page = page,
-                dateRange = state.dateRange,
+                dateRange = dateRange,
                 config = config,
                 today = today,
                 dayContent = dayContent,
@@ -150,7 +167,7 @@ private fun BaseCalendarPageContent(
             BaseTimelineSection(
                 timeline = timelineSection,
                 dates = pageDates,
-                dateRange = state.dateRange,
+                dateRange = dateRange,
                 now = now,
                 modifier = Modifier
                     .weight(1f)
