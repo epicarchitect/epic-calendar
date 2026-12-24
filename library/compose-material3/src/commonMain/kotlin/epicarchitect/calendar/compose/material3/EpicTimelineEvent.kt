@@ -5,5 +5,6 @@ import epicarchitect.calendar.base.TimelineEvent
 data class EpicTimelineEvent(
     val event: TimelineEvent,
     val key: Any,
-    val item: EpicTimelineItem,
+    val title: String,
+    val subtitle: String? = null,
 )

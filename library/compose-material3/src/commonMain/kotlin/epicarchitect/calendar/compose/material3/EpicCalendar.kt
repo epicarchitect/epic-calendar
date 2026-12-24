@@ -151,7 +151,7 @@ fun rememberEpicCalendarTimeline(
     config: BaseTimelineConfig = EpicTimelineDefaults.config(),
     initialScrollTime: LocalTime = remember { LocalTime(hour = 8, minute = 0) },
     timeSelection: BaseTimeSelectionState? = null,
-    eventContent: @Composable BoxScope.(TimelineEventSegment, EpicTimelineItem) -> Unit = { segment, item ->
+    eventContent: @Composable BoxScope.(TimelineEventSegment, EpicTimelineEvent) -> Unit = { segment, item ->
         EpicTimelineDefaults.EventContent(
             segment = segment,
             item = item,
@@ -172,7 +172,7 @@ fun rememberEpicCalendarTimeline(
                     event = epicEvent.event,
                     key = epicEvent.key,
                     content = { segment ->
-                        currentEventContent(segment, epicEvent.item)
+                        currentEventContent(segment, epicEvent)
                     },
                 )
             }

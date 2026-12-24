@@ -106,7 +106,7 @@ object EpicTimelineDefaults {
     @Composable
     fun EventContent(
         segment: TimelineEventSegment,
-        item: EpicTimelineItem,
+        item: EpicTimelineEvent,
         modifier: Modifier = Modifier,
         containerColor: Color = if (segment.event.isAllDay) {
             MaterialTheme.colorScheme.secondaryContainer

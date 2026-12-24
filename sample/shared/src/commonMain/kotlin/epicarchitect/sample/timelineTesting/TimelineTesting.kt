@@ -30,7 +30,6 @@ import epicarchitect.calendar.compose.material3.EpicCalendarDefaults
 import epicarchitect.calendar.compose.material3.EpicCalendarZoomSwitcher
 import epicarchitect.calendar.compose.material3.EpicTimelineDefaults
 import epicarchitect.calendar.compose.material3.EpicTimelineEvent
-import epicarchitect.calendar.compose.material3.EpicTimelineItem
 import epicarchitect.calendar.compose.material3.rememberEpicCalendarTimeline
 import epicarchitect.calendar.compose.material3.rememberEpicTimeSelectionState
 import epicarchitect.sample.Switch
@@ -148,7 +147,7 @@ fun TimelineTesting(
 @Composable
 private fun TimelineEventContent(
     segment: TimelineEventSegment,
-    item: EpicTimelineItem,
+    item: EpicTimelineEvent,
     onEventClick: () -> Unit,
 ) {
     EpicTimelineDefaults.EventContent(
@@ -168,11 +167,11 @@ private fun EventDetailsDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text(text = selected.item.title)
+            Text(text = selected.title)
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                selected.item.subtitle?.let { subtitle ->
+                selected.subtitle?.let { subtitle ->
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.bodyMedium,
@@ -240,7 +239,8 @@ private fun timelineEvents(today: LocalDate): List<EpicTimelineEvent> {
                 isAllDay = true,
             ),
             key = "sprint-day",
-            item = EpicTimelineItem(title = "Sprint day", subtitle = null),
+            title = "Sprint day",
+            subtitle = null,
         ),
         EpicTimelineEvent(
             event = TimelineEvent(
@@ -252,7 +252,8 @@ private fun timelineEvents(today: LocalDate): List<EpicTimelineEvent> {
                 isAllDay = true,
             ),
             key = "conference",
-            item = EpicTimelineItem(title = "Conference", subtitle = "Day 1"),
+            title = "Conference",
+            subtitle = "Day 1",
         ),
         EpicTimelineEvent(
             event = TimelineEvent(
@@ -261,7 +262,8 @@ private fun timelineEvents(today: LocalDate): List<EpicTimelineEvent> {
                 isAllDay = false,
             ),
             key = "deep-work",
-            item = EpicTimelineItem(title = "Deep work", subtitle = "Focus"),
+            title = "Deep work",
+            subtitle = "Focus",
         ),
         EpicTimelineEvent(
             event = TimelineEvent(
@@ -270,7 +272,8 @@ private fun timelineEvents(today: LocalDate): List<EpicTimelineEvent> {
                 isAllDay = false,
             ),
             key = "design-review",
-            item = EpicTimelineItem(title = "Design review", subtitle = null),
+            title = "Design review",
+            subtitle = null,
         ),
         EpicTimelineEvent(
             event = TimelineEvent(
@@ -279,7 +282,8 @@ private fun timelineEvents(today: LocalDate): List<EpicTimelineEvent> {
                 isAllDay = false,
             ),
             key = "gym",
-            item = EpicTimelineItem(title = "Gym", subtitle = null),
+            title = "Gym",
+            subtitle = null,
         ),
         EpicTimelineEvent(
             event = TimelineEvent(
@@ -288,7 +292,8 @@ private fun timelineEvents(today: LocalDate): List<EpicTimelineEvent> {
                 isAllDay = false,
             ),
             key = "night-release",
-            item = EpicTimelineItem(title = "Night release", subtitle = "On-call"),
+            title = "Night release",
+            subtitle = "On-call",
         ),
         EpicTimelineEvent(
             event = TimelineEvent(
@@ -297,7 +302,8 @@ private fun timelineEvents(today: LocalDate): List<EpicTimelineEvent> {
                 isAllDay = false,
             ),
             key = "planning",
-            item = EpicTimelineItem(title = "Planning", subtitle = null),
+            title = "Planning",
+            subtitle = null,
         ),
         EpicTimelineEvent(
             event = TimelineEvent(
@@ -306,7 +312,8 @@ private fun timelineEvents(today: LocalDate): List<EpicTimelineEvent> {
                 isAllDay = false,
             ),
             key = "retrospective",
-            item = EpicTimelineItem(title = "Retrospective", subtitle = null),
+            title = "Retrospective",
+            subtitle = null,
         ),
     )
 }
