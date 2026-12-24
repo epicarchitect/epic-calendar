@@ -1,7 +1,15 @@
 package epicarchitect.calendar.compose.material3
 
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -22,6 +30,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalLocale
@@ -71,14 +80,18 @@ object EpicCalendarDefaults {
 
     fun zoom(
         modes: List<EpicCalendarMode> = DefaultZoomModes,
-        animationDurationMillis: Int = DefaultZoomAnimationDurationMillis,
-        animationEasing: Easing = DefaultZoomAnimationEasing,
-        animationScale: Float = DefaultZoomAnimationScale,
+        zoomInTransition: ContentTransform = defaultZoomTransition(
+            enterScale = 1f - DefaultZoomAnimationScale,
+            exitScale = 1f + DefaultZoomAnimationScale,
+        ),
+        zoomOutTransition: ContentTransform = defaultZoomTransition(
+            enterScale = 1f + DefaultZoomAnimationScale,
+            exitScale = 1f - DefaultZoomAnimationScale,
+        ),
     ): BaseCalendarZoom = BaseCalendarZoom(
         modes = modes,
-        animationDurationMillis = animationDurationMillis,
-        animationEasing = animationEasing,
-        animationScale = animationScale,
+        zoomInTransition = zoomInTransition,
+        zoomOutTransition = zoomOutTransition,
     )
 
     fun dateRange(today: LocalDate): ClosedRange<LocalDate> = today.minus(
@@ -269,6 +282,37 @@ private fun Rect.shrinkByInset(inset: Float): Rect {
         right = right - dx,
         bottom = bottom - dy,
     )
+}
+
+private fun defaultZoomTransition(
+    enterScale: Float,
+    exitScale: Float,
+): ContentTransform {
+    val scaleSpec = tween<Float>(
+        durationMillis = DefaultZoomAnimationDurationMillis,
+        easing = DefaultZoomAnimationEasing,
+    )
+    val enter = fadeIn(
+        animationSpec = tween(
+            durationMillis = DefaultZoomAnimationDurationMillis,
+            easing = LinearEasing,
+        ),
+    ) + scaleIn(
+        animationSpec = scaleSpec,
+        initialScale = enterScale,
+        transformOrigin = TransformOrigin.Center,
+    )
+    val exit = fadeOut(
+        animationSpec = tween(
+            durationMillis = DefaultZoomAnimationDurationMillis * 2 / 3,
+            easing = LinearEasing,
+        ),
+    ) + scaleOut(
+        animationSpec = scaleSpec,
+        targetScale = exitScale,
+        transformOrigin = TransformOrigin.Center,
+    )
+    return enter togetherWith exit
 }
 
 private val DefaultZoomModes = listOf(

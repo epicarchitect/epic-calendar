@@ -1,12 +1,11 @@
 package epicarchitect.calendar.base
 
-import androidx.compose.animation.core.Easing
+import androidx.compose.animation.ContentTransform
 
 data class BaseCalendarZoom(
     val modes: List<EpicCalendarMode>,
-    val animationDurationMillis: Int,
-    val animationEasing: Easing,
-    val animationScale: Float,
+    val zoomInTransition: ContentTransform,
+    val zoomOutTransition: ContentTransform,
 ) {
     init {
         require(modes.isNotEmpty()) {
@@ -14,12 +13,6 @@ data class BaseCalendarZoom(
         }
         require(modes.distinct().size == modes.size) {
             "zoom modes must not contain duplicates"
-        }
-        require(animationDurationMillis >= 0) {
-            "animationDurationMillis must be >= 0"
-        }
-        require(animationScale >= 0f && animationScale < 1f) {
-            "animationScale must be in [0, 1)"
         }
     }
 }

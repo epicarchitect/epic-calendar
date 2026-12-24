@@ -179,9 +179,10 @@ val zoom = remember {
             EpicCalendarMode.Days(3),
             EpicCalendarMode.Days(1),
         ),
-        animationDurationMillis = 360,
-        animationEasing = FastOutSlowInEasing,
-        animationScale = 0.1f,
+        zoomInTransition = fadeIn(tween(300)) + scaleIn(
+            animationSpec = tween(300),
+            initialScale = 0.9f,
+        ) togetherWith fadeOut(tween(200)),
     )
 }
 
@@ -196,13 +197,17 @@ EpicCalendar(
 )
 ```
 
-`modes` defines the zoom ladder. `animationDurationMillis`, `animationEasing` and
-`animationScale` tune the mode transition; entering and exiting content scale around
-`1 ± animationScale`. The Material 3 switcher can be placed anywhere around the calendar, while base
-users can drive `state.mode` directly or render their own control from `zoom.modes`. The Material 3
-switcher always renders `state.mode`, adding it to the list when it is not part of `zoom.modes`. By
-default its labels are built in for English and Russian from `LocalLocale`; other locales fall back
-to English. Pass `modeLabel` to override them.
+`modes` defines the zoom ladder. The mode transition is supplied as two complete
+`ContentTransform`s: `zoomInTransition` when moving to a more detailed mode and `zoomOutTransition`
+when moving to a coarser one. Build them from Compose enter/exit transitions such as `fadeIn`,
+`scaleIn` and `slideIn`; animation spec, easing, transform origin and direction are all part of
+those transitions. `EpicCalendarDefaults.zoom(...)` provides defaults that fade and scale around
+`TransformOrigin.Center`; base users construct `BaseCalendarZoom(modes, zoomInTransition,
+zoomOutTransition)` directly. The Material 3 switcher can be placed anywhere around the calendar,
+while base users can drive `state.mode` directly or render their own control from `zoom.modes`. The
+Material 3 switcher always renders `state.mode`, adding it to the list when it is not part of
+`zoom.modes`. By default its labels are built in for English and Russian from `LocalLocale`; other
+locales fall back to English. Pass `modeLabel` to override them.
 
 Navigation is available through suspend functions:
 

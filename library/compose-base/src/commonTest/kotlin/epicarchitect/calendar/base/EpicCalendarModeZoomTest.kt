@@ -1,6 +1,8 @@
 package epicarchitect.calendar.base
 
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import kotlin.test.Test
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
@@ -16,22 +18,19 @@ class EpicCalendarModeZoomTest {
     }
 
     @Test
-    fun zoomConfigRequiresValidAnimationSettings() {
+    fun zoomConfigRequiresValidModes() {
         assertFailsWith<IllegalArgumentException> {
-            testZoom().copy(animationDurationMillis = -1)
+            testZoom(modes = emptyList())
         }
         assertFailsWith<IllegalArgumentException> {
-            testZoom().copy(animationScale = -0.1f)
-        }
-        assertFailsWith<IllegalArgumentException> {
-            testZoom().copy(animationScale = 1f)
+            testZoom(modes = listOf(EpicCalendarMode.Month, EpicCalendarMode.Month))
         }
     }
 }
 
-private fun testZoom(): BaseCalendarZoom = BaseCalendarZoom(
-    modes = listOf(EpicCalendarMode.Month),
-    animationDurationMillis = 360,
-    animationEasing = FastOutSlowInEasing,
-    animationScale = 0.1f,
-)
+private fun testZoom(modes: List<EpicCalendarMode> = listOf(EpicCalendarMode.Month)): BaseCalendarZoom =
+    BaseCalendarZoom(
+        modes = modes,
+        zoomInTransition = fadeIn() togetherWith fadeOut(),
+        zoomOutTransition = fadeIn() togetherWith fadeOut(),
+    )
