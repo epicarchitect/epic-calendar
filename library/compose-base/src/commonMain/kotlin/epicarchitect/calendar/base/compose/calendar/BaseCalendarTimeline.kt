@@ -107,7 +107,7 @@ class BaseCalendarTimeline internal constructor(
 fun rememberBaseCalendarTimeline(
     events: TimelineEventsProvider,
     timeLabelContent: TimelineTimeLabelContent,
-    config: BaseTimelineConfig = rememberBaseTimelineConfig(),
+    config: BaseTimelineConfig = remember { defaultBaseTimelineConfig() },
     initialScrollTime: LocalTime = remember { LocalTime(hour = 8, minute = 0) },
     timeSelection: BaseTimeSelectionState? = null,
     selectionColor: Color = Color(0x33000000),

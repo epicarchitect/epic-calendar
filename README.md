@@ -86,8 +86,8 @@ BaseCalendar(
     state = state,
     now = now,
     userScrollEnabled = false,
-    config = rememberBaseCalendarConfig {
-        copy(
+    config = remember {
+        defaultBaseCalendarConfig().copy(
             rowsSpacerHeight = 4.dp,
             dayOfWeekViewHeight = 40.dp,
             dayViewHeight = 40.dp,
@@ -110,9 +110,7 @@ keep their grid slots, so row height and range geometry do not change.
 `BaseCalendarConfig` is an immutable rendering parameter:
 
 ```kotlin
-val config = rememberBaseCalendarConfig {
-    copy(displayOutsideDays = false)
-}
+val config = remember { defaultBaseCalendarConfig().copy(displayOutsideDays = false) }
 ```
 
 Keep the resulting config at the screen level and pass it to the calendar components that should
@@ -563,8 +561,8 @@ parameter. To share defaults between screens, create one config at the top of yo
 down.
 
 ```kotlin
-val appConfig = rememberBaseCalendarConfig {
-    copy(
+val appConfig = remember {
+    defaultBaseCalendarConfig().copy(
         contentPadding = PaddingValues(horizontal = 16.dp),
         displayOutsideDays = false,
         dayShape = RoundedCornerShape(8.dp),

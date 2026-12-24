@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -25,7 +26,6 @@ import epicarchitect.calendar.base.EpicCalendarMode
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarState
 import epicarchitect.calendar.base.compose.calendar.defaultBaseCalendarConfig
-import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
 import epicarchitect.calendar.base.defaultBaseCalendarDateRange
 import epicarchitect.calendar.base.localized
@@ -283,7 +283,7 @@ private fun MonthCalendarControlsPreview() {
                 state = calendarState,
             )
             MonthCalendarConfigControls(
-                config = rememberBaseCalendarConfig(),
+                config = remember { defaultBaseCalendarConfig() },
                 onConfigChange = {},
                 calendarState = calendarState,
             )

@@ -43,7 +43,7 @@ fun BaseCalendar(
     now: LocalDateTime = rememberLocalDateTime(),
     userScrollEnabled: Boolean = true,
     zoom: BaseCalendarZoom? = null,
-    config: BaseCalendarConfig = rememberBaseCalendarConfig(),
+    config: BaseCalendarConfig = remember { defaultBaseCalendarConfig() },
     ranges: BaseCalendarRangesProvider = { emptyList() },
     onDayClick: ((LocalDate) -> Unit)? = null,
     timeline: BaseCalendarTimeline? = null,

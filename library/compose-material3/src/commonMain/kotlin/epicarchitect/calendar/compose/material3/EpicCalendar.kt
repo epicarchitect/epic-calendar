@@ -22,10 +22,10 @@ import epicarchitect.calendar.base.compose.calendar.BaseTimelineConfig
 import epicarchitect.calendar.base.compose.calendar.TimelineEventItem
 import epicarchitect.calendar.base.compose.calendar.TimelineEventsProvider
 import epicarchitect.calendar.base.compose.calendar.TimelineTimeLabelContent
-import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarConfig
+import epicarchitect.calendar.base.compose.calendar.defaultBaseCalendarConfig
+import epicarchitect.calendar.base.compose.calendar.defaultBaseTimelineConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarTimeline
-import epicarchitect.calendar.base.compose.calendar.rememberBaseTimelineConfig
 import epicarchitect.calendar.base.compose.datepicker.state.BaseDatePickerState
 import epicarchitect.calendar.base.defaultBaseCalendarDateRange
 import epicarchitect.calendar.base.rememberLocalDateTime
@@ -43,7 +43,7 @@ fun EpicCalendar(
     state: BaseCalendarState = rememberDefaultEpicCalendarState(now),
     userScrollEnabled: Boolean = true,
     zoom: EpicCalendarZoom? = null,
-    config: BaseCalendarConfig = rememberBaseCalendarConfig(),
+    config: BaseCalendarConfig = remember { defaultBaseCalendarConfig() },
     selection: BaseDatePickerState? = null,
     selectionColors: EpicSelectionColors = EpicSelectionDefaults.colors(),
     ranges: BaseCalendarRangesProvider = { emptyList() },
@@ -132,7 +132,7 @@ private fun defaultEpicDayContent(
 @Composable
 fun rememberEpicCalendarTimeline(
     events: (ClosedRange<LocalDate>) -> List<EpicTimelineEvent> = { emptyList() },
-    config: BaseTimelineConfig = rememberBaseTimelineConfig(),
+    config: BaseTimelineConfig = remember { defaultBaseTimelineConfig() },
     initialScrollTime: LocalTime = remember { LocalTime(hour = 8, minute = 0) },
     timeSelection: BaseTimeSelectionState? = null,
     eventContent: @Composable BoxScope.(TimelineEventSegment, EpicTimelineItem) -> Unit = { segment, item ->

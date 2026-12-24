@@ -1,8 +1,6 @@
 package epicarchitect.calendar.base.compose.calendar
 
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
@@ -55,14 +53,6 @@ fun defaultBaseTimelineConfig(): BaseTimelineConfig = BaseTimelineConfig(
     showAllDayEvents = true,
     showCurrentTime = true,
 )
-
-@Composable
-fun rememberBaseTimelineConfig(
-    base: BaseTimelineConfig = remember { defaultBaseTimelineConfig() },
-    configure: BaseTimelineConfig.() -> BaseTimelineConfig = { this },
-): BaseTimelineConfig = remember(base, configure) {
-    base.configure()
-}
 
 private const val MinutesPerHour = 60
 private const val MinHour = 0

@@ -1,8 +1,6 @@
 package epicarchitect.calendar.base.compose.calendar
 
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -38,12 +36,4 @@ data class BaseCalendarConfig(
             }
         }
     }
-}
-
-@Composable
-fun rememberBaseCalendarConfig(
-    base: BaseCalendarConfig = remember { defaultBaseCalendarConfig() },
-    configure: BaseCalendarConfig.() -> BaseCalendarConfig = { this },
-): BaseCalendarConfig = remember(base, configure) {
-    base.configure()
 }
