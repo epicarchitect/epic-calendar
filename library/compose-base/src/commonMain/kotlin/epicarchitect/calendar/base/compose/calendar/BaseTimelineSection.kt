@@ -1,6 +1,7 @@
 package epicarchitect.calendar.base.compose.calendar
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -16,12 +17,14 @@ internal fun BaseTimelineSection(
     val eventsStart = maxOf(a = dates.first(), b = dateRange.start)
     val eventsEnd = minOf(a = dates.last(), b = dateRange.endInclusive)
     val events = timeline.events(eventsStart..eventsEnd)
-    require(events.map { it.key }.toSet().size == events.size) {
+    val eventKeysUnique = remember(events) {
+        events.map { it.key }.toSet().size == events.size
+    }
+    require(eventKeysUnique) {
         "timeline event keys must be unique within the page"
     }
 
     BaseTimelinePageLayout(
-        scrollState = timeline.timeScrollState,
         dates = dates,
         dateRange = dateRange,
         events = events,

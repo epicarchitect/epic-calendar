@@ -182,14 +182,17 @@ fun rememberEpicCalendarTimeline(
     val currentEventContent by rememberUpdatedState(eventContent)
     val baseEvents: TimelineEventsContent = remember {
         { dateRange ->
-            currentEvents(dateRange).map { epicEvent ->
-                TimelineEventItem(
-                    event = epicEvent.event,
-                    key = epicEvent.key,
-                    content = { segment ->
-                        currentEventContent(segment, epicEvent.item)
-                    },
-                )
+            val epicEvents = currentEvents(dateRange)
+            remember(epicEvents) {
+                epicEvents.map { epicEvent ->
+                    TimelineEventItem(
+                        event = epicEvent.event,
+                        key = epicEvent.key,
+                        content = { segment ->
+                            currentEventContent(segment, epicEvent.item)
+                        },
+                    )
+                }
             }
         }
     }

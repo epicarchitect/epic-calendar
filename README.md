@@ -320,7 +320,9 @@ Timeline behavior:
 - overlapping events receive columns inside each overlap cluster
 - all-day events are rendered in a separate lane
 - `now` drives today highlighting and the timeline current-time indicator; when omitted it updates at minute boundaries, and a fixed `LocalDateTime` can be passed in previews/tests
-- `timeScrollState` and `initialScrollTime` control the vertical time position; changing `initialScrollTime` or the visible hour window/row height repositions the scroll to `initialScrollTime`
+- `initialScrollTime` sets the vertical time position when the timeline is created; later changes to it do not move the scroll
+- `timeline.scrollTime` reads the logical top time and moves the scroll when assigned; changing the visible hour window or row height keeps that time
+- each composed timeline page owns its vertical scroll state, so pages and zoom sides stay aligned by the logical time position
 - mode changes animate between day, three-day and week views when zoom is configured
 - the timeline section is hidden for `Month` and `Weeks(2)`
 - dynamic data can be read inside slots; the `now` provider is read only by the current-time indicator, so ticking it does not recompose the whole timeline

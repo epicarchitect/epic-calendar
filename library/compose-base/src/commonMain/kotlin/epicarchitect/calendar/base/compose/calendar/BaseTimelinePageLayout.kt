@@ -13,10 +13,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -25,6 +28,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Placeable
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
@@ -39,7 +43,6 @@ import kotlin.math.roundToInt
 
 @Composable
 internal fun BaseTimelinePageLayout(
-    scrollState: ScrollState,
     dates: List<LocalDate>,
     dateRange: ClosedRange<LocalDate>,
     events: List<TimelineEventItem>,
@@ -47,6 +50,7 @@ internal fun BaseTimelinePageLayout(
     now: () -> LocalDateTime,
     modifier: Modifier = Modifier,
 ) {
+    val scrollState = rememberTimelinePageScrollState(timeline)
     val config = timeline.config
     val timelineEvents = remember(events) {
         events.map { it.event }
@@ -136,6 +140,58 @@ internal fun BaseTimelinePageLayout(
             }
         }
     }
+}
+
+@Composable
+private fun rememberTimelinePageScrollState(timeline: BaseCalendarTimeline): ScrollState {
+    val config = timeline.config
+    val hourHeightPx = with(LocalDensity.current) { config.hourHeight.toPx() }
+    val scrollState = rememberScrollState()
+
+    LaunchedEffect(scrollState, timeline, hourHeightPx) {
+        val initialTarget = timeline.scrollOffsetPx(
+            minute = timeline.scrollMinute,
+            hourHeightPx = hourHeightPx,
+        ).coerceIn(
+            minimumValue = 0,
+            maximumValue = scrollState.maxValue,
+        )
+        if (scrollState.value != initialTarget) {
+            scrollState.scrollTo(initialTarget)
+        }
+        var previousMinute = timeline.scrollMinute
+        var previousOffset = scrollState.value
+        var previousMax = scrollState.maxValue
+        snapshotFlow {
+            Triple(
+                first = timeline.scrollMinute,
+                second = scrollState.value,
+                third = scrollState.maxValue,
+            )
+        }.collect { (minute, offset, maxOffset) ->
+            val target = timeline.scrollOffsetPx(
+                minute = minute,
+                hourHeightPx = hourHeightPx,
+            ).coerceIn(
+                minimumValue = 0,
+                maximumValue = maxOffset,
+            )
+            var currentMinute = minute
+            if (minute != previousMinute || maxOffset != previousMax) {
+                if (offset != target) {
+                    scrollState.scrollTo(target)
+                }
+            } else if (offset != previousOffset) {
+                currentMinute = config.startMinute + offset / hourHeightPx * MinutesPerHour
+                timeline.scrollMinute = currentMinute
+            }
+            previousMinute = currentMinute
+            previousOffset = scrollState.value
+            previousMax = scrollState.maxValue
+        }
+    }
+
+    return scrollState
 }
 
 @Composable

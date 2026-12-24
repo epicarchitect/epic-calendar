@@ -1,6 +1,5 @@
 package epicarchitect.calendar.base.compose.calendar
 
-import androidx.compose.foundation.ScrollState
 import androidx.compose.ui.graphics.Color
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -55,7 +54,6 @@ class BaseTimeSelectionStateTest {
                     startHour = 9,
                     endHour = 10,
                 ),
-                timeScrollState = ScrollState(0),
                 initialScrollTime = LocalTime(9, 0),
                 timeSelection = BaseTimeSelectionState(snapMinutes = 120),
                 selectionColor = Color.Transparent,

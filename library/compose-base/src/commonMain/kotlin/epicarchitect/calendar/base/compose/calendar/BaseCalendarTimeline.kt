@@ -1,10 +1,8 @@
 package epicarchitect.calendar.base.compose.calendar
 
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,11 +11,11 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
 import epicarchitect.calendar.base.TimelineEvent
 import epicarchitect.calendar.base.TimelineEventSegment
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import kotlin.math.roundToInt
 
 typealias TimelineEventsContent = @Composable (ClosedRange<LocalDate>) -> List<TimelineEventItem>
 
@@ -31,20 +29,77 @@ class TimelineEventItem(
 
 @Suppress("LongParameterList")
 @Stable
-class BaseCalendarTimeline(
+class BaseCalendarTimeline internal constructor(
     val events: TimelineEventsContent,
     val timeLabelContent: TimelineTimeLabelContent,
     val config: BaseTimelineConfig,
-    val timeScrollState: ScrollState,
     val initialScrollTime: LocalTime,
     val timeSelection: BaseTimeSelectionState?,
     val selectionColor: Color,
+    private val scrollMinutes: MutableState<Float>,
 ) {
+    constructor(
+        events: TimelineEventsContent,
+        timeLabelContent: TimelineTimeLabelContent,
+        config: BaseTimelineConfig,
+        initialScrollTime: LocalTime,
+        timeSelection: BaseTimeSelectionState?,
+        selectionColor: Color,
+    ) : this(
+        events = events,
+        timeLabelContent = timeLabelContent,
+        config = config,
+        initialScrollTime = initialScrollTime,
+        timeSelection = timeSelection,
+        selectionColor = selectionColor,
+        scrollMinutes = mutableStateOf(
+            value = initialScrollTime.inWindowMinutes(config).toFloat(),
+        ),
+    )
+
     init {
         val windowMinutes = config.endMinute - config.startMinute
         require(timeSelection == null || timeSelection.snapMinutes <= windowMinutes) {
             "timeSelection.snapMinutes must be <= timeline window ($windowMinutes minutes)"
         }
+    }
+
+    var scrollTime: LocalTime
+        get() {
+            val minute = scrollMinute
+                .roundToInt()
+                .coerceIn(
+                    minimumValue = config.startMinute,
+                    maximumValue = config.endMinute,
+                )
+                .coerceAtMost(MaxMinuteOfDay)
+            return LocalTime(
+                hour = minute / MinutesPerHour,
+                minute = minute % MinutesPerHour,
+            )
+        }
+        set(value) {
+            scrollMinutes.value = value.inWindowMinutes(config).toFloat()
+        }
+
+    internal var scrollMinute: Float
+        get() = scrollMinutes.value
+        set(value) {
+            scrollMinutes.value = value.coerceIn(
+                minimumValue = config.startMinute.toFloat(),
+                maximumValue = config.endMinute.toFloat(),
+            )
+        }
+
+    internal fun scrollOffsetPx(
+        minute: Float,
+        hourHeightPx: Float,
+    ): Int {
+        val offsetMinutes = minute.coerceIn(
+            minimumValue = config.startMinute.toFloat(),
+            maximumValue = config.endMinute.toFloat(),
+        ) - config.startMinute
+        return (offsetMinutes / MinutesPerHour * hourHeightPx).roundToInt()
     }
 }
 
@@ -57,37 +112,12 @@ fun rememberBaseCalendarTimeline(
     timeSelection: BaseTimeSelectionState? = null,
     selectionColor: Color = Color(0x33000000),
 ): BaseCalendarTimeline {
-    val timeScrollState = rememberScrollState()
-    val density = LocalDensity.current
-    var appliedScrollKey by rememberSaveable { mutableStateOf<String?>(null) }
     val currentEvents by rememberUpdatedState(events)
     val currentTimeLabelContent by rememberUpdatedState(timeLabelContent)
-    val scrollKey = remember(
-        initialScrollTime,
-        config.startHour,
-        config.endHour,
-        config.hourHeight,
-        density,
-    ) {
-        listOf(
-            initialScrollTime.toString(),
-            config.startHour.toString(),
-            config.endHour.toString(),
-            config.hourHeight.toString(),
-            density.toString(),
-        ).joinToString(separator = "|")
-    }
-
-    LaunchedEffect(timeScrollState, scrollKey) {
-        if (appliedScrollKey == scrollKey) return@LaunchedEffect
-
-        val timeMinute = initialScrollTime.hour * MinutesPerHour + initialScrollTime.minute
-        val targetMinute = timeMinute
-            .coerceIn(config.startMinute..config.endMinute) - config.startMinute
-        val hourHeightPx = with(density) { config.hourHeight.toPx() }
-        val offsetPx = (hourHeightPx * targetMinute / MinutesPerHour).toInt()
-        timeScrollState.scrollTo(offsetPx)
-        appliedScrollKey = scrollKey
+    val scrollMinutes = rememberSaveable {
+        mutableStateOf(
+            value = initialScrollTime.inWindowMinutes(config).toFloat(),
+        )
     }
 
     return remember(
@@ -95,18 +125,24 @@ fun rememberBaseCalendarTimeline(
         initialScrollTime,
         timeSelection,
         selectionColor,
-        timeScrollState,
+        scrollMinutes,
     ) {
         BaseCalendarTimeline(
             events = { dateRange -> currentEvents(dateRange) },
             timeLabelContent = { time -> currentTimeLabelContent(time) },
             config = config,
-            timeScrollState = timeScrollState,
             initialScrollTime = initialScrollTime,
             timeSelection = timeSelection,
             selectionColor = selectionColor,
+            scrollMinutes = scrollMinutes,
         )
     }
 }
 
+private fun LocalTime.inWindowMinutes(config: BaseTimelineConfig): Int = (hour * MinutesPerHour + minute).coerceIn(
+    minimumValue = config.startMinute,
+    maximumValue = config.endMinute,
+)
+
 private const val MinutesPerHour = 60
+private const val MaxMinuteOfDay = 23 * MinutesPerHour + 59
