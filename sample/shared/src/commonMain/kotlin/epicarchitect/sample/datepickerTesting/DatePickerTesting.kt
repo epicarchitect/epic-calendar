@@ -22,7 +22,6 @@ import epicarchitect.calendar.base.compose.datepicker.state.rememberSingleDatePi
 import epicarchitect.calendar.base.defaultBaseCalendarDateRange
 import epicarchitect.calendar.base.todayBySystem
 import epicarchitect.calendar.compose.material3.EpicCalendar
-import epicarchitect.calendar.compose.material3.EpicCalendarSelection
 import epicarchitect.calendar.compose.material3.EpicSelectionDefaults
 import epicarchitect.sample.TestingLayout
 import epicarchitect.sample.basisTesting.MonthCalendarConfigControls
@@ -76,10 +75,8 @@ fun DatePickerTesting(
         EpicCalendar(
             state = calendarState,
             config = calendarConfig,
-            selection = EpicCalendarSelection.picker(
-                state = pickerState,
-                colors = EpicSelectionDefaults.colors(),
-            ),
+            selection = pickerState,
+            selectionColors = EpicSelectionDefaults.colors(),
         )
     }
 }

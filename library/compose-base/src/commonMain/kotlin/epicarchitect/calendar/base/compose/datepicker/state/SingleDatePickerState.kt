@@ -52,6 +52,8 @@ class SingleDatePickerState(
         this.selectedDate?.let { listOf(it..it) }.orEmpty()
     }
 
+    override fun isDateSelected(date: LocalDate): Boolean = selectedDate == date
+
     override fun toggleDateSelection(date: LocalDate) {
         if (selectedDate == date) {
             selectedDate = null

@@ -12,7 +12,7 @@ import epicarchitect.calendar.base.TimelineEventSegment
 import epicarchitect.calendar.base.compose.calendar.BaseCalendar
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarRanges
-import epicarchitect.calendar.base.compose.calendar.BaseCalendarRangesContent
+import epicarchitect.calendar.base.compose.calendar.BaseCalendarRangesProvider
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarState
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarTimeline
 import epicarchitect.calendar.base.compose.calendar.BaseDayContent
@@ -20,7 +20,7 @@ import epicarchitect.calendar.base.compose.calendar.BaseDayOfWeekContent
 import epicarchitect.calendar.base.compose.calendar.BaseTimeSelectionState
 import epicarchitect.calendar.base.compose.calendar.BaseTimelineConfig
 import epicarchitect.calendar.base.compose.calendar.TimelineEventItem
-import epicarchitect.calendar.base.compose.calendar.TimelineEventsContent
+import epicarchitect.calendar.base.compose.calendar.TimelineEventsProvider
 import epicarchitect.calendar.base.compose.calendar.TimelineTimeLabelContent
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
@@ -35,50 +35,6 @@ import kotlinx.datetime.LocalTime
 
 typealias EpicCalendarTimeline = BaseCalendarTimeline
 
-sealed interface EpicCalendarSelection {
-    @ConsistentCopyVisibility
-    data class Picker internal constructor(
-        val state: BaseDatePickerState,
-        val colors: EpicSelectionColors,
-    ) : EpicCalendarSelection
-
-    @ConsistentCopyVisibility
-    data class Ranges internal constructor(
-        val color: Color,
-        val onDayClick: ((LocalDate) -> Unit)?,
-        val ranges: @Composable (ClosedRange<LocalDate>) -> List<ClosedRange<LocalDate>>,
-    ) : EpicCalendarSelection
-
-    companion object {
-        @Composable
-        fun picker(
-            state: BaseDatePickerState,
-            colors: EpicSelectionColors = EpicSelectionDefaults.colors(),
-        ): EpicCalendarSelection = Picker(
-            state = state,
-            colors = colors,
-        )
-
-        @Composable
-        fun ranges(
-            color: Color = MaterialTheme.colorScheme.primaryContainer,
-            onDayClick: ((LocalDate) -> Unit)? = null,
-            ranges: @Composable (ClosedRange<LocalDate>) -> List<ClosedRange<LocalDate>>,
-        ): EpicCalendarSelection = Ranges(
-            color = color,
-            onDayClick = onDayClick,
-            ranges = ranges,
-        )
-
-        @Composable
-        fun ranges(ranges: BaseCalendarRanges): EpicCalendarSelection = Ranges(
-            color = ranges.color,
-            onDayClick = null,
-            ranges = { ranges.values },
-        )
-    }
-}
-
 @Suppress("LongParameterList")
 @Composable
 fun EpicCalendar(
@@ -88,37 +44,48 @@ fun EpicCalendar(
     userScrollEnabled: Boolean = true,
     zoom: EpicCalendarZoom? = null,
     config: BaseCalendarConfig = rememberBaseCalendarConfig(),
-    selection: EpicCalendarSelection? = null,
-    dayContent: BaseDayContent = remember(selection) { defaultEpicDayContent(selection) },
+    selection: BaseDatePickerState? = null,
+    selectionColors: EpicSelectionColors = EpicSelectionDefaults.colors(),
+    ranges: BaseCalendarRangesProvider = { emptyList() },
+    onDayClick: ((LocalDate) -> Unit)? = null,
+    dayContent: BaseDayContent = remember(selection, selectionColors) {
+        defaultEpicDayContent(
+            selection = selection,
+            selectionColors = selectionColors,
+        )
+    },
     dayOfWeekContent: BaseDayOfWeekContent = remember {
         { dayOfWeek -> EpicCalendarDefaults.DayOfWeekContent(dayOfWeek) }
     },
     timeline: EpicCalendarTimeline? = null,
 ) {
-    val ranges: BaseCalendarRangesContent = remember(selection) {
-        when (val currentSelection = selection) {
-            null -> { _ -> null }
-
-            is EpicCalendarSelection.Picker -> { _ ->
-                BaseCalendarRanges(
-                    values = currentSelection.state.selectionRanges,
-                    color = currentSelection.colors.containerColor,
-                )
+    val currentRanges = rememberUpdatedState(ranges)
+    val effectiveRanges: BaseCalendarRangesProvider = remember(selection, selectionColors) {
+        { dateRange ->
+            val userRanges = currentRanges.value(dateRange)
+            val pageSelectionRanges = selection?.selectionRanges.orEmpty().filter { range ->
+                range.start <= dateRange.endInclusive && range.endInclusive >= dateRange.start
             }
-
-            is EpicCalendarSelection.Ranges -> { dateRange ->
-                BaseCalendarRanges(
-                    values = currentSelection.ranges(dateRange),
-                    color = currentSelection.color,
+            if (pageSelectionRanges.isEmpty()) {
+                userRanges
+            } else {
+                userRanges + BaseCalendarRanges(
+                    values = pageSelectionRanges,
+                    color = selectionColors.containerColor,
                 )
             }
         }
     }
-    val onDayClick: ((LocalDate) -> Unit)? = remember(selection) {
-        when (val currentSelection = selection) {
-            null -> null
-            is EpicCalendarSelection.Picker -> currentSelection.state::toggleDateSelection
-            is EpicCalendarSelection.Ranges -> currentSelection.onDayClick
+    val currentOnDayClick = rememberUpdatedState(onDayClick)
+    val hasOnDayClick = onDayClick != null
+    val effectiveOnDayClick: ((LocalDate) -> Unit)? = remember(selection, hasOnDayClick) {
+        if (selection == null && !hasOnDayClick) {
+            null
+        } else {
+            { date ->
+                selection?.toggleDateSelection(date)
+                currentOnDayClick.value?.invoke(date)
+            }
         }
     }
 
@@ -131,8 +98,8 @@ fun EpicCalendar(
         userScrollEnabled = userScrollEnabled,
         zoom = zoom,
         config = config,
-        ranges = ranges,
-        onDayClick = onDayClick,
+        ranges = effectiveRanges,
+        onDayClick = effectiveOnDayClick,
         timeline = timeline,
     )
 }
@@ -147,23 +114,24 @@ private fun rememberDefaultEpicCalendarState(now: LocalDateTime): BaseCalendarSt
     )
 }
 
-private fun defaultEpicDayContent(selection: EpicCalendarSelection?): BaseDayContent = when (selection) {
-    is EpicCalendarSelection.Picker -> { cell ->
+private fun defaultEpicDayContent(
+    selection: BaseDatePickerState?,
+    selectionColors: EpicSelectionColors,
+): BaseDayContent = if (selection == null) {
+    { cell -> EpicCalendarDefaults.DayContent(cell) }
+} else {
+    { cell ->
         EpicSelectionDefaults.DayContent(
             cell = cell,
-            state = selection.state,
-            selectionColors = selection.colors,
+            state = selection,
+            selectionColors = selectionColors,
         )
-    }
-
-    else -> { cell ->
-        EpicCalendarDefaults.DayContent(cell)
     }
 }
 
 @Composable
 fun rememberEpicCalendarTimeline(
-    events: @Composable (ClosedRange<LocalDate>) -> List<EpicTimelineEvent> = { emptyList() },
+    events: (ClosedRange<LocalDate>) -> List<EpicTimelineEvent> = { emptyList() },
     config: BaseTimelineConfig = rememberBaseTimelineConfig(),
     initialScrollTime: LocalTime = remember { LocalTime(hour = 8, minute = 0) },
     timeSelection: BaseTimeSelectionState? = null,
@@ -180,19 +148,16 @@ fun rememberEpicCalendarTimeline(
 ): EpicCalendarTimeline {
     val currentEvents by rememberUpdatedState(events)
     val currentEventContent by rememberUpdatedState(eventContent)
-    val baseEvents: TimelineEventsContent = remember {
+    val baseEvents: TimelineEventsProvider = remember {
         { dateRange ->
-            val epicEvents = currentEvents(dateRange)
-            remember(epicEvents) {
-                epicEvents.map { epicEvent ->
-                    TimelineEventItem(
-                        event = epicEvent.event,
-                        key = epicEvent.key,
-                        content = { segment ->
-                            currentEventContent(segment, epicEvent.item)
-                        },
-                    )
-                }
+            currentEvents(dateRange).map { epicEvent ->
+                TimelineEventItem(
+                    event = epicEvent.event,
+                    key = epicEvent.key,
+                    content = { segment ->
+                        currentEventContent(segment, epicEvent.item)
+                    },
+                )
             }
         }
     }

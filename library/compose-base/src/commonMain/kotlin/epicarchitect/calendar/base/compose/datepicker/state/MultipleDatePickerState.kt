@@ -63,6 +63,8 @@ class MultipleDatePickerState(
         this.selectedDates.map { it..it }
     }
 
+    override fun isDateSelected(date: LocalDate): Boolean = date in selectedDates
+
     override fun toggleDateSelection(date: LocalDate) {
         selectedDates = when {
             date in selectedDates -> selectedDates - date

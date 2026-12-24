@@ -58,6 +58,12 @@ class RangeDatePickerState(
         }
     }
 
+    override fun isDateSelected(date: LocalDate): Boolean {
+        val start = selectedStartDate ?: return false
+        val end = selectedEndDate ?: start
+        return date in start..end
+    }
+
     override fun toggleDateSelection(date: LocalDate) {
         val isSelected = date == selectedStartDate || date == selectedEndDate
         if (!isSelected && !isDateSelectable(date)) return

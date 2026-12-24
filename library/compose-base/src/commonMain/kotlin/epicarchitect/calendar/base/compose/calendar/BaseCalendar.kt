@@ -30,7 +30,7 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 
-typealias BaseCalendarRangesContent = @Composable (ClosedRange<LocalDate>) -> BaseCalendarRanges?
+typealias BaseCalendarRangesProvider = (ClosedRange<LocalDate>) -> List<BaseCalendarRanges>
 
 @Suppress("LongParameterList")
 @OptIn(ExperimentalFoundationApi::class)
@@ -44,7 +44,7 @@ fun BaseCalendar(
     userScrollEnabled: Boolean = true,
     zoom: BaseCalendarZoom? = null,
     config: BaseCalendarConfig = rememberBaseCalendarConfig(),
-    ranges: BaseCalendarRangesContent = { null },
+    ranges: BaseCalendarRangesProvider = { emptyList() },
     onDayClick: ((LocalDate) -> Unit)? = null,
     timeline: BaseCalendarTimeline? = null,
 ) {
@@ -135,7 +135,7 @@ private fun BaseCalendarPageContent(
     dateRange: ClosedRange<LocalDate>,
     today: LocalDate,
     config: BaseCalendarConfig,
-    ranges: BaseCalendarRanges?,
+    ranges: List<BaseCalendarRanges>,
     onDayClick: ((LocalDate) -> Unit)?,
     dayContent: BaseDayContent,
     dayOfWeekContent: BaseDayOfWeekContent,

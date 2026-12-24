@@ -18,7 +18,6 @@ import epicarchitect.calendar.base.compose.datepicker.state.rememberMultipleDate
 import epicarchitect.calendar.base.compose.datepicker.state.rememberRangeDatePickerState
 import epicarchitect.calendar.base.compose.datepicker.state.rememberSingleDatePickerState
 import epicarchitect.calendar.compose.material3.EpicCalendar
-import epicarchitect.calendar.compose.material3.EpicCalendarSelection
 import epicarchitect.calendar.compose.material3.EpicSelectionColors
 import epicarchitect.calendar.compose.material3.EpicSelectionDefaults
 import kotlinx.datetime.LocalDate
@@ -139,10 +138,8 @@ private fun PickerPreview(
                     modifier = Modifier.fillMaxWidth(),
                     state = calendarState,
                     now = previewNow,
-                    selection = EpicCalendarSelection.picker(
-                        state = pickerState,
-                        colors = selectionColors,
-                    ),
+                    selection = pickerState,
+                    selectionColors = selectionColors,
                 )
             }
         }

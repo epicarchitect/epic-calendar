@@ -17,7 +17,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlin.math.roundToInt
 
-typealias TimelineEventsContent = @Composable (ClosedRange<LocalDate>) -> List<TimelineEventItem>
+typealias TimelineEventsProvider = (ClosedRange<LocalDate>) -> List<TimelineEventItem>
 
 typealias TimelineEventItemContent = @Composable BoxScope.(TimelineEventSegment) -> Unit
 
@@ -30,7 +30,7 @@ class TimelineEventItem(
 @Suppress("LongParameterList")
 @Stable
 class BaseCalendarTimeline internal constructor(
-    val events: TimelineEventsContent,
+    val events: TimelineEventsProvider,
     val timeLabelContent: TimelineTimeLabelContent,
     val config: BaseTimelineConfig,
     val initialScrollTime: LocalTime,
@@ -39,7 +39,7 @@ class BaseCalendarTimeline internal constructor(
     private val scrollMinutes: MutableState<Float>,
 ) {
     constructor(
-        events: TimelineEventsContent,
+        events: TimelineEventsProvider,
         timeLabelContent: TimelineTimeLabelContent,
         config: BaseTimelineConfig,
         initialScrollTime: LocalTime,
@@ -105,7 +105,7 @@ class BaseCalendarTimeline internal constructor(
 
 @Composable
 fun rememberBaseCalendarTimeline(
-    events: TimelineEventsContent,
+    events: TimelineEventsProvider,
     timeLabelContent: TimelineTimeLabelContent,
     config: BaseTimelineConfig = rememberBaseTimelineConfig(),
     initialScrollTime: LocalTime = remember { LocalTime(hour = 8, minute = 0) },

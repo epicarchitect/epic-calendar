@@ -34,6 +34,26 @@ class MultipleDatePickerStateTest {
     }
 
     @Test
+    fun isDateSelectedChecksSortedSelection() {
+        val first = LocalDate(2026, 10, 1)
+        val second = LocalDate(2026, 10, 3)
+        val third = LocalDate(2026, 10, 5)
+        val state = MultipleDatePickerState(
+            selectedDates = listOf(first, second, third),
+            maxSize = null,
+            selectableDates = SelectableDates.All,
+            dateRange = null,
+        )
+
+        assertTrue(state.isDateSelected(first))
+        assertTrue(state.isDateSelected(second))
+        assertTrue(state.isDateSelected(third))
+        assertFalse(state.isDateSelected(LocalDate(2026, 10, 2)))
+        assertFalse(state.isDateSelected(LocalDate(2026, 10, 4)))
+        assertFalse(state.isDateSelected(LocalDate(2026, 10, 6)))
+    }
+
+    @Test
     fun maxSizeKeepsOnlyLastSelectedDates() {
         val first = LocalDate(2026, 10, 1)
         val second = LocalDate(2026, 10, 2)

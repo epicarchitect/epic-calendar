@@ -1,5 +1,8 @@
 package epicarchitect.sample.previews
 
+import androidx.compose.ui.graphics.Color
+import epicarchitect.calendar.base.compose.calendar.BaseCalendarRanges
+import epicarchitect.calendar.base.compose.calendar.BaseCalendarRangesProvider
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
@@ -17,3 +20,12 @@ internal val previewRanges = listOf(
     LocalDate(year = 2026, month = 12, day = 3)..LocalDate(year = 2026, month = 12, day = 5),
     LocalDate(year = 2026, month = 12, day = 14)..LocalDate(year = 2027, month = 1, day = 10),
 )
+
+internal fun previewRangesProvider(color: Color): BaseCalendarRangesProvider = {
+    listOf(
+        BaseCalendarRanges(
+            values = previewRanges,
+            color = color,
+        ),
+    )
+}

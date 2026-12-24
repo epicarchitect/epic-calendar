@@ -28,17 +28,24 @@ internal fun BaseCalendarPageLayout(
     dayContent: BaseDayContent,
     dayOfWeekContent: BaseDayOfWeekContent,
     modifier: Modifier = Modifier,
-    ranges: BaseCalendarRanges? = null,
+    ranges: List<BaseCalendarRanges> = emptyList(),
     onDayClick: ((LocalDate) -> Unit)? = null,
 ) {
-    val rangeInfoList = remember(ranges?.values, page, config.displayOutsideDays) {
-        ranges?.values.orEmpty().mapNotNull {
-            calculateEpicRangeInfo(
-                displayOutsideDays = config.displayOutsideDays,
-                page = page,
-                startDate = it.start,
-                endDate = it.endInclusive,
-            )
+    val rangeLayers = remember(ranges, page, config.displayOutsideDays) {
+        ranges.mapNotNull { layer ->
+            val rangeInfoList = layer.values.mapNotNull { range ->
+                calculateEpicRangeInfo(
+                    displayOutsideDays = config.displayOutsideDays,
+                    page = page,
+                    startDate = range.start,
+                    endDate = range.endInclusive,
+                )
+            }
+            if (rangeInfoList.isEmpty()) {
+                null
+            } else {
+                layer.color to rangeInfoList
+            }
         }
     }
 
@@ -47,8 +54,7 @@ internal fun BaseCalendarPageLayout(
             .drawBaseRanges(
                 config = config,
                 columnCount = page.columnCount,
-                rangeInfoList = rangeInfoList,
-                color = ranges?.color,
+                layers = rangeLayers,
             )
             .then(Modifier.padding(config.contentPadding)),
         verticalArrangement = Arrangement.spacedBy(config.rowsSpacerHeight),

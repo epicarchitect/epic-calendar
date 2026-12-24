@@ -27,6 +27,26 @@ class SingleDatePickerStateTest {
     }
 
     @Test
+    fun isDateSelectedChecksSingleSelection() {
+        val date = LocalDate(2026, 10, 1)
+        val other = LocalDate(2026, 10, 2)
+        val state = SingleDatePickerState(
+            selectedDate = null,
+            selectableDates = SelectableDates.All,
+            dateRange = null,
+        )
+
+        assertFalse(state.isDateSelected(date))
+
+        state.toggleDateSelection(date)
+        assertTrue(state.isDateSelected(date))
+        assertFalse(state.isDateSelected(other))
+
+        state.toggleDateSelection(date)
+        assertFalse(state.isDateSelected(date))
+    }
+
+    @Test
     fun toggleDeselectsAlreadySelectedDate() {
         val date = LocalDate(2026, 10, 1)
         val state = SingleDatePickerState(

@@ -46,6 +46,8 @@ abstract class BaseDatePickerState(
 
     abstract val selectionRanges: List<ClosedRange<LocalDate>>
 
+    abstract fun isDateSelected(date: LocalDate): Boolean
+
     abstract fun toggleDateSelection(date: LocalDate)
 
     fun isDateSelectable(date: LocalDate): Boolean = isDateInRange(date) && selectableDates.isSelectableDate(date)

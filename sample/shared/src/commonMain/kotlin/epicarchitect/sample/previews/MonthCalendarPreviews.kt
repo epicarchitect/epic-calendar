@@ -22,14 +22,12 @@ import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import epicarchitect.calendar.base.compose.calendar.BaseCalendar
-import epicarchitect.calendar.base.compose.calendar.BaseCalendarRanges
 import epicarchitect.calendar.base.compose.calendar.BaseDayCell
 import epicarchitect.calendar.base.compose.calendar.defaultBaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
 import epicarchitect.calendar.base.localized
 import epicarchitect.calendar.compose.material3.EpicCalendar
 import epicarchitect.calendar.compose.material3.EpicCalendarDefaults
-import epicarchitect.calendar.compose.material3.EpicCalendarSelection
 
 private const val AdjacentMonthAlpha = 0.5f
 
@@ -62,12 +60,7 @@ private fun EpicCalendarPreview() {
                         initialFocusedDate = previewFocusedDate,
                     ),
                     now = previewNow,
-                    selection = EpicCalendarSelection.ranges(
-                        BaseCalendarRanges(
-                            values = previewRanges,
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                        ),
-                    ),
+                    ranges = previewRangesProvider(MaterialTheme.colorScheme.primaryContainer),
                 )
             }
         }
@@ -105,12 +98,7 @@ private fun EpicCalendarCustomPreview() {
                     ),
                     config = config,
                     now = previewNow,
-                    selection = EpicCalendarSelection.ranges(
-                        BaseCalendarRanges(
-                            values = previewRanges,
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                        ),
-                    ),
+                    ranges = previewRangesProvider(MaterialTheme.colorScheme.primaryContainer),
                     dayContent = { cell ->
                         EpicCalendarCustomDay(cell)
                     },
@@ -177,12 +165,7 @@ private fun BaseCalendarPreview() {
                         initialFocusedDate = previewFocusedDate,
                     ),
                     now = previewNow,
-                    ranges = {
-                        BaseCalendarRanges(
-                            values = previewRanges,
-                            color = MaterialTheme.colorScheme.secondaryContainer,
-                        )
-                    },
+                    ranges = previewRangesProvider(MaterialTheme.colorScheme.secondaryContainer),
                 )
             }
         }
@@ -231,12 +214,7 @@ private fun BaseCalendarVariableRowsPreview() {
                     ),
                     config = config,
                     now = previewNow,
-                    ranges = {
-                        BaseCalendarRanges(
-                            values = previewRanges,
-                            color = MaterialTheme.colorScheme.tertiaryContainer,
-                        )
-                    },
+                    ranges = previewRangesProvider(MaterialTheme.colorScheme.tertiaryContainer),
                 )
             }
         }

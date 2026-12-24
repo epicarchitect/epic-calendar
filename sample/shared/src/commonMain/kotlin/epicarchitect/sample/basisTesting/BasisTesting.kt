@@ -42,6 +42,7 @@ fun BasisTesting(
         dateRange = remember(today) { defaultBaseCalendarDateRange(today) },
         initialFocusedDate = today,
     )
+    val rangeColor = MaterialTheme.colorScheme.primaryContainer
 
     TestingLayout(
         title = "Basis",
@@ -83,9 +84,11 @@ fun BasisTesting(
             userScrollEnabled = false,
             config = config,
             ranges = {
-                BaseCalendarRanges(
-                    values = testRanges,
-                    color = MaterialTheme.colorScheme.primaryContainer,
+                listOf(
+                    BaseCalendarRanges(
+                        values = testRanges,
+                        color = rangeColor,
+                    ),
                 )
             },
         )

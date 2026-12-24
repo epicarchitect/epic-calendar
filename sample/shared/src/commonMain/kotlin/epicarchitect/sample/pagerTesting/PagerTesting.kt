@@ -16,13 +16,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
+import epicarchitect.calendar.base.compose.calendar.BaseCalendarRanges
 import epicarchitect.calendar.base.compose.calendar.defaultBaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
 import epicarchitect.calendar.base.defaultBaseCalendarDateRange
 import epicarchitect.calendar.base.defaultBaseCalendarZoom
 import epicarchitect.calendar.base.todayBySystem
 import epicarchitect.calendar.compose.material3.EpicCalendar
-import epicarchitect.calendar.compose.material3.EpicCalendarSelection
 import epicarchitect.calendar.compose.material3.EpicCalendarZoomSwitcher
 import epicarchitect.sample.TestingLayout
 import epicarchitect.sample.basisTesting.MonthCalendarConfigControls
@@ -45,6 +45,7 @@ fun PagerTesting(
         initialFocusedDate = today,
     )
     val zoom = remember { defaultBaseCalendarZoom() }
+    val rangeColor = MaterialTheme.colorScheme.primaryContainer
 
     TestingLayout(
         title = "Pager",
@@ -74,12 +75,15 @@ fun PagerTesting(
                 state = state,
                 zoom = zoom,
                 config = calendarConfig,
-                selection = EpicCalendarSelection.ranges(
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                ) { dateRange ->
-                    testRanges.filter { range ->
-                        range.start <= dateRange.endInclusive && range.endInclusive >= dateRange.start
-                    }
+                ranges = { dateRange ->
+                    listOf(
+                        BaseCalendarRanges(
+                            values = testRanges.filter { range ->
+                                range.start <= dateRange.endInclusive && range.endInclusive >= dateRange.start
+                            },
+                            color = rangeColor,
+                        ),
+                    )
                 },
             )
         }

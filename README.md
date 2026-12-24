@@ -16,7 +16,8 @@ This library is super experimental!
 - One `EpicCalendar` / `BaseCalendar` component for static, paged, selectable and timeline calendars
 - Shared paged `BaseCalendarState` with `focusedDate`, `mode`, `firstDayOfWeek` and `dateRange`
 - `userScrollEnabled` to turn any calendar into a static page without changing its state
-- Optional date selection layer with single / multiple / range selection modes
+- Optional date selection layer with single / multiple / range selection modes, combinable with
+  custom range layers and day click handling
 - Timeline section under the date grid, shown automatically when the current mode has at most 7 days
 - Data slots receive the page date range: events and ranges are provided per composed page and never stored by the library
 - Custom day content for badges and arbitrary cell content
@@ -246,26 +247,38 @@ BaseCalendar(
 
 ### Draw ranges
 
-Ranges are provided per page through a composable lambda receiving the page date range. The library
-never stores the ranges; small static lists can simply ignore the argument.
+Ranges are provided per page through a plain provider function receiving the page date range. The
+provider returns a list of colored layers; each `BaseCalendarRanges` contains its date ranges and
+color, and layers are drawn in list order. The library never stores the ranges; small static lists
+can simply ignore the argument. The provider is a regular function, so composable values such as
+theme colors are read in the composable and passed in.
 
 ```kotlin
+val rangeColor = MaterialTheme.colorScheme.primaryContainer
+val holidayColor = MaterialTheme.colorScheme.tertiaryContainer
+
 BaseCalendar(
     dayContent = { /* ... */ },
     dayOfWeekContent = { /* ... */ },
     state = state,
     ranges = { dateRange ->
-        BaseCalendarRanges(
-            values = myRangesFor(dateRange),
-            color = MaterialTheme.colorScheme.primaryContainer,
+        listOf(
+            BaseCalendarRanges(
+                values = myRangesFor(dateRange),
+                color = rangeColor,
+            ),
+            BaseCalendarRanges(
+                values = holidaysFor(dateRange),
+                color = holidayColor,
+            ),
         )
     },
 )
 ```
 
-A `BaseCalendarRanges` always contains both the date ranges and their color. Return `null` for no
-ranges. The provider is called only for pages composed by the pager; ranges overlapping the page
-are clipped by the renderer, including continuations across page boundaries.
+Return an empty list for no ranges. The provider is called only for pages composed by the pager;
+ranges overlapping the page are clipped by the renderer, including continuations across page
+boundaries.
 
 ### Timeline setup
 
@@ -369,7 +382,7 @@ EpicCalendar(
 
 EpicCalendar(
     state = state,
-    selection = EpicCalendarSelection.picker(pickerState),
+    selection = pickerState,
 )
 
 EpicCalendar(
@@ -385,12 +398,10 @@ Every parameter is overridable, for example selection colors:
 ```kotlin
 EpicCalendar(
     state = state,
-    selection = EpicCalendarSelection.picker(
-        state = pickerState,
-        colors = EpicSelectionDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.tertiary,
-            contentColor = MaterialTheme.colorScheme.onTertiary,
-        ),
+    selection = pickerState,
+    selectionColors = EpicSelectionDefaults.colors(
+        containerColor = MaterialTheme.colorScheme.tertiary,
+        contentColor = MaterialTheme.colorScheme.onTertiary,
     ),
 )
 ```
@@ -457,13 +468,13 @@ val state = rememberBaseCalendarState(
 
 EpicCalendar(
     state = state,
-    selection = EpicCalendarSelection.picker(pickerState),
+    selection = pickerState,
 )
 ```
 
-Each state stores its own selection type and exposes `selectionRanges` for rendering. Selection can
-be changed through `selectedDate` (single), `selectedDates` (multiple), or
-`setSelection(startDate, endDate)` (range). `MultipleDatePickerState` with `maxSize = null` has no
+Each state stores its own selection type, exposes `selectionRanges` for rendering, and provides
+`isDateSelected(date)` for per-cell checks. Selection can be changed through `selectedDate`
+(single), `selectedDates` (multiple), or `setSelection(startDate, endDate)` (range). `MultipleDatePickerState` with `maxSize = null` has no
 limit; with a limit, it keeps the latest dates when the limit is reached. Programmatic
 `selectedDates` are validated before the limit is applied: every date in the list must be in
 `dateRange`, selectable, unique and sorted, otherwise `IllegalArgumentException` is thrown and the
@@ -485,8 +496,8 @@ programmatic selection is not bounded by the calendar range; pass the calendar's
 strict bounds are required.
 
 For the framework, selection is composed explicitly with `BaseCalendar`: pass
-`pickerState.selectionRanges` through the `ranges` lambda and use `pickerState::toggleDateSelection`
-as `onDayClick`.
+`pickerState.selectionRanges` through the `ranges` provider (filtering them to the page date range)
+and use `pickerState::toggleDateSelection` as `onDayClick`.
 
 ### Selectable dates
 
@@ -501,7 +512,7 @@ val pickerState = rememberSingleDatePickerState(
 )
 EpicCalendar(
     state = state,
-    selection = EpicCalendarSelection.picker(pickerState),
+    selection = pickerState,
 )
 ```
 
@@ -513,22 +524,37 @@ unavailable. Programmatic selection setters reject non-selectable dates and date
 `pickerState.dateRange` revalidates the selection and removes dates that are no longer valid;
 clicking an already selected date still deselects it.
 
-### Ranges selection
+### Custom ranges and day clicks
 
-For custom highlights without a picker state, use the ranges selection layer:
+Custom highlights and day clicks are independent `EpicCalendar` parameters, so they work with or
+without a picker state. The `ranges` provider returns colored layers drawn in list order; a picker
+selection is appended after them:
 
 ```kotlin
+val rangeColor = MaterialTheme.colorScheme.primaryContainer
+val holidayColor = MaterialTheme.colorScheme.tertiaryContainer
+
 EpicCalendar(
     state = state,
-    selection = EpicCalendarSelection.ranges(
-        color = MaterialTheme.colorScheme.primaryContainer,
-    ) { dateRange ->
-        myRangesFor(dateRange)
+    onDayClick = { date ->
+        // handle a day click
+    },
+    ranges = { dateRange ->
+        listOf(
+            BaseCalendarRanges(
+                values = myRangesFor(dateRange),
+                color = rangeColor,
+            ),
+            BaseCalendarRanges(
+                values = holidaysFor(dateRange),
+                color = holidayColor,
+            ),
+        )
     },
 )
 ```
 
-A static list can be passed with `EpicCalendarSelection.ranges(BaseCalendarRanges(values, color))`.
+When `selection` is set, a click toggles the picker selection and then calls `onDayClick`.
 
 ### Global defaults
 
@@ -558,11 +584,15 @@ The public API is date-based and has one calendar component per layer:
 
 - `EpicCalendarPager`, `EpicDatePicker` and `EpicTimelinePager` were replaced by a single `EpicCalendar`
   with `userScrollEnabled`, `selection` and `timeline` features.
+- `EpicCalendarSelection` was removed: pass a `BaseDatePickerState` directly as `selection`,
+  customize picker colors with `selectionColors`, and pass custom highlights and clicks through
+  `ranges` and `onDayClick`.
 - `BaseCalendarPager` and `BaseTimelinePager` were replaced by `BaseCalendar` over the shared paged
   `BaseCalendarState`.
 - `BaseCalendarPagerState` was merged into `BaseCalendarState`; `BaseTimelineState` was replaced by
   `BaseCalendarTimeline` with `rememberBaseCalendarTimeline`.
-- Timeline events and calendar ranges are provided per page date range through lambdas.
+- Timeline events and calendar ranges are provided per page date range through lambdas; calendar
+  ranges return a list of colored layers.
 - `EpicDatePickerDefaults` was replaced by `EpicSelectionDefaults`.
 - `defaultEpicCalendarPagerDateRange` was replaced by `defaultBaseCalendarDateRange`.
 - Time selection is available through `BaseTimeSelectionState` and `rememberBaseTimeSelectionState`

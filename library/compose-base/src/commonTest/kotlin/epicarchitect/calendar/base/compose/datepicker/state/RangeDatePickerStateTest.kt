@@ -36,6 +36,31 @@ class RangeDatePickerStateTest {
     }
 
     @Test
+    fun isDateSelectedChecksSelectionRange() {
+        val start = LocalDate(2026, 10, 5)
+        val end = LocalDate(2026, 10, 10)
+        val state = RangeDatePickerState(
+            selectedStartDate = null,
+            selectedEndDate = null,
+            selectableDates = SelectableDates.All,
+            dateRange = null,
+        )
+
+        assertFalse(state.isDateSelected(start))
+
+        state.toggleDateSelection(start)
+        assertTrue(state.isDateSelected(start))
+        assertFalse(state.isDateSelected(LocalDate(2026, 10, 6)))
+
+        state.toggleDateSelection(end)
+        assertTrue(state.isDateSelected(start))
+        assertTrue(state.isDateSelected(LocalDate(2026, 10, 7)))
+        assertTrue(state.isDateSelected(end))
+        assertFalse(state.isDateSelected(LocalDate(2026, 10, 4)))
+        assertFalse(state.isDateSelected(LocalDate(2026, 10, 11)))
+    }
+
+    @Test
     fun earlierSecondTapBecomesStart() {
         val end = LocalDate(2026, 10, 10)
         val start = LocalDate(2026, 10, 5)

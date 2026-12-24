@@ -12,10 +12,9 @@ import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
 internal fun Modifier.drawBaseRanges(
     config: BaseCalendarConfig,
     columnCount: Int,
-    rangeInfoList: List<EpicRangeInfo>,
-    color: Color?,
+    layers: List<Pair<Color, List<EpicRangeInfo>>>,
 ): Modifier {
-    if (rangeInfoList.isEmpty() || color == null) return this
+    if (layers.isEmpty()) return this
 
     return drawWithCache {
         val contentPaddingTopPx = config.contentPadding.calculateTopPadding().toPx()
@@ -46,16 +45,18 @@ internal fun Modifier.drawBaseRanges(
                 left = contentPaddingLeftPx,
                 right = contentPaddingRightPx,
             ) {
-                rangeInfoList.forEach { info ->
-                    drawBaseRange(
-                        rangeInfo = info,
-                        color = color,
-                        itemSize = itemSize,
-                        rowsSpacerHeightPx = rowsSpacerHeightPx,
-                        columnCount = columnCount,
-                        layoutDirection = layoutDirection,
-                        itemShapeOutline = itemShapeOutline,
-                    )
+                layers.forEach { (color, rangeInfoList) ->
+                    rangeInfoList.forEach { info ->
+                        drawBaseRange(
+                            rangeInfo = info,
+                            color = color,
+                            itemSize = itemSize,
+                            rowsSpacerHeightPx = rowsSpacerHeightPx,
+                            columnCount = columnCount,
+                            layoutDirection = layoutDirection,
+                            itemShapeOutline = itemShapeOutline,
+                        )
+                    }
                 }
             }
         }

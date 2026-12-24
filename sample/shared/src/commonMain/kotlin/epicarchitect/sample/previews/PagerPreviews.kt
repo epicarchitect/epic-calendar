@@ -17,14 +17,12 @@ import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import epicarchitect.calendar.base.compose.calendar.BaseCalendar
-import epicarchitect.calendar.base.compose.calendar.BaseCalendarRanges
 import epicarchitect.calendar.base.compose.calendar.defaultBaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
 import epicarchitect.calendar.base.defaultBaseCalendarDateRange
 import epicarchitect.calendar.base.localized
 import epicarchitect.calendar.compose.material3.EpicCalendar
 import epicarchitect.calendar.compose.material3.EpicCalendarDefaults
-import epicarchitect.calendar.compose.material3.EpicCalendarSelection
 
 @Preview(
     name = "EpicCalendar pager",
@@ -47,12 +45,7 @@ private fun EpicCalendarPagerPreview() {
                         initialFocusedDate = previewFocusedDate,
                     ),
                     now = previewNow,
-                    selection = EpicCalendarSelection.ranges(
-                        BaseCalendarRanges(
-                            values = previewRanges,
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                        ),
-                    ),
+                    ranges = previewRangesProvider(MaterialTheme.colorScheme.primaryContainer),
                 )
             }
         }
@@ -90,12 +83,7 @@ private fun EpicCalendarPagerCustomPreview() {
                     ),
                     config = config,
                     now = previewNow,
-                    selection = EpicCalendarSelection.ranges(
-                        BaseCalendarRanges(
-                            values = previewRanges,
-                            color = MaterialTheme.colorScheme.tertiaryContainer,
-                        ),
-                    ),
+                    ranges = previewRangesProvider(MaterialTheme.colorScheme.tertiaryContainer),
                 )
             }
         }
@@ -133,12 +121,7 @@ private fun BaseCalendarPagerPreview() {
                         initialFocusedDate = previewFocusedDate,
                     ),
                     now = previewNow,
-                    ranges = {
-                        BaseCalendarRanges(
-                            values = previewRanges,
-                            color = MaterialTheme.colorScheme.secondaryContainer,
-                        )
-                    },
+                    ranges = previewRangesProvider(MaterialTheme.colorScheme.secondaryContainer),
                 )
             }
         }
