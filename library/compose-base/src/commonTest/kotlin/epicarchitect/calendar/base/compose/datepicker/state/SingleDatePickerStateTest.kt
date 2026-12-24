@@ -148,6 +148,59 @@ class SingleDatePickerStateTest {
     }
 
     @Test
+    fun isDateSelectableCombinesRangeAndSelectableDates() {
+        val blocked = LocalDate(2026, 10, 7)
+        val range = LocalDate(2026, 10, 5)..LocalDate(2026, 10, 10)
+        val state = SingleDatePickerState(
+            selectedDate = null,
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(date: LocalDate) = date != blocked
+            },
+            dateRange = range,
+        )
+
+        assertTrue(state.isDateSelectable(LocalDate(2026, 10, 5)))
+        assertFalse(state.isDateSelectable(blocked))
+        assertFalse(state.isDateSelectable(LocalDate(2026, 10, 4)))
+        assertFalse(state.isDateSelectable(LocalDate(2026, 10, 11)))
+    }
+
+    @Test
+    fun updatingDateRangeClearsOutOfRangeSelection() {
+        val selected = LocalDate(2026, 10, 5)
+        val state = SingleDatePickerState(
+            selectedDate = selected,
+            selectableDates = SelectableDates.All,
+            dateRange = null,
+        )
+
+        state.dateRange = LocalDate(2026, 10, 1)..LocalDate(2026, 10, 3)
+
+        assertNull(state.selectedDate)
+
+        state.dateRange = LocalDate(2026, 10, 1)..LocalDate(2026, 10, 10)
+        state.toggleDateSelection(selected)
+        state.dateRange = LocalDate(2026, 10, 1)..LocalDate(2026, 10, 6)
+
+        assertEquals(selected, state.selectedDate)
+    }
+
+    @Test
+    fun updatingDateRangeRejectsReversedRange() {
+        val range = LocalDate(2026, 10, 1)..LocalDate(2026, 10, 10)
+        val state = SingleDatePickerState(
+            selectedDate = null,
+            selectableDates = SelectableDates.All,
+            dateRange = range,
+        )
+
+        assertFailsWith<IllegalArgumentException> {
+            state.dateRange = LocalDate(2026, 10, 10)..LocalDate(2026, 10, 1)
+        }
+        assertEquals(range, state.dateRange)
+    }
+
+    @Test
     fun programmaticSelectionRejectsNotSelectableDate() {
         val blocked = LocalDate(2026, 10, 1)
         val selectableDates = object : SelectableDates {

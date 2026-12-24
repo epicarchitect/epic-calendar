@@ -9,7 +9,7 @@ import kotlinx.datetime.LocalDate
 @Stable
 abstract class BaseDatePickerState(
     selectableDates: SelectableDates,
-    val dateRange: ClosedRange<LocalDate>?,
+    dateRange: ClosedRange<LocalDate>?,
 ) {
     constructor(selectableDates: SelectableDates) : this(
         selectableDates = selectableDates,
@@ -22,6 +22,8 @@ abstract class BaseDatePickerState(
         }
     }
 
+    private var _dateRange by mutableStateOf(dateRange)
+
     private var _selectableDates by mutableStateOf(selectableDates)
 
     var selectableDates: SelectableDates
@@ -31,11 +33,29 @@ abstract class BaseDatePickerState(
             onSelectableDatesChanged()
         }
 
+    var dateRange: ClosedRange<LocalDate>?
+        get() = _dateRange
+        set(value) {
+            require(value == null || value.start <= value.endInclusive) {
+                "dateRange start must be <= endInclusive"
+            }
+            if (value == _dateRange) return
+            _dateRange = value
+            onDateRangeChanged()
+        }
+
     abstract val selectionRanges: List<ClosedRange<LocalDate>>
 
     abstract fun toggleDateSelection(date: LocalDate)
 
+    fun isDateSelectable(date: LocalDate): Boolean = isDateInRange(date) && selectableDates.isSelectableDate(date)
+
     protected open fun onSelectableDatesChanged() = Unit
 
-    protected fun isDateInRange(date: LocalDate): Boolean = dateRange == null || date in dateRange
+    protected open fun onDateRangeChanged() = Unit
+
+    protected fun isDateInRange(date: LocalDate): Boolean {
+        val range = _dateRange ?: return true
+        return date in range
+    }
 }

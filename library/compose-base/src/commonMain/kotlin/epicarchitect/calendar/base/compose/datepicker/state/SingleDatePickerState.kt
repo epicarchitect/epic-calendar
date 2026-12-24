@@ -1,6 +1,7 @@
 package epicarchitect.calendar.base.compose.datepicker.state
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -52,16 +53,21 @@ class SingleDatePickerState(
     }
 
     override fun toggleDateSelection(date: LocalDate) {
-        if (!isDateInRange(date)) return
         if (selectedDate == date) {
             selectedDate = null
-        } else if (selectableDates.isSelectableDate(date)) {
+        } else if (isDateSelectable(date)) {
             selectedDate = date
         }
     }
 
     override fun onSelectableDatesChanged() {
         if (selectedDate?.let { !selectableDates.isSelectableDate(it) } == true) {
+            _selectedDate = null
+        }
+    }
+
+    override fun onDateRangeChanged() {
+        if (selectedDate?.let { !isDateInRange(it) } == true) {
             _selectedDate = null
         }
     }
@@ -72,17 +78,23 @@ fun rememberSingleDatePickerState(
     initialSelectedDate: LocalDate? = null,
     initialSelectableDates: SelectableDates = SelectableDates.All,
     dateRange: ClosedRange<LocalDate>? = null,
-): SingleDatePickerState = rememberSaveable(
-    saver = singleDatePickerStateSaver(
-        selectableDates = initialSelectableDates,
-        dateRange = dateRange,
-    ),
-) {
-    SingleDatePickerState(
-        selectedDate = initialSelectedDate,
-        selectableDates = initialSelectableDates,
-        dateRange = dateRange,
-    )
+): SingleDatePickerState {
+    val state = rememberSaveable(
+        saver = singleDatePickerStateSaver(
+            selectableDates = initialSelectableDates,
+            dateRange = dateRange,
+        ),
+    ) {
+        SingleDatePickerState(
+            selectedDate = initialSelectedDate,
+            selectableDates = initialSelectableDates,
+            dateRange = dateRange,
+        )
+    }
+    SideEffect(dateRange) {
+        state.dateRange = dateRange
+    }
+    return state
 }
 
 internal fun singleDatePickerStateSaver(

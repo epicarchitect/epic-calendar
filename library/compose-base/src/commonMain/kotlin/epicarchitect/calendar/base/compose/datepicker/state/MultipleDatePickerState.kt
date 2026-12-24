@@ -1,6 +1,7 @@
 package epicarchitect.calendar.base.compose.datepicker.state
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -36,20 +37,19 @@ class MultipleDatePickerState(
     var selectedDates: List<LocalDate>
         get() = _selectedDates
         set(value) {
-            val limited = value.limitToMaxSize()
-            require(limited.all(::isDateInRange)) {
+            require(value.all(::isDateInRange)) {
                 "selectedDates must be in dateRange"
             }
-            require(limited.all { selectableDates.isSelectableDate(it) }) {
+            require(value.all { selectableDates.isSelectableDate(it) }) {
                 "selectedDates must be selectable"
             }
-            require(limited.distinct().size == limited.size) {
+            require(value.distinct().size == value.size) {
                 "selectedDates must not contain duplicates"
             }
-            require(limited == limited.sorted()) {
+            require(value == value.sorted()) {
                 "selectedDates must be sorted"
             }
-            _selectedDates = limited
+            _selectedDates = value.limitToMaxSize()
         }
 
     init {
@@ -64,16 +64,19 @@ class MultipleDatePickerState(
     }
 
     override fun toggleDateSelection(date: LocalDate) {
-        if (!isDateInRange(date)) return
         selectedDates = when {
             date in selectedDates -> selectedDates - date
-            selectableDates.isSelectableDate(date) -> (selectedDates + date).sorted()
+            isDateSelectable(date) -> (selectedDates + date).sorted()
             else -> selectedDates
         }
     }
 
     override fun onSelectableDatesChanged() {
         _selectedDates = _selectedDates.filter { selectableDates.isSelectableDate(it) }
+    }
+
+    override fun onDateRangeChanged() {
+        _selectedDates = _selectedDates.filter(::isDateInRange)
     }
 
     private fun List<LocalDate>.limitToMaxSize(): List<LocalDate> = if (maxSize == null) this else takeLast(maxSize)
@@ -85,19 +88,25 @@ fun rememberMultipleDatePickerState(
     maxSize: Int? = null,
     initialSelectableDates: SelectableDates = SelectableDates.All,
     dateRange: ClosedRange<LocalDate>? = null,
-): MultipleDatePickerState = rememberSaveable(
-    saver = multipleDatePickerStateSaver(
-        maxSize = maxSize,
-        selectableDates = initialSelectableDates,
-        dateRange = dateRange,
-    ),
-) {
-    MultipleDatePickerState(
-        selectedDates = initialSelectedDates,
-        maxSize = maxSize,
-        selectableDates = initialSelectableDates,
-        dateRange = dateRange,
-    )
+): MultipleDatePickerState {
+    val state = rememberSaveable(
+        saver = multipleDatePickerStateSaver(
+            maxSize = maxSize,
+            selectableDates = initialSelectableDates,
+            dateRange = dateRange,
+        ),
+    ) {
+        MultipleDatePickerState(
+            selectedDates = initialSelectedDates,
+            maxSize = maxSize,
+            selectableDates = initialSelectableDates,
+            dateRange = dateRange,
+        )
+    }
+    SideEffect(dateRange) {
+        state.dateRange = dateRange
+    }
+    return state
 }
 
 internal fun multipleDatePickerStateSaver(

@@ -250,6 +250,59 @@ class MultipleDatePickerStateTest {
     }
 
     @Test
+    fun programmaticSelectionIsValidatedBeforeMaxSizeIsApplied() {
+        val first = LocalDate(2026, 10, 1)
+        val second = LocalDate(2026, 10, 2)
+        val outOfRange = LocalDate(2026, 10, 11)
+        val range = first..LocalDate(2026, 10, 10)
+        val state = MultipleDatePickerState(
+            selectedDates = emptyList(),
+            maxSize = 1,
+            selectableDates = SelectableDates.All,
+            dateRange = range,
+        )
+
+        assertFailsWith<IllegalArgumentException> {
+            state.selectedDates = listOf(outOfRange, second)
+        }
+        assertFailsWith<IllegalArgumentException> {
+            state.selectedDates = listOf(second, second)
+        }
+        assertFailsWith<IllegalArgumentException> {
+            state.selectedDates = listOf(second, first)
+        }
+        assertEquals(emptyList(), state.selectedDates)
+
+        state.selectedDates = listOf(first, second)
+        assertEquals(listOf(second), state.selectedDates)
+
+        assertFailsWith<IllegalArgumentException> {
+            MultipleDatePickerState(
+                selectedDates = listOf(outOfRange, second),
+                maxSize = 1,
+                selectableDates = SelectableDates.All,
+                dateRange = range,
+            )
+        }
+    }
+
+    @Test
+    fun updatingDateRangeDropsOutOfRangeDates() {
+        val first = LocalDate(2026, 10, 1)
+        val second = LocalDate(2026, 10, 5)
+        val state = MultipleDatePickerState(
+            selectedDates = listOf(first, second),
+            maxSize = null,
+            selectableDates = SelectableDates.All,
+            dateRange = null,
+        )
+
+        state.dateRange = LocalDate(2026, 10, 3)..LocalDate(2026, 10, 10)
+
+        assertEquals(listOf(second), state.selectedDates)
+    }
+
+    @Test
     fun toggleKeepsSelectionSorted() {
         val first = LocalDate(2026, 10, 1)
         val second = LocalDate(2026, 10, 2)

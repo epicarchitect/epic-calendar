@@ -31,7 +31,7 @@ object EpicSelectionDefaults {
         contentColor: Color = MaterialTheme.colorScheme.onSurface,
     ) {
         val isSelected = state.selectionRanges.any { cell.date in it }
-        val isSelectable = state.selectableDates.isSelectableDate(cell.date)
+        val isSelectable = state.isDateSelectable(cell.date)
         val alpha = when {
             !isSelectable -> 0.4f
             cell.isInCurrentRange -> 1.0f

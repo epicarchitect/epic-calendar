@@ -116,6 +116,75 @@ class RangeDatePickerStateTest {
     }
 
     @Test
+    fun singleDaySelectionClearsOnClickForStartOnlyAndEqualDates() {
+        val date = LocalDate(2026, 10, 5)
+
+        val startOnly = RangeDatePickerState(
+            selectedStartDate = null,
+            selectedEndDate = null,
+            selectableDates = SelectableDates.All,
+            dateRange = null,
+        )
+        startOnly.toggleDateSelection(date)
+        assertEquals(date, startOnly.selectedStartDate)
+        assertNull(startOnly.selectedEndDate)
+
+        startOnly.toggleDateSelection(date)
+        assertNull(startOnly.selectedStartDate)
+        assertNull(startOnly.selectedEndDate)
+        assertEquals(emptyList(), startOnly.selectionRanges)
+
+        val seededEqual = RangeDatePickerState(
+            selectedStartDate = date,
+            selectedEndDate = date,
+            selectableDates = SelectableDates.All,
+            dateRange = null,
+        )
+        assertEquals(listOf(date..date), seededEqual.selectionRanges)
+
+        seededEqual.toggleDateSelection(date)
+        assertNull(seededEqual.selectedStartDate)
+        assertNull(seededEqual.selectedEndDate)
+        assertEquals(emptyList(), seededEqual.selectionRanges)
+
+        val programmatic = RangeDatePickerState(
+            selectedStartDate = null,
+            selectedEndDate = null,
+            selectableDates = SelectableDates.All,
+            dateRange = null,
+        )
+        programmatic.setSelection(startDate = date, endDate = date)
+        programmatic.toggleDateSelection(date)
+        assertNull(programmatic.selectedStartDate)
+        assertNull(programmatic.selectedEndDate)
+        assertEquals(emptyList(), programmatic.selectionRanges)
+    }
+
+    @Test
+    fun updatingDateRangeClearsInvalidEndpoints() {
+        val range = LocalDate(2026, 10, 1)..LocalDate(2026, 10, 10)
+        val start = LocalDate(2026, 10, 2)
+        val end = LocalDate(2026, 10, 8)
+        val state = RangeDatePickerState(
+            selectedStartDate = start,
+            selectedEndDate = end,
+            selectableDates = SelectableDates.All,
+            dateRange = range,
+        )
+
+        state.dateRange = LocalDate(2026, 10, 1)..LocalDate(2026, 10, 5)
+
+        assertEquals(start, state.selectedStartDate)
+        assertNull(state.selectedEndDate)
+
+        state.dateRange = LocalDate(2026, 10, 6)..LocalDate(2026, 10, 10)
+
+        assertNull(state.selectedStartDate)
+        assertNull(state.selectedEndDate)
+        assertEquals(emptyList(), state.selectionRanges)
+    }
+
+    @Test
     fun seededRangeExposesRange() {
         val start = LocalDate(2026, 10, 5)
         val end = LocalDate(2026, 10, 10)

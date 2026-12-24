@@ -460,16 +460,25 @@ EpicCalendar(
 Each state stores its own selection type and exposes `selectionRanges` for rendering. Selection can
 be changed through `selectedDate` (single), `selectedDates` (multiple), or
 `setSelection(startDate, endDate)` (range). `MultipleDatePickerState` with `maxSize = null` has no
-limit; with a limit, it keeps the latest dates when the limit is reached. `RangeDatePickerState`
-validates that `startDate <= endDate`. Programmatic values are validated the same way as clicks:
-dates must be in `dateRange` and selectable, `selectedDates` must be unique and sorted, otherwise
-`IllegalArgumentException` is thrown and the selection stays unchanged. Changing `selectableDates`
-revalidates the current selection and drops dates that are no longer selectable. Restored
-`remember*DatePickerState` selections are filtered the same way instead of throwing. `dateRange`
-and `initialSelectableDates` passed to `remember*DatePickerState` are initial values: to change the
-picker range, recreate the state with a new key or state instance. Changing the display does not
-reset selection. If a picker state is used without `dateRange`, programmatic selection is not
-bounded by the calendar range; pass the calendar's `dateRange` when strict bounds are required.
+limit; with a limit, it keeps the latest dates when the limit is reached. Programmatic
+`selectedDates` are validated before the limit is applied: every date in the list must be in
+`dateRange`, selectable, unique and sorted, otherwise `IllegalArgumentException` is thrown and the
+selection stays unchanged; only a valid list longer than `maxSize` is trimmed to its latest dates.
+`RangeDatePickerState` validates that `startDate <= endDate`. A single-day selection — either
+start-only (`selectedEndDate == null`) or `startDate == endDate` — is cleared by clicking its day.
+Clicking an endpoint of a multi-day range collapses it to a start-only selection of the other
+endpoint, and clicking another date starts a new selection. Programmatic values are validated the
+same way as clicks: dates must be in `dateRange` and selectable, `selectedDates` must be unique and
+sorted, otherwise `IllegalArgumentException` is thrown and the selection stays unchanged. Changing
+`dateRange` or `selectableDates` revalidates the current selection and drops dates that are no
+longer valid. `remember*DatePickerState` updates the state's `dateRange` when the `dateRange`
+parameter changes, so pass the same `dateRange` value to the picker and calendar states and both
+follow updates together; `state.dateRange` can also be updated directly. `initialSelectableDates`
+remains an initial value: update `selectableDates` on the state to change selectability later.
+Restored `remember*DatePickerState` selections are filtered the same way instead of throwing.
+Changing the display does not reset selection. If a picker state is used without `dateRange`,
+programmatic selection is not bounded by the calendar range; pass the calendar's `dateRange` when
+strict bounds are required.
 
 For the framework, selection is composed explicitly with `BaseCalendar`: pass
 `pickerState.selectionRanges` through the `ranges` lambda and use `pickerState::toggleDateSelection`
@@ -493,9 +502,12 @@ EpicCalendar(
 ```
 
 Non-selectable dates are rendered semi-transparent by the Material 3 defaults, and clicks on them
-are ignored by the picker states. Programmatic selection setters reject non-selectable dates with
-`IllegalArgumentException`. Updating `pickerState.selectableDates` revalidates the selection and
-removes dates that are no longer selectable; clicking an already selected date still deselects it.
+are ignored by the picker states. Dates outside the picker's `dateRange` are treated the same way:
+`isDateSelectable` combines the range and the predicate, and day content renders such dates as
+unavailable. Programmatic selection setters reject non-selectable dates and dates outside
+`dateRange` with `IllegalArgumentException`. Updating `pickerState.selectableDates` or
+`pickerState.dateRange` revalidates the selection and removes dates that are no longer valid;
+clicking an already selected date still deselects it.
 
 ### Ranges selection
 

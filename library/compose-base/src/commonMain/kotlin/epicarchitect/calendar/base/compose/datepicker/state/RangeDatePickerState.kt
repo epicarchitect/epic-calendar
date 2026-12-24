@@ -1,6 +1,7 @@
 package epicarchitect.calendar.base.compose.datepicker.state
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -58,9 +59,9 @@ class RangeDatePickerState(
     }
 
     override fun toggleDateSelection(date: LocalDate) {
-        if (!isDateInRange(date)) return
         val isSelected = date == selectedStartDate || date == selectedEndDate
-        if (!isSelected && !selectableDates.isSelectableDate(date)) return
+        if (!isSelected && !isDateSelectable(date)) return
+        val isSingleDaySelection = selectedEndDate == null || selectedEndDate == selectedStartDate
 
         when {
             selectedStartDate == null -> setSelection(
@@ -68,7 +69,7 @@ class RangeDatePickerState(
                 endDate = null,
             )
 
-            selectedEndDate == null && selectedStartDate == date -> setSelection(
+            isSingleDaySelection && selectedStartDate == date -> setSelection(
                 startDate = null,
                 endDate = null,
             )
@@ -132,12 +133,16 @@ class RangeDatePickerState(
         _selectedEndDate = endDate
     }
 
-    override fun onSelectableDatesChanged() {
+    override fun onSelectableDatesChanged() = revalidateSelection { selectableDates.isSelectableDate(it) }
+
+    override fun onDateRangeChanged() = revalidateSelection(::isDateInRange)
+
+    private fun revalidateSelection(isValid: (LocalDate) -> Boolean) {
         val start = _selectedStartDate
-        if (start != null && !selectableDates.isSelectableDate(start)) {
+        if (start != null && !isValid(start)) {
             _selectedStartDate = null
             _selectedEndDate = null
-        } else if (_selectedEndDate?.let { !selectableDates.isSelectableDate(it) } == true) {
+        } else if (_selectedEndDate?.let { !isValid(it) } == true) {
             _selectedEndDate = null
         }
     }
@@ -149,18 +154,24 @@ fun rememberRangeDatePickerState(
     initialSelectedEndDate: LocalDate? = null,
     initialSelectableDates: SelectableDates = SelectableDates.All,
     dateRange: ClosedRange<LocalDate>? = null,
-): RangeDatePickerState = rememberSaveable(
-    saver = rangeDatePickerStateSaver(
-        selectableDates = initialSelectableDates,
-        dateRange = dateRange,
-    ),
-) {
-    RangeDatePickerState(
-        selectedStartDate = initialSelectedStartDate,
-        selectedEndDate = initialSelectedEndDate,
-        selectableDates = initialSelectableDates,
-        dateRange = dateRange,
-    )
+): RangeDatePickerState {
+    val state = rememberSaveable(
+        saver = rangeDatePickerStateSaver(
+            selectableDates = initialSelectableDates,
+            dateRange = dateRange,
+        ),
+    ) {
+        RangeDatePickerState(
+            selectedStartDate = initialSelectedStartDate,
+            selectedEndDate = initialSelectedEndDate,
+            selectableDates = initialSelectableDates,
+            dateRange = dateRange,
+        )
+    }
+    SideEffect(dateRange) {
+        state.dateRange = dateRange
+    }
+    return state
 }
 
 internal fun rangeDatePickerStateSaver(
