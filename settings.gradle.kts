@@ -26,7 +26,6 @@ include(
     ":sample:android",
     ":sample:desktop",
     ":sample:web",
-    ":sample:ios",
     ":library:compose-base",
     ":library:compose-material3",
     ":detekt-rules-custom",
