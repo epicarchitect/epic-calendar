@@ -408,8 +408,10 @@ The `epic-calendar-compose-material3` module contains one ready-made `EpicCalend
 the base framework. Defaults live in `...Defaults` objects, like in Material 3 itself:
 `EpicCalendarDefaults` provides `config(...)`, `zoom(...)`, `dateRange(today)`, `dayContent(...)`
 and day/day-of-week content; `EpicTimelineDefaults` provides timeline `config(...)`, event/time
-labels, selection content and the current-time indicator. Default functions accept overridable
-parameters, and returned configs can also be customized with `copy(...)`:
+labels, selection content and the current-time indicator. Timeline defaults are theme-derived:
+`currentTimeColor()` uses `MaterialTheme.colorScheme.error`, and `EventContent` / `TimeLabelContent`
+accept padding, max lines, subtitle alpha and time formatter parameters. Default functions accept
+overridable parameters, and returned configs can also be customized with `copy(...)`:
 
 ```kotlin
 // import epicarchitect.calendar.compose.material3.EpicCalendar

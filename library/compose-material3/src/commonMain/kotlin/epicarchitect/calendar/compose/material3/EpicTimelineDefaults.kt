@@ -3,6 +3,7 @@ package epicarchitect.calendar.compose.material3
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -32,7 +33,9 @@ import kotlinx.datetime.LocalTime
 
 object EpicTimelineDefaults {
 
-    val currentTimeColor: Color = Color(0xFFFF5A5F)
+    @ReadOnlyComposable
+    @Composable
+    fun currentTimeColor(): Color = MaterialTheme.colorScheme.error
 
     @Suppress("LongParameterList")
     @ReadOnlyComposable
@@ -87,7 +90,8 @@ object EpicTimelineDefaults {
         now: LocalDateTime,
         config: BaseTimelineConfig,
         modifier: Modifier = Modifier,
-        color: Color = currentTimeColor,
+        color: Color = currentTimeColor(),
+        thickness: Dp = 1.dp,
     ) {
         if (now.date != date) return
         val nowMinute = now.hour * MinutesPerHour + now.minute
@@ -98,11 +102,12 @@ object EpicTimelineDefaults {
             modifier = modifier
                 .fillMaxWidth()
                 .offset(y = offset)
-                .height(1.dp)
+                .height(thickness)
                 .drawBehind { drawRect(color) },
         )
     }
 
+    @Suppress("LongParameterList")
     @Composable
     fun EventContent(
         segment: TimelineEventSegment,
@@ -119,26 +124,30 @@ object EpicTimelineDefaults {
             MaterialTheme.colorScheme.onPrimaryContainer
         },
         textStyle: TextStyle = MaterialTheme.typography.labelSmall,
+        contentPadding: PaddingValues = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
+        titleMaxLines: Int = 2,
+        subtitleMaxLines: Int = 1,
+        subtitleAlpha: Float = 0.78f,
     ) {
         Column(
             modifier = modifier
                 .fillMaxSize()
                 .background(containerColor)
-                .padding(horizontal = 6.dp, vertical = 4.dp),
+                .padding(contentPadding),
         ) {
             Text(
                 text = item.title,
                 color = contentColor,
                 style = textStyle,
-                maxLines = 2,
+                maxLines = titleMaxLines,
                 overflow = TextOverflow.Ellipsis,
             )
             item.subtitle?.let { subtitle ->
                 Text(
                     text = subtitle,
-                    color = contentColor.copy(alpha = 0.78f),
+                    color = contentColor.copy(alpha = subtitleAlpha),
                     style = MaterialTheme.typography.labelSmall,
-                    maxLines = 1,
+                    maxLines = subtitleMaxLines,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -151,6 +160,10 @@ object EpicTimelineDefaults {
         modifier: Modifier = Modifier,
         textStyle: TextStyle = MaterialTheme.typography.labelSmall,
         contentColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+        formatter: (LocalTime) -> String = { formattedTime ->
+            formattedTime.hour.toString().padStart(length = 2, padChar = '0') + ":" +
+                formattedTime.minute.toString().padStart(length = 2, padChar = '0')
+        },
     ) {
         Box(
             modifier = modifier
@@ -159,8 +172,7 @@ object EpicTimelineDefaults {
             contentAlignment = Alignment.TopEnd,
         ) {
             Text(
-                text = time.hour.toString().padStart(length = 2, padChar = '0') + ":" +
-                    time.minute.toString().padStart(length = 2, padChar = '0'),
+                text = formatter(time),
                 color = contentColor,
                 style = textStyle,
             )

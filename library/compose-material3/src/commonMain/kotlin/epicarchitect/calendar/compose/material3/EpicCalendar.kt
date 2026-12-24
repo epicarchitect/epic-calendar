@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import epicarchitect.calendar.base.TimelineEventSegment
 import epicarchitect.calendar.base.compose.calendar.BaseCalendar
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
@@ -61,7 +63,8 @@ fun EpicCalendar(
     },
     timeline: EpicCalendarTimeline? = null,
     showCurrentTime: Boolean = true,
-    currentTimeColor: Color = EpicTimelineDefaults.currentTimeColor,
+    currentTimeColor: Color = EpicTimelineDefaults.currentTimeColor(),
+    currentTimeThickness: Dp = 1.dp,
 ) {
     val currentRanges = rememberUpdatedState(ranges)
     val effectiveRanges: BaseCalendarRangesProvider = remember(selection, selectionColors) {
@@ -85,6 +88,7 @@ fun EpicCalendar(
         now = now,
         showCurrentTime = showCurrentTime,
         currentTimeColor = currentTimeColor,
+        currentTimeThickness = currentTimeThickness,
     )
 
     BaseCalendar(
@@ -107,9 +111,10 @@ private fun rememberTimelineOverlay(
     now: LocalDateTime,
     showCurrentTime: Boolean,
     currentTimeColor: Color,
+    currentTimeThickness: Dp,
 ): TimelineDayOverlayContent? {
     val timelineConfig = timeline?.config
-    return remember(now, timelineConfig, showCurrentTime, currentTimeColor) {
+    return remember(now, timelineConfig, showCurrentTime, currentTimeColor, currentTimeThickness) {
         if (!showCurrentTime || timelineConfig == null) {
             null
         } else {
@@ -119,6 +124,7 @@ private fun rememberTimelineOverlay(
                     now = now,
                     config = timelineConfig,
                     color = currentTimeColor,
+                    thickness = currentTimeThickness,
                 )
             }
             overlay
