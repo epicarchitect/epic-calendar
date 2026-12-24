@@ -189,7 +189,9 @@ EpicCalendar(
 `1 ± animationScale`. `defaultBaseCalendarZoom()` returns the default ladder with the default
 animation settings. The Material 3 switcher can be placed anywhere around the calendar, while base
 users can drive `state.mode` directly or render their own control from `zoom.modes`. The Material 3
-switcher uses localized labels from Compose resources by default; pass `modeLabel` to override them.
+switcher always renders `state.mode`, adding it to the list when it is not part of `zoom.modes`. By
+default its labels are built in for English and Russian from `LocalLocale`; other locales fall back
+to English. Pass `modeLabel` to override them.
 
 Navigation is available through suspend functions:
 

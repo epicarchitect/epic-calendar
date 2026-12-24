@@ -11,5 +11,8 @@ kotlin {
             api(projects.library.composeBase)
             api(libs.jetbrains.composeMaterial3)
         }
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+        }
     }
 }

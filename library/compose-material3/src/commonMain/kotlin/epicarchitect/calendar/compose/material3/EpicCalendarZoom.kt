@@ -74,7 +74,14 @@ object EpicCalendarZoomSwitcherDefaults {
             else -> label(
                 language = locale.language,
                 english = "${mode.count} weeks",
-                russian = "${mode.count} ${russianPlural(mode.count, "неделя", "недели", "недель")}",
+                russian = "${mode.count} ${
+                    russianPlural(
+                        count = mode.count,
+                        one = "неделя",
+                        few = "недели",
+                        many = "недель",
+                    )
+                }",
             )
         }
 
@@ -88,7 +95,14 @@ object EpicCalendarZoomSwitcherDefaults {
             else -> label(
                 language = locale.language,
                 english = "${mode.count} days",
-                russian = "${mode.count} ${russianPlural(mode.count, "день", "дня", "дней")}",
+                russian = "${mode.count} ${
+                    russianPlural(
+                        count = mode.count,
+                        one = "день",
+                        few = "дня",
+                        many = "дней",
+                    )
+                }",
             )
         }
     }
@@ -115,6 +129,15 @@ private fun russianPlural(
     }
 }
 
+internal fun zoomSwitcherModes(
+    zoom: EpicCalendarZoom,
+    selectedMode: EpicCalendarMode,
+): List<EpicCalendarMode> = if (selectedMode in zoom.modes) {
+    zoom.modes
+} else {
+    listOf(selectedMode) + zoom.modes
+}
+
 @Composable
 fun EpicCalendarZoomSwitcher(
     state: BaseCalendarState,
@@ -124,16 +147,18 @@ fun EpicCalendarZoomSwitcher(
     modeLabel: ((EpicCalendarMode) -> String)? = null,
 ) {
     val locale = LocalLocale.current
-    val resolvedModeLabel = modeLabel ?: { mode ->
-        EpicCalendarZoomSwitcherDefaults.label(mode, locale)
+    val resolvedModeLabel: (EpicCalendarMode) -> String = modeLabel ?: { mode ->
+        EpicCalendarZoomSwitcherDefaults.label(mode = mode, locale = locale)
     }
+    val selectedMode = state.mode
+    val modes = zoomSwitcherModes(zoom = zoom, selectedMode = selectedMode)
     Row(
         modifier = modifier.horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        zoom.modes.forEach { mode ->
-            val isSelected = state.mode == mode
+        modes.forEach { mode ->
+            val isSelected = selectedMode == mode
             Box(
                 modifier = Modifier
                     .clip(CircleShape)
