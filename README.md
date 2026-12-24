@@ -409,9 +409,10 @@ the base framework. Defaults live in `...Defaults` objects, like in Material 3 i
 `EpicCalendarDefaults` provides `config(...)`, `zoom(...)`, `dateRange(today)`, `dayContent(...)`
 and day/day-of-week content; `EpicTimelineDefaults` provides timeline `config(...)`, event/time
 labels, selection content and the current-time indicator. Timeline defaults are theme-derived:
-`currentTimeColor()` uses `MaterialTheme.colorScheme.error`, and `EventContent` / `TimeLabelContent`
-accept padding, max lines, subtitle alpha and time formatter parameters. Default functions accept
-overridable parameters, and returned configs can also be customized with `copy(...)`:
+`currentTimeColor()` uses `MaterialTheme.colorScheme.error`; `EventContent` accepts `title` and
+`subtitle` slots with defaults in `EventTitle` and `EventSubtitle`, and `TimeLabelContent` accepts a
+`formatter`. Default functions accept overridable parameters, and returned configs can also be
+customized with `copy(...)`:
 
 ```kotlin
 // import epicarchitect.calendar.compose.material3.EpicCalendar

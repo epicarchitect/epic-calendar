@@ -107,7 +107,6 @@ object EpicTimelineDefaults {
         )
     }
 
-    @Suppress("LongParameterList")
     @Composable
     fun EventContent(
         segment: TimelineEventSegment,
@@ -123,11 +122,21 @@ object EpicTimelineDefaults {
         } else {
             MaterialTheme.colorScheme.onPrimaryContainer
         },
-        textStyle: TextStyle = MaterialTheme.typography.labelSmall,
         contentPadding: PaddingValues = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
-        titleMaxLines: Int = 2,
-        subtitleMaxLines: Int = 1,
-        subtitleAlpha: Float = 0.78f,
+        title: @Composable () -> Unit = {
+            EventTitle(
+                title = item.title,
+                color = contentColor,
+            )
+        },
+        subtitle: @Composable () -> Unit = {
+            item.subtitle?.let { subtitleText ->
+                EventSubtitle(
+                    subtitle = subtitleText,
+                    color = contentColor,
+                )
+            }
+        },
     ) {
         Column(
             modifier = modifier
@@ -135,23 +144,46 @@ object EpicTimelineDefaults {
                 .background(containerColor)
                 .padding(contentPadding),
         ) {
-            Text(
-                text = item.title,
-                color = contentColor,
-                style = textStyle,
-                maxLines = titleMaxLines,
-                overflow = TextOverflow.Ellipsis,
-            )
-            item.subtitle?.let { subtitle ->
-                Text(
-                    text = subtitle,
-                    color = contentColor.copy(alpha = subtitleAlpha),
-                    style = MaterialTheme.typography.labelSmall,
-                    maxLines = subtitleMaxLines,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
+            title()
+            subtitle()
         }
+    }
+
+    @Composable
+    fun EventTitle(
+        title: String,
+        modifier: Modifier = Modifier,
+        color: Color = MaterialTheme.colorScheme.onSurface,
+        textStyle: TextStyle = MaterialTheme.typography.labelSmall,
+        maxLines: Int = 2,
+    ) {
+        Text(
+            modifier = modifier,
+            text = title,
+            color = color,
+            style = textStyle,
+            maxLines = maxLines,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+
+    @Composable
+    fun EventSubtitle(
+        subtitle: String,
+        modifier: Modifier = Modifier,
+        color: Color = MaterialTheme.colorScheme.onSurface,
+        textStyle: TextStyle = MaterialTheme.typography.labelSmall,
+        maxLines: Int = 1,
+        alpha: Float = 0.78f,
+    ) {
+        Text(
+            modifier = modifier,
+            text = subtitle,
+            color = color.copy(alpha = alpha),
+            style = textStyle,
+            maxLines = maxLines,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 
     @Composable
