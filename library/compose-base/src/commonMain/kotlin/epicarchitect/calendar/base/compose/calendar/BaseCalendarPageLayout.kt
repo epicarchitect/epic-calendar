@@ -2,6 +2,7 @@ package epicarchitect.calendar.base.compose.calendar
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,9 +14,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import epicarchitect.calendar.base.EpicCalendarPage
-import epicarchitect.calendar.base.calculateEpicRangeInfo
-import epicarchitect.calendar.base.compose.ranges.drawBaseRanges
 import kotlinx.datetime.LocalDate
 
 @Composable
@@ -25,51 +26,44 @@ internal fun BaseCalendarPageLayout(
     dayContent: BaseDayContent,
     dayOfWeekContent: BaseDayOfWeekContent,
     modifier: Modifier = Modifier,
-    ranges: List<BaseCalendarRanges> = emptyList(),
+    backgroundContent: BaseCalendarBackgroundContent? = null,
 ) {
-    val rangeLayers = remember(ranges, page, config.displayOutsideDays) {
-        ranges.mapNotNull { layer ->
-            val rangeInfoList = layer.values.mapNotNull { range ->
-                calculateEpicRangeInfo(
-                    displayOutsideDays = config.displayOutsideDays,
-                    page = page,
-                    startDate = range.start,
-                    endDate = range.endInclusive,
+    BoxWithConstraints(modifier = modifier) {
+        val layoutDirection = LocalLayoutDirection.current
+        val density = LocalDensity.current
+        val geometry = remember(page, config, constraints.maxWidth, density, layoutDirection) {
+            createBaseCalendarPageGeometry(
+                page = page,
+                config = config,
+                widthPx = constraints.maxWidth,
+                density = density,
+                layoutDirection = layoutDirection,
+            )
+        }
+        backgroundContent?.invoke(this, geometry)
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(config.contentPadding),
+            verticalArrangement = Arrangement.spacedBy(config.rowsSpacerHeight),
+        ) {
+            if (config.displayDaysOfWeek) {
+                BaseCalendarDaysOfWeek(
+                    columnDates = page.rows.first(),
+                    config = config,
+                    dayOfWeekContent = dayOfWeekContent,
                 )
             }
-            if (rangeInfoList.isEmpty()) {
-                null
-            } else {
-                layer to rangeInfoList
+
+            page.rows.forEach { rowDates ->
+                BaseCalendarWeekRow(
+                    rowDates = rowDates,
+                    currentRange = page.currentRange,
+                    config = config,
+                    dayContent = dayContent,
+                )
             }
-        }
-    }
-
-    Column(
-        modifier = modifier
-            .drawBaseRanges(
-                config = config,
-                columnCount = page.columnCount,
-                layers = rangeLayers,
-            )
-            .then(Modifier.padding(config.contentPadding)),
-        verticalArrangement = Arrangement.spacedBy(config.rowsSpacerHeight),
-    ) {
-        if (config.displayDaysOfWeek) {
-            BaseCalendarDaysOfWeek(
-                columnDates = page.rows.first(),
-                config = config,
-                dayOfWeekContent = dayOfWeekContent,
-            )
-        }
-
-        page.rows.forEach { rowDates ->
-            BaseCalendarWeekRow(
-                rowDates = rowDates,
-                currentRange = page.currentRange,
-                config = config,
-                dayContent = dayContent,
-            )
         }
     }
 }

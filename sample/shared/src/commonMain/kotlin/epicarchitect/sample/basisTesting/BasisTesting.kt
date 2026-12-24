@@ -14,12 +14,12 @@ import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.tooling.preview.Preview
 import epicarchitect.calendar.base.compose.calendar.BaseCalendar
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
-import epicarchitect.calendar.base.compose.calendar.BaseCalendarRanges
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
 import epicarchitect.calendar.base.localized
 import epicarchitect.calendar.base.todayBySystem
 import epicarchitect.calendar.compose.material3.EpicCalendarDefaults
 import epicarchitect.sample.TestingLayout
+import epicarchitect.sample.rangesTesting.RangesBackground
 import epicarchitect.sample.rangesTesting.testRanges
 import kotlinx.datetime.TimeZoneContext
 
@@ -82,12 +82,12 @@ fun BasisTesting(
             state = state,
             userScrollEnabled = false,
             config = config,
-            ranges = {
-                listOf(
-                    BaseCalendarRanges(
-                        values = testRanges,
-                        color = rangeColor,
-                    ),
+            backgroundContent = { geometry ->
+                RangesBackground(
+                    ranges = testRanges,
+                    geometry = geometry,
+                    color = rangeColor,
+                    modifier = Modifier.matchParentSize(),
                 )
             },
         )

@@ -27,6 +27,7 @@ import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
 import epicarchitect.calendar.base.localized
 import epicarchitect.calendar.compose.material3.EpicCalendar
 import epicarchitect.calendar.compose.material3.EpicCalendarDefaults
+import epicarchitect.sample.rangesTesting.RangesBackground
 import kotlinx.datetime.LocalDate
 
 private const val AdjacentMonthAlpha = 0.5f
@@ -166,7 +167,15 @@ private fun BaseCalendarPreview() {
                         initialFocusedDate = previewFocusedDate,
                     ),
                     config = EpicCalendarDefaults.config(),
-                    ranges = previewRangesProvider(MaterialTheme.colorScheme.secondaryContainer),
+                    backgroundContent = { geometry ->
+                        RangesBackground(
+                            ranges = previewRanges,
+                            geometry = geometry,
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            modifier = Modifier.matchParentSize(),
+                            cornerRadius = 16.dp,
+                        )
+                    },
                 )
             }
         }
@@ -214,7 +223,14 @@ private fun BaseCalendarVariableRowsPreview() {
                         initialFocusedDate = previewFocusedDate,
                     ),
                     config = config,
-                    ranges = previewRangesProvider(MaterialTheme.colorScheme.tertiaryContainer),
+                    backgroundContent = { geometry ->
+                        RangesBackground(
+                            ranges = previewRanges,
+                            geometry = geometry,
+                            color = MaterialTheme.colorScheme.tertiaryContainer,
+                            modifier = Modifier.matchParentSize(),
+                        )
+                    },
                 )
             }
         }

@@ -26,8 +26,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 
-typealias BaseCalendarRangesProvider = (ClosedRange<LocalDate>) -> List<BaseCalendarRanges>
-
 @Suppress("LongParameterList")
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -39,7 +37,7 @@ fun BaseCalendar(
     modifier: Modifier = Modifier,
     userScrollEnabled: Boolean = true,
     zoom: BaseCalendarZoom? = null,
-    ranges: BaseCalendarRangesProvider = { emptyList() },
+    backgroundContent: BaseCalendarBackgroundContent? = null,
     timeline: BaseCalendarTimeline? = null,
     timelineDayOverlay: TimelineDayOverlayContent? = null,
 ) {
@@ -96,17 +94,12 @@ fun BaseCalendar(
                         fixedSixWeekGrid = config.fixedSixWeekGrid,
                     )
                 }
-                val pageDateRange = remember(page) {
-                    page.firstDate..page.lastDate
-                }
-                val pageRanges = ranges(pageDateRange)
-
                 BaseCalendarPageContent(
                     page = page,
                     mode = targetMapping.mode,
                     dateRange = targetMapping.dateRange,
                     config = config,
-                    ranges = pageRanges,
+                    backgroundContent = backgroundContent,
                     dayContent = dayContent,
                     dayOfWeekContent = dayOfWeekContent,
                     timeline = timeline,
@@ -124,7 +117,7 @@ private fun BaseCalendarPageContent(
     mode: EpicCalendarMode,
     dateRange: ClosedRange<LocalDate>,
     config: BaseCalendarConfig,
-    ranges: List<BaseCalendarRanges>,
+    backgroundContent: BaseCalendarBackgroundContent?,
     dayContent: BaseDayContent,
     dayOfWeekContent: BaseDayOfWeekContent,
     timeline: BaseCalendarTimeline?,
@@ -145,7 +138,7 @@ private fun BaseCalendarPageContent(
                 dayContent = dayContent,
                 dayOfWeekContent = dayOfWeekContent,
                 modifier = Modifier.weight(1f),
-                ranges = ranges,
+                backgroundContent = backgroundContent,
             )
         }
         if (timelineSection != null) {

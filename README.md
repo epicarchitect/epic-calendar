@@ -19,11 +19,11 @@ This library is super experimental!
 - Optional date selection layer with single / multiple / range selection modes, combinable with
   custom range layers and composable day content
 - Timeline section under the date grid, shown automatically when the current mode has at most 7 days
-- Data slots receive the page date range: events and ranges are provided per composed page and never stored by the library
+- Data slots receive the page date range or page geometry: events and ranges are provided per composed page and never stored by the library
 - Custom day content for badges and arbitrary cell content
 - Timeline time selection with snapping and long-press drag
 - Standard `kotlinx.datetime.LocalDate`, `LocalDateTime` and `ClosedRange<LocalDate>`
-- Cached range drawing and unit tested grid, range, timeline and paging math
+- Page geometry API and a background drawing slot for ranges and arbitrary backgrounds, with unit tested grid, range, timeline and paging math
 
 ### Kotlin Multiplatform supported targets
 
@@ -263,29 +263,66 @@ BaseCalendar(
 
 ### Draw ranges
 
-Ranges are provided per page through a plain provider function receiving the page date range. The
-provider returns a list of colored layers; each `BaseCalendarRanges` contains its date ranges and
-color, plus optional `shape` (outline for start/end caps, defaults to `config.dayShape`) and
-`inset` (padding from cell edges), and layers are drawn in list order. The library never stores the
-ranges; small static lists can simply ignore the argument. The provider is a regular function, so
-composable values such as theme colors are read in the composable and passed in.
+Ranges are presentation details, so the base framework carries no range colors, shapes or insets.
+`BaseCalendar` provides a `backgroundContent` slot that receives `BaseCalendarPageGeometry` once per
+composed page, so you can draw anything behind the day grid. Geometry coordinates already include
+`config.contentPadding`, the day-of-week header and `rowsSpacerHeight`, respect `LayoutDirection`,
+and clip ranges to the page (respecting `displayOutsideDays`):
 
 ```kotlin
 val rangeColor = MaterialTheme.colorScheme.primaryContainer
-val holidayColor = MaterialTheme.colorScheme.tertiaryContainer
 
 BaseCalendar(
     dayContent = { /* ... */ },
     dayOfWeekContent = { /* ... */ },
     state = state,
     config = EpicCalendarDefaults.config(),
+    backgroundContent = { geometry ->
+        Canvas(modifier = Modifier.matchParentSize()) {
+            myRangesFor(geometry.pageDateRange).forEach { range ->
+                val rangeGeometry = geometry.rangeGeometry(range) ?: return@forEach
+                rangeGeometry.rects.forEach { rect ->
+                    drawRect(color = rangeColor, topLeft = rect.topLeft, size = rect.size)
+                }
+                rangeGeometry.outlineOffsets.forEach { offset ->
+                    drawRoundRect(
+                        color = rangeColor,
+                        topLeft = offset,
+                        size = geometry.itemSize,
+                    )
+                }
+            }
+        }
+    },
+)
+```
+
+`geometry.cellRect(date)` returns a single day cell rectangle when you need custom backgrounds
+aligned to the grid; `geometry.dates`, `geometry.pageDateRange`, `geometry.columnCount` and
+`geometry.itemSize` describe the page. `backgroundContent` is called during composition, not on every
+draw frame, and defaults to `null` (no background drawing).
+
+Material 3 adds colored range layers. `EpicCalendar` accepts a `ranges` provider returning
+`EpicCalendarRanges` layers with `values`, `color`, optional `shape` (the outline for start/end caps,
+defaults to `config.dayShape`) and `inset` (padding from cell edges, clamped to 1px). Layers are drawn
+in list order, and the date picker selection is appended after them:
+
+```kotlin
+val rangeColor = MaterialTheme.colorScheme.primaryContainer
+val holidayColor = MaterialTheme.colorScheme.tertiaryContainer
+
+EpicCalendar(
+    state = state,
+    config = config,
     ranges = { dateRange ->
         listOf(
-            BaseCalendarRanges(
+            EpicCalendarRanges(
                 values = myRangesFor(dateRange),
                 color = rangeColor,
+                shape = RoundedCornerShape(12.dp),
+                inset = 2.dp,
             ),
-            BaseCalendarRanges(
+            EpicCalendarRanges(
                 values = holidaysFor(dateRange),
                 color = holidayColor,
             ),
@@ -295,8 +332,31 @@ BaseCalendar(
 ```
 
 Return an empty list for no ranges. The provider is called only for pages composed by the pager;
-ranges overlapping the page are clipped by the renderer, including continuations across page
-boundaries.
+ranges overlapping the page are clipped by the page geometry, including continuations across page
+boundaries. `EpicCalendarDefaults.RangeLayers` is the default Material 3 renderer; call it from a
+custom `backgroundContent` to combine the Material 3 range style with extra drawing:
+
+```kotlin
+BaseCalendar(
+    dayContent = { /* ... */ },
+    dayOfWeekContent = { /* ... */ },
+    state = state,
+    config = config,
+    backgroundContent = { geometry ->
+        EpicCalendarDefaults.RangeLayers(
+            ranges = listOf(
+                EpicCalendarRanges(
+                    values = myRangesFor(geometry.pageDateRange),
+                    color = rangeColor,
+                ),
+            ),
+            geometry = geometry,
+            defaultShape = config.dayShape,
+            modifier = Modifier.matchParentSize(),
+        )
+    },
+)
+```
 
 ### Timeline setup
 
@@ -461,7 +521,7 @@ Timeline behavior:
 Fast-changing data is read inside the slots that render it, so ticking state does not recompose the whole calendar:
 
 - badges: read the ticking state inside `dayContent`;
-- ranges: read it inside the `ranges` provider lambda;
+- ranges: read them inside the `ranges` provider lambda (Material 3) or the `backgroundContent` slot (base);
 - events: read it inside the `events` provider lambda;
 - current time: pass `now` to Material 3 `EpicCalendar` (or omit it to use `rememberLocalDateTime()`), or provide your own `timelineDayOverlay` slot in the base layer.
 
@@ -644,9 +704,9 @@ Changing the display does not reset selection. If a picker state is used without
 programmatic selection is not bounded by the calendar range; pass the calendar's `dateRange` when
 strict bounds are required.
 
-For the framework, selection is composed explicitly with `BaseCalendar`: pass
-`pickerState.selectionRanges` through the `ranges` provider (filtering them to the page date range)
-and handle clicks in `dayContent` with `Modifier.clickable` calling
+For the framework, selection is composed explicitly with `BaseCalendar`: draw
+`pickerState.selectionRanges` in `backgroundContent` using `geometry.rangeGeometry(range)` and
+handle clicks in `dayContent` with `Modifier.clickable` calling
 `pickerState.toggleDateSelection(cell.date)`; the base calendar has no click handling of its own.
 
 ### Selectable dates
@@ -679,8 +739,8 @@ clicking an already selected date still deselects it.
 Custom highlights and day clicks are independent, so they work with or without a picker state.
 Clicks live in `dayContent`: use `EpicCalendarDefaults.dayContent(onClick = ...)` or a custom slot.
 When you pass a picker `selection`, pass it to `dayContent` too so selection rendering and toggling
-stay enabled. The `ranges` provider returns colored layers drawn in list order; a picker selection
-is appended after them:
+stay enabled. The `ranges` provider returns `EpicCalendarRanges` layers drawn in list order; a picker
+selection is appended after them:
 
 ```kotlin
 val rangeColor = MaterialTheme.colorScheme.primaryContainer
@@ -695,11 +755,11 @@ EpicCalendar(
     ),
     ranges = { dateRange ->
         listOf(
-            BaseCalendarRanges(
+            EpicCalendarRanges(
                 values = myRangesFor(dateRange),
                 color = rangeColor,
             ),
-            BaseCalendarRanges(
+            EpicCalendarRanges(
                 values = holidaysFor(dateRange),
                 color = holidayColor,
             ),
@@ -748,8 +808,10 @@ The public API is date-based and has one calendar component per layer:
   `BaseCalendarState`.
 - `BaseCalendarPagerState` was merged into `BaseCalendarState`; `BaseTimelineState` was replaced by
   `BaseCalendarTimeline` with `rememberBaseCalendarTimeline`.
-- Timeline events and calendar ranges are provided per page date range through lambdas; calendar
-  ranges return a list of colored layers.
+- Timeline events are provided per page date range through lambdas. Material 3 calendar ranges
+  return a list of `EpicCalendarRanges` layers (color, optional shape and inset) through the `ranges`
+  provider; base `BaseCalendar` exposes a `backgroundContent` slot with `BaseCalendarPageGeometry`
+  instead of range styling, so base users draw ranges or arbitrary backgrounds themselves.
 - `EpicDatePickerDefaults` was replaced by `EpicSelectionDefaults`.
 - `defaultEpicCalendarPagerDateRange` was replaced by `EpicCalendarDefaults.dateRange`.
 - Base visuals are explicit: `defaultBaseCalendarConfig`, `defaultBaseTimelineConfig` and
@@ -769,7 +831,6 @@ The public API is date-based and has one calendar component per layer:
 - Continuous zoom between year / month / week / day views with desktop & web alternatives
   (wheel, keyboard)
 - Agenda / schedule list view
-- Unified custom decoration layer for ranges and arbitrary page drawing
 - Canvas based year overview
 
 ### Samples

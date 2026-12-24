@@ -1,4 +1,4 @@
-package epicarchitect.calendar.base.compose.calendar
+package epicarchitect.calendar.compose.material3
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -6,7 +6,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
 
-data class BaseCalendarRanges(
+data class EpicCalendarRanges(
     val values: List<ClosedRange<LocalDate>>,
     val color: Color,
     val shape: Shape? = null,
@@ -21,3 +21,5 @@ data class BaseCalendarRanges(
         require(inset >= 0.dp) { "inset must be >= 0.dp" }
     }
 }
+
+typealias EpicCalendarRangesProvider = (ClosedRange<LocalDate>) -> List<EpicCalendarRanges>

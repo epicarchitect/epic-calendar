@@ -13,9 +13,8 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import epicarchitect.calendar.base.compose.calendar.BaseCalendar
+import epicarchitect.calendar.base.compose.calendar.BaseCalendarBackgroundContent
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
-import epicarchitect.calendar.base.compose.calendar.BaseCalendarRanges
-import epicarchitect.calendar.base.compose.calendar.BaseCalendarRangesProvider
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarState
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarTimeline
 import epicarchitect.calendar.base.compose.calendar.BaseDayContent
@@ -52,7 +51,7 @@ fun EpicCalendar(
     config: BaseCalendarConfig = remember { EpicCalendarDefaults.config() },
     selection: BaseDatePickerState? = null,
     selectionColors: EpicSelectionColors = EpicSelectionDefaults.colors(),
-    ranges: BaseCalendarRangesProvider = { emptyList() },
+    ranges: EpicCalendarRangesProvider = { emptyList() },
     dayContent: BaseDayContent = EpicCalendarDefaults.dayContent(
         selection = selection,
         selectionColors = selectionColors,
@@ -68,20 +67,29 @@ fun EpicCalendar(
     currentTimeThickness: Dp = 1.dp,
 ) {
     val currentRanges = rememberUpdatedState(ranges)
-    val effectiveRanges: BaseCalendarRangesProvider = remember(selection, selectionColors) {
-        { dateRange ->
-            val userRanges = currentRanges.value(dateRange)
-            val pageSelectionRanges = selection?.selectionRanges.orEmpty().filter { range ->
-                range.start <= dateRange.endInclusive && range.endInclusive >= dateRange.start
+    val currentSelection = rememberUpdatedState(selection)
+    val dayShape = config.dayShape
+    val backgroundContent = remember<BaseCalendarBackgroundContent>(selectionColors, dayShape) {
+        { geometry ->
+            val userRanges = currentRanges.value(geometry.pageDateRange)
+            val pageSelectionRanges = currentSelection.value?.selectionRanges.orEmpty().filter { range ->
+                range.start <= geometry.pageDateRange.endInclusive &&
+                    range.endInclusive >= geometry.pageDateRange.start
             }
-            if (pageSelectionRanges.isEmpty()) {
+            val pageRanges = if (pageSelectionRanges.isEmpty()) {
                 userRanges
             } else {
-                userRanges + BaseCalendarRanges(
+                userRanges + EpicCalendarRanges(
                     values = pageSelectionRanges,
                     color = selectionColors.containerColor,
                 )
             }
+            EpicCalendarDefaults.RangeLayers(
+                ranges = pageRanges,
+                geometry = geometry,
+                defaultShape = dayShape,
+                modifier = Modifier.matchParentSize(),
+            )
         }
     }
     val timelineOverlay = rememberTimelineOverlay(
@@ -100,7 +108,7 @@ fun EpicCalendar(
         userScrollEnabled = userScrollEnabled,
         zoom = zoom,
         config = config,
-        ranges = effectiveRanges,
+        backgroundContent = backgroundContent,
         timeline = timeline,
         timelineDayOverlay = timelineOverlay,
     )

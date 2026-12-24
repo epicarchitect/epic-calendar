@@ -21,6 +21,7 @@ import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
 import epicarchitect.calendar.base.localized
 import epicarchitect.calendar.compose.material3.EpicCalendar
 import epicarchitect.calendar.compose.material3.EpicCalendarDefaults
+import epicarchitect.sample.rangesTesting.RangesBackground
 
 @Preview(
     name = "EpicCalendar pager",
@@ -117,7 +118,15 @@ private fun BaseCalendarPagerPreview() {
                         initialFocusedDate = previewFocusedDate,
                     ),
                     config = EpicCalendarDefaults.config(),
-                    ranges = previewRangesProvider(MaterialTheme.colorScheme.secondaryContainer),
+                    backgroundContent = { geometry ->
+                        RangesBackground(
+                            ranges = previewRanges,
+                            geometry = geometry,
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            modifier = Modifier.matchParentSize(),
+                            cornerRadius = 16.dp,
+                        )
+                    },
                 )
             }
         }

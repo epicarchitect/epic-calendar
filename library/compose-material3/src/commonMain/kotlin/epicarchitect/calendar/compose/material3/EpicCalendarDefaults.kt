@@ -15,16 +15,26 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.intl.Locale
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import epicarchitect.calendar.base.BaseCalendarZoom
 import epicarchitect.calendar.base.EpicCalendarMode
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
+import epicarchitect.calendar.base.compose.calendar.BaseCalendarPageGeometry
+import epicarchitect.calendar.base.compose.calendar.BaseCalendarRangeGeometry
 import epicarchitect.calendar.base.compose.calendar.BaseDayCell
 import epicarchitect.calendar.base.compose.calendar.BaseDayContent
 import epicarchitect.calendar.base.compose.datepicker.state.BaseDatePickerState
@@ -121,6 +131,65 @@ object EpicCalendarDefaults {
     }
 
     @Composable
+    fun RangeLayers(
+        ranges: List<EpicCalendarRanges>,
+        geometry: BaseCalendarPageGeometry,
+        defaultShape: Shape,
+        modifier: Modifier = Modifier,
+    ) {
+        Box(
+            modifier = modifier.drawWithCache {
+                val layers = ranges.mapNotNull { layer ->
+                    val insetPx = layer.inset.toPx()
+                    val rangeGeometries = layer.values.mapNotNull { range ->
+                        geometry.rangeGeometry(range)?.withInset(insetPx)
+                    }
+                    if (rangeGeometries.isEmpty()) {
+                        null
+                    } else {
+                        EpicRangeLayerDraw(
+                            color = layer.color,
+                            rangeGeometries = rangeGeometries,
+                            outline = (layer.shape ?: defaultShape).createOutline(
+                                size = Size(
+                                    width = (geometry.itemSize.width - insetPx * 2f).coerceAtLeast(1f),
+                                    height = (geometry.itemSize.height - insetPx * 2f).coerceAtLeast(1f),
+                                ),
+                                layoutDirection = layoutDirection,
+                                density = Density(density),
+                            ),
+                        )
+                    }
+                }
+                onDrawBehind {
+                    layers.forEach { layer ->
+                        layer.rangeGeometries.forEach { rangeGeometry ->
+                            rangeGeometry.rects.forEach { rect ->
+                                drawRect(
+                                    color = layer.color,
+                                    topLeft = rect.topLeft,
+                                    size = rect.size,
+                                )
+                            }
+                            rangeGeometry.outlineOffsets.forEach { offset ->
+                                translate(
+                                    left = offset.x,
+                                    top = offset.y,
+                                ) {
+                                    drawOutline(
+                                        outline = layer.outline,
+                                        color = layer.color,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+        )
+    }
+
+    @Composable
     fun DayContent(
         cell: BaseDayCell,
         modifier: Modifier = Modifier,
@@ -172,6 +241,35 @@ object EpicCalendarDefaults {
             color = contentColor,
         )
     }
+}
+
+private data class EpicRangeLayerDraw(
+    val color: Color,
+    val rangeGeometries: List<BaseCalendarRangeGeometry>,
+    val outline: Outline,
+)
+
+internal fun BaseCalendarRangeGeometry.withInset(insetPx: Float): BaseCalendarRangeGeometry {
+    if (insetPx <= 0f) return this
+    return BaseCalendarRangeGeometry(
+        rects = rects.map { it.shrinkByInset(insetPx) },
+        outlineOffsets = outlineOffsets.map { offset ->
+            Offset(x = offset.x + insetPx, y = offset.y + insetPx)
+        },
+    )
+}
+
+private fun Rect.shrinkByInset(inset: Float): Rect {
+    val newWidth = maxOf(a = 1f, b = width - inset * 2f)
+    val newHeight = maxOf(a = 1f, b = height - inset * 2f)
+    val dx = (width - newWidth) / 2f
+    val dy = (height - newHeight) / 2f
+    return Rect(
+        left = left + dx,
+        top = top + dy,
+        right = right - dx,
+        bottom = bottom - dy,
+    )
 }
 
 private val DefaultZoomModes = listOf(

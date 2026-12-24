@@ -16,11 +16,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
-import epicarchitect.calendar.base.compose.calendar.BaseCalendarRanges
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
 import epicarchitect.calendar.base.todayBySystem
 import epicarchitect.calendar.compose.material3.EpicCalendar
 import epicarchitect.calendar.compose.material3.EpicCalendarDefaults
+import epicarchitect.calendar.compose.material3.EpicCalendarRanges
 import epicarchitect.calendar.compose.material3.EpicCalendarZoomSwitcher
 import epicarchitect.sample.TestingLayout
 import epicarchitect.sample.basisTesting.MonthCalendarConfigControls
@@ -75,7 +75,7 @@ fun PagerTesting(
                 config = calendarConfig,
                 ranges = { dateRange ->
                     listOf(
-                        BaseCalendarRanges(
+                        EpicCalendarRanges(
                             values = testRanges.filter { range ->
                                 range.start <= dateRange.endInclusive && range.endInclusive >= dateRange.start
                             },
