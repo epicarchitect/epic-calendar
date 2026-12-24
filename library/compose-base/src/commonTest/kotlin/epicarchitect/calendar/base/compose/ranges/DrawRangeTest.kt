@@ -165,6 +165,78 @@ class DrawRangeTest {
         assertEquals(emptyList(), draw.outlineOffsets)
     }
 
+    @Test
+    fun insetShrinksRectsAndOffsetsOutlines() {
+        val draw = calculateBaseRangeDraw(
+            rangeInfo = rangeInfo(
+                start = EpicGridCoordinates(x = 0, y = 0),
+                end = EpicGridCoordinates(x = 2, y = 0),
+                isStartInGrid = true,
+                isEndInGrid = true,
+            ),
+            color = Color.Red,
+            itemSize = itemSize,
+            rowsSpacerHeightPx = 0f,
+            columnCount = 7,
+            layoutDirection = LayoutDirection.Ltr,
+            inset = 2f,
+        )
+
+        assertEquals(
+            listOf(Rect(left = 7f, top = 2f, right = 23f, bottom = 18f)),
+            draw.rects,
+        )
+        assertEquals(
+            listOf(
+                Offset(x = 2f, y = 2f),
+                Offset(x = 22f, y = 2f),
+            ),
+            draw.outlineOffsets,
+        )
+    }
+
+    @Test
+    fun largeInsetClampsRectSizeToOnePixel() {
+        val rects = calculateBaseRangeRects(
+            rangeInfo = rangeInfo(
+                start = EpicGridCoordinates(x = 0, y = 0),
+                end = EpicGridCoordinates(x = 2, y = 0),
+                isStartInGrid = true,
+                isEndInGrid = true,
+            ),
+            itemSize = itemSize,
+            rowsSpacerHeightPx = 0f,
+            columnCount = 7,
+            layoutDirection = LayoutDirection.Ltr,
+            inset = 20f,
+        )
+
+        val rect = rects.single()
+        assertEquals(1f, rect.width)
+        assertEquals(1f, rect.height)
+        assertEquals(15f, rect.center.x)
+        assertEquals(10f, rect.center.y)
+    }
+
+    @Test
+    fun rtlInsetMirrorsColumns() {
+        val rects = calculateBaseRangeRects(
+            rangeInfo = rangeInfo(
+                start = EpicGridCoordinates(x = 0, y = 0),
+                end = EpicGridCoordinates(x = 2, y = 0),
+                isStartInGrid = true,
+                isEndInGrid = true,
+            ),
+            itemSize = itemSize,
+            rowsSpacerHeightPx = 0f,
+            columnCount = 7,
+            layoutDirection = LayoutDirection.Rtl,
+            inset = 2f,
+        )
+
+        assertEquals(listOf(Rect(left = 47f, top = 2f, right = 63f, bottom = 18f)), rects)
+    }
+
     private fun rangeInfo(
         start: EpicGridCoordinates,
         end: EpicGridCoordinates,

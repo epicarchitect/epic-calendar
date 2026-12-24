@@ -20,6 +20,7 @@ internal fun calculateBaseRangeDraw(
     rowsSpacerHeightPx: Float,
     columnCount: Int,
     layoutDirection: LayoutDirection,
+    inset: Float = 0f,
 ): DrawRange {
     val rowHeight = itemSize.height + rowsSpacerHeightPx
     val outlineOffsets = buildList {
@@ -30,8 +31,8 @@ internal fun calculateBaseRangeDraw(
                         column = rangeInfo.startCoordinates.x,
                         columnCount = columnCount,
                         layoutDirection = layoutDirection,
-                    ) * itemSize.width,
-                    y = rangeInfo.startCoordinates.y * rowHeight,
+                    ) * itemSize.width + inset,
+                    y = rangeInfo.startCoordinates.y * rowHeight + inset,
                 ),
             )
         }
@@ -42,8 +43,8 @@ internal fun calculateBaseRangeDraw(
                         column = rangeInfo.endCoordinates.x,
                         columnCount = columnCount,
                         layoutDirection = layoutDirection,
-                    ) * itemSize.width,
-                    y = rangeInfo.endCoordinates.y * rowHeight,
+                    ) * itemSize.width + inset,
+                    y = rangeInfo.endCoordinates.y * rowHeight + inset,
                 ),
             )
         }
@@ -57,6 +58,7 @@ internal fun calculateBaseRangeDraw(
             rowsSpacerHeightPx = rowsSpacerHeightPx,
             columnCount = columnCount,
             layoutDirection = layoutDirection,
+            inset = inset,
         ),
         outlineOffsets = outlineOffsets,
     )
@@ -68,6 +70,7 @@ internal fun calculateBaseRangeRects(
     rowsSpacerHeightPx: Float,
     columnCount: Int,
     layoutDirection: LayoutDirection,
+    inset: Float = 0f,
 ): List<Rect> {
     val isRtl = layoutDirection == LayoutDirection.Rtl
     val gridWidth = itemSize.width * columnCount
@@ -107,7 +110,7 @@ internal fun calculateBaseRangeRects(
                 top = startY,
                 right = maxOf(a = startX, b = endX),
                 bottom = startY + itemSize.height,
-            ),
+            ).withInset(inset),
         )
     }
 
@@ -155,7 +158,21 @@ internal fun calculateBaseRangeRects(
         )
     }
 
-    return rects
+    return rects.map { it.withInset(inset) }
+}
+
+private fun Rect.withInset(inset: Float): Rect {
+    if (inset <= 0f) return this
+    val newWidth = maxOf(a = 1f, b = width - inset * 2f)
+    val newHeight = maxOf(a = 1f, b = height - inset * 2f)
+    val dx = (width - newWidth) / 2f
+    val dy = (height - newHeight) / 2f
+    return Rect(
+        left = left + dx,
+        top = top + dy,
+        right = right - dx,
+        bottom = bottom - dy,
+    )
 }
 
 private fun visualColumn(

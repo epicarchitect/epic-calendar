@@ -1,11 +1,16 @@
 package epicarchitect.calendar.base.compose.calendar
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
 
 data class BaseCalendarRanges(
     val values: List<ClosedRange<LocalDate>>,
     val color: Color,
+    val shape: Shape? = null,
+    val inset: Dp = 0.dp,
 ) {
     init {
         values.forEach { range ->
@@ -13,5 +18,6 @@ data class BaseCalendarRanges(
                 "range start must be <= endInclusive"
             }
         }
+        require(inset >= 0.dp) { "inset must be >= 0.dp" }
     }
 }

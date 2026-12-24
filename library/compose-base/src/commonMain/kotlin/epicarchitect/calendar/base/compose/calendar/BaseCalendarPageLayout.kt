@@ -40,7 +40,7 @@ internal fun BaseCalendarPageLayout(
             if (rangeInfoList.isEmpty()) {
                 null
             } else {
-                layer.color to rangeInfoList
+                layer to rangeInfoList
             }
         }
     }

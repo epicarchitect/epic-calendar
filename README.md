@@ -265,9 +265,10 @@ BaseCalendar(
 
 Ranges are provided per page through a plain provider function receiving the page date range. The
 provider returns a list of colored layers; each `BaseCalendarRanges` contains its date ranges and
-color, and layers are drawn in list order. The library never stores the ranges; small static lists
-can simply ignore the argument. The provider is a regular function, so composable values such as
-theme colors are read in the composable and passed in.
+color, plus optional `shape` (outline for start/end caps, defaults to `config.dayShape`) and
+`inset` (padding from cell edges), and layers are drawn in list order. The library never stores the
+ranges; small static lists can simply ignore the argument. The provider is a regular function, so
+composable values such as theme colors are read in the composable and passed in.
 
 ```kotlin
 val rangeColor = MaterialTheme.colorScheme.primaryContainer
