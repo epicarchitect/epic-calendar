@@ -11,9 +11,10 @@ import androidx.compose.runtime.setValue
 import epicarchitect.calendar.base.toLocalDateTimeOrNull
 import kotlinx.datetime.LocalDateTime
 
-internal data class MinuteSpan(
-    val start: Int,
-    val end: Int,
+@Immutable
+data class TimelineSelectionSpan(
+    val startMinute: Int,
+    val endMinute: Int,
 )
 
 @Immutable
@@ -33,11 +34,6 @@ class BaseTimeSelectionState(
     initialSelection: BaseTimeSelection?,
     val snapMinutes: Int,
 ) {
-    constructor() : this(
-        initialSelection = null,
-        snapMinutes = DefaultSnapMinutes,
-    )
-
     constructor(snapMinutes: Int) : this(
         initialSelection = null,
         snapMinutes = snapMinutes,
@@ -69,8 +65,8 @@ class BaseTimeSelectionState(
 
 @Composable
 fun rememberBaseTimeSelectionState(
+    snapMinutes: Int,
     initialSelection: BaseTimeSelection? = null,
-    snapMinutes: Int = DefaultSnapMinutes,
 ): BaseTimeSelectionState = rememberSaveable(saver = BaseTimeSelectionStateSaver) {
     BaseTimeSelectionState(
         initialSelection = initialSelection,
@@ -91,7 +87,7 @@ internal val BaseTimeSelectionStateSaver = listSaver<BaseTimeSelectionState, Str
         val snapMinutes = saved.getOrNull(0)
             ?.toIntOrNull()
             ?.takeIf { it > 0 }
-            ?: DefaultSnapMinutes
+            ?: return@listSaver null
         val start = saved.getOrNull(1)?.toLocalDateTimeOrNull()
         val end = saved.getOrNull(2)?.toLocalDateTimeOrNull()
         val selection = if (start != null && end != null && end > start) {
@@ -108,5 +104,3 @@ internal val BaseTimeSelectionStateSaver = listSaver<BaseTimeSelectionState, Str
         )
     },
 )
-
-private const val DefaultSnapMinutes = 15

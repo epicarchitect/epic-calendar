@@ -17,12 +17,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarRanges
-import epicarchitect.calendar.base.compose.calendar.defaultBaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
-import epicarchitect.calendar.base.defaultBaseCalendarDateRange
-import epicarchitect.calendar.base.defaultBaseCalendarZoom
 import epicarchitect.calendar.base.todayBySystem
 import epicarchitect.calendar.compose.material3.EpicCalendar
+import epicarchitect.calendar.compose.material3.EpicCalendarDefaults
 import epicarchitect.calendar.compose.material3.EpicCalendarZoomSwitcher
 import epicarchitect.sample.TestingLayout
 import epicarchitect.sample.basisTesting.MonthCalendarConfigControls
@@ -41,10 +39,10 @@ fun PagerTesting(
     var calendarConfig by remember(baseConfig) { mutableStateOf(baseConfig) }
     val today = remember { todayBySystem(TimeZoneContext.System.currentTimeZone()) }
     val state = rememberBaseCalendarState(
-        dateRange = remember(today) { defaultBaseCalendarDateRange(today) },
+        dateRange = remember(today) { EpicCalendarDefaults.dateRange(today) },
         initialFocusedDate = today,
     )
-    val zoom = remember { defaultBaseCalendarZoom() }
+    val zoom = remember { EpicCalendarDefaults.zoom() }
     val rangeColor = MaterialTheme.colorScheme.primaryContainer
 
     TestingLayout(
@@ -100,7 +98,7 @@ private fun PagerTestingPreview() {
         ) {
             PagerTesting(
                 baseConfig = remember {
-                    defaultBaseCalendarConfig().copy(
+                    EpicCalendarDefaults.config(
                         contentPadding = PaddingValues(horizontal = 16.dp),
                     )
                 },

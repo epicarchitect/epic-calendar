@@ -197,15 +197,12 @@ class StatePersistenceTest {
     }
 
     @Test
-    fun timeSelectionStateRestoreToleratesMalformedState() {
-        val restored = requireNotNull(
+    fun timeSelectionStateRestoreRejectsMalformedSnapMinutes() {
+        assertNull(
             BaseTimeSelectionStateSaver.restore(
                 listOf("not-a-number", "not-a-date", "also-not-a-date"),
             ),
         )
-
-        assertNull(restored.selection)
-        assertEquals(expected = 15, actual = restored.snapMinutes)
     }
 
     @Test

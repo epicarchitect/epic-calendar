@@ -1,6 +1,5 @@
 package epicarchitect.calendar.base.compose.calendar
 
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
@@ -37,22 +36,8 @@ data class BaseTimelineConfig(
     val endMinute: Int get() = endHour * MinutesPerHour
 }
 
-fun defaultBaseTimelineConfig(): BaseTimelineConfig = BaseTimelineConfig(
-    hourHeight = 64.dp,
-    timeAxisWidth = 52.dp,
-    allDayEventHeight = 30.dp,
-    eventGap = 2.dp,
-    eventShape = RoundedCornerShape(8.dp),
-    allDayShape = RoundedCornerShape(7.dp),
-    gridLineColor = DefaultGridLineColor,
-    startHour = 0,
-    endHour = 24,
-    showAllDayEvents = true,
-)
-
 private const val MinutesPerHour = 60
 private const val MinHour = 0
 private const val MaxStartHour = 23
 private const val MinEndHour = 1
 private const val MaxEndHour = 24
-private val DefaultGridLineColor = Color(0x18FFFFFF)

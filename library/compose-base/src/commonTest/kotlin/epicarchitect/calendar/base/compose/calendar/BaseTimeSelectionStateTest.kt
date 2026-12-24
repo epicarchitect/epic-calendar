@@ -1,6 +1,8 @@
 package epicarchitect.calendar.base.compose.calendar
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
@@ -13,7 +15,7 @@ class BaseTimeSelectionStateTest {
 
     @Test
     fun selectionCanBeSetAndCleared() {
-        val state = BaseTimeSelectionState()
+        val state = BaseTimeSelectionState(snapMinutes = 15)
         val start = LocalDateTime(LocalDate(2026, 12, 22), LocalTime(9, 0))
         val end = LocalDateTime(LocalDate(2026, 12, 22), LocalTime(10, 30))
 
@@ -50,13 +52,13 @@ class BaseTimeSelectionStateTest {
             BaseCalendarTimeline(
                 events = { emptyList() },
                 timeLabelContent = {},
-                config = defaultBaseTimelineConfig().copy(
+                config = testTimelineConfig().copy(
                     startHour = 9,
                     endHour = 10,
                 ),
                 initialScrollTime = LocalTime(9, 0),
                 timeSelection = BaseTimeSelectionState(snapMinutes = 120),
-                selectionColor = Color.Transparent,
+                selectionContent = null,
             )
         }
     }
@@ -64,7 +66,7 @@ class BaseTimeSelectionStateTest {
     @Test
     fun selectionSpanKeepsSnapLengthAtWindowEnd() {
         assertEquals(
-            expected = MinuteSpan(start = 570, end = 660),
+            expected = TimelineSelectionSpan(startMinute = 570, endMinute = 660),
             actual = resolveTimelineSelectionSpan(
                 anchorMinute = 600,
                 minute = 600,
@@ -74,7 +76,7 @@ class BaseTimeSelectionStateTest {
             ),
         )
         assertEquals(
-            expected = MinuteSpan(start = 570, end = 660),
+            expected = TimelineSelectionSpan(startMinute = 570, endMinute = 660),
             actual = resolveTimelineSelectionSpan(
                 anchorMinute = 660,
                 minute = 660,
@@ -84,7 +86,7 @@ class BaseTimeSelectionStateTest {
             ),
         )
         assertEquals(
-            expected = MinuteSpan(start = 540, end = 630),
+            expected = TimelineSelectionSpan(startMinute = 540, endMinute = 630),
             actual = resolveTimelineSelectionSpan(
                 anchorMinute = 540,
                 minute = 600,
@@ -98,7 +100,7 @@ class BaseTimeSelectionStateTest {
     @Test
     fun selectionSpanFitsWindowWithEqualSnapAndWindow() {
         assertEquals(
-            expected = MinuteSpan(start = 540, end = 600),
+            expected = TimelineSelectionSpan(startMinute = 540, endMinute = 600),
             actual = resolveTimelineSelectionSpan(
                 anchorMinute = 600,
                 minute = 600,
@@ -109,3 +111,16 @@ class BaseTimeSelectionStateTest {
         )
     }
 }
+
+private fun testTimelineConfig(): BaseTimelineConfig = BaseTimelineConfig(
+    hourHeight = 64.dp,
+    timeAxisWidth = 52.dp,
+    allDayEventHeight = 30.dp,
+    eventGap = 2.dp,
+    eventShape = RoundedCornerShape(8.dp),
+    allDayShape = RoundedCornerShape(7.dp),
+    gridLineColor = Color.Transparent,
+    startHour = 0,
+    endHour = 24,
+    showAllDayEvents = true,
+)

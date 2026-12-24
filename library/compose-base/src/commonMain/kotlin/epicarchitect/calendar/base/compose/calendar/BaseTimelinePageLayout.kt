@@ -23,8 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.platform.LocalDensity
@@ -132,7 +130,7 @@ internal fun BaseTimelinePageLayout(
                         dayOverlay = dayOverlay,
                         items = events,
                         selectionSpans = selectionSpans,
-                        selectionColor = timeline.selectionColor,
+                        selectionContent = timeline.selectionContent,
                     )
                 }
             }
@@ -198,8 +196,8 @@ private fun RowScope.TimelineDayColumns(
     config: BaseTimelineConfig,
     dayOverlay: TimelineDayOverlayContent?,
     items: List<TimelineEventItem>,
-    selectionSpans: Map<LocalDate, MinuteSpan>,
-    selectionColor: Color,
+    selectionSpans: Map<LocalDate, TimelineSelectionSpan>,
+    selectionContent: TimelineSelectionContent?,
 ) {
     dayLayouts.forEach { layout ->
         if (layout == null) {
@@ -215,7 +213,7 @@ private fun RowScope.TimelineDayColumns(
                 dayOverlay = dayOverlay,
                 items = items,
                 selection = selectionSpans[layout.date],
-                selectionColor = selectionColor,
+                selectionContent = selectionContent,
                 modifier = Modifier.weight(1f),
             )
         }
@@ -303,8 +301,8 @@ private fun TimelineDayColumn(
     config: BaseTimelineConfig,
     dayOverlay: TimelineDayOverlayContent?,
     items: List<TimelineEventItem>,
-    selection: MinuteSpan?,
-    selectionColor: Color,
+    selection: TimelineSelectionSpan?,
+    selectionContent: TimelineSelectionContent?,
     modifier: Modifier = Modifier,
 ) {
     Box(
@@ -312,18 +310,6 @@ private fun TimelineDayColumn(
             .fillMaxHeight()
             .drawBehind {
                 val hourHeightPx = config.hourHeight.toPx()
-                selection?.let { span ->
-                    val top = hourHeightPx * ((span.start - config.startMinute) / MinutesPerHour.toFloat())
-                    val height = hourHeightPx * ((span.end - span.start) / MinutesPerHour.toFloat())
-                    drawRect(
-                        color = selectionColor,
-                        topLeft = Offset(x = 0f, y = top),
-                        size = Size(
-                            width = size.width,
-                            height = height.coerceAtLeast(1f),
-                        ),
-                    )
-                }
                 for (hour in 0..(config.endHour - config.startHour)) {
                     val y = (hourHeightPx * hour).coerceAtMost(size.height)
                     drawLine(
@@ -341,6 +327,9 @@ private fun TimelineDayColumn(
                 )
             },
     ) {
+        if (selection != null && selectionContent != null) {
+            selectionContent(selection)
+        }
         TimelineTimedEventLayer(
             segments = layout.timedSegments,
             config = config,

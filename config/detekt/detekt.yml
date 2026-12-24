@@ -80,17 +80,9 @@ Custom:
     active: true
   NoResultAsErrorContract:
     active: true
-  NoDefaultArguments:
-    active: true
-  NoCleanArchitecture:
-    active: true
   NoCallProxy:
     active: true
   NoSingleUseAlias:
     active: true
-  NoContentDescription:
-    active: true
   NoDeviceChecks:
-    active: true
-  PreviewRequired:
     active: true

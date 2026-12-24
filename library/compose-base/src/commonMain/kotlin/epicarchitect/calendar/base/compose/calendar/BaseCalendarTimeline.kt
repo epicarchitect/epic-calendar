@@ -10,7 +10,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.Color
 import epicarchitect.calendar.base.TimelineEvent
 import epicarchitect.calendar.base.TimelineEventSegment
 import kotlinx.datetime.LocalDate
@@ -22,6 +21,8 @@ typealias TimelineEventsProvider = (ClosedRange<LocalDate>) -> List<TimelineEven
 typealias TimelineEventItemContent = @Composable BoxScope.(TimelineEventSegment) -> Unit
 
 typealias TimelineDayOverlayContent = @Composable BoxScope.(LocalDate) -> Unit
+
+typealias TimelineSelectionContent = @Composable BoxScope.(TimelineSelectionSpan) -> Unit
 
 class TimelineEventItem(
     val event: TimelineEvent,
@@ -37,7 +38,7 @@ class BaseCalendarTimeline internal constructor(
     val config: BaseTimelineConfig,
     val initialScrollTime: LocalTime,
     val timeSelection: BaseTimeSelectionState?,
-    val selectionColor: Color,
+    val selectionContent: TimelineSelectionContent?,
     private val scrollMinutes: MutableState<Float>,
 ) {
     constructor(
@@ -46,14 +47,14 @@ class BaseCalendarTimeline internal constructor(
         config: BaseTimelineConfig,
         initialScrollTime: LocalTime,
         timeSelection: BaseTimeSelectionState?,
-        selectionColor: Color,
+        selectionContent: TimelineSelectionContent? = null,
     ) : this(
         events = events,
         timeLabelContent = timeLabelContent,
         config = config,
         initialScrollTime = initialScrollTime,
         timeSelection = timeSelection,
-        selectionColor = selectionColor,
+        selectionContent = selectionContent,
         scrollMinutes = mutableStateOf(
             value = initialScrollTime.inWindowMinutes(config).toFloat(),
         ),
@@ -109,10 +110,10 @@ class BaseCalendarTimeline internal constructor(
 fun rememberBaseCalendarTimeline(
     events: TimelineEventsProvider,
     timeLabelContent: TimelineTimeLabelContent,
-    config: BaseTimelineConfig = remember { defaultBaseTimelineConfig() },
-    initialScrollTime: LocalTime = remember { LocalTime(hour = 8, minute = 0) },
+    config: BaseTimelineConfig,
+    initialScrollTime: LocalTime,
     timeSelection: BaseTimeSelectionState? = null,
-    selectionColor: Color = Color(0x33000000),
+    selectionContent: TimelineSelectionContent? = null,
 ): BaseCalendarTimeline {
     val currentEvents by rememberUpdatedState(events)
     val currentTimeLabelContent by rememberUpdatedState(timeLabelContent)
@@ -126,7 +127,7 @@ fun rememberBaseCalendarTimeline(
         config,
         initialScrollTime,
         timeSelection,
-        selectionColor,
+        selectionContent,
         scrollMinutes,
     ) {
         BaseCalendarTimeline(
@@ -135,7 +136,7 @@ fun rememberBaseCalendarTimeline(
             config = config,
             initialScrollTime = initialScrollTime,
             timeSelection = timeSelection,
-            selectionColor = selectionColor,
+            selectionContent = selectionContent,
             scrollMinutes = scrollMinutes,
         )
     }

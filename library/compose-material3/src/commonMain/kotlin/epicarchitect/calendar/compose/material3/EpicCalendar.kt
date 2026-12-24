@@ -8,6 +8,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
 import epicarchitect.calendar.base.TimelineEventSegment
 import epicarchitect.calendar.base.compose.calendar.BaseCalendar
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
@@ -17,18 +19,18 @@ import epicarchitect.calendar.base.compose.calendar.BaseCalendarState
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarTimeline
 import epicarchitect.calendar.base.compose.calendar.BaseDayContent
 import epicarchitect.calendar.base.compose.calendar.BaseDayOfWeekContent
+import epicarchitect.calendar.base.compose.calendar.BaseTimeSelection
 import epicarchitect.calendar.base.compose.calendar.BaseTimeSelectionState
 import epicarchitect.calendar.base.compose.calendar.BaseTimelineConfig
 import epicarchitect.calendar.base.compose.calendar.TimelineDayOverlayContent
 import epicarchitect.calendar.base.compose.calendar.TimelineEventItem
 import epicarchitect.calendar.base.compose.calendar.TimelineEventsProvider
+import epicarchitect.calendar.base.compose.calendar.TimelineSelectionContent
 import epicarchitect.calendar.base.compose.calendar.TimelineTimeLabelContent
-import epicarchitect.calendar.base.compose.calendar.defaultBaseCalendarConfig
-import epicarchitect.calendar.base.compose.calendar.defaultBaseTimelineConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarTimeline
+import epicarchitect.calendar.base.compose.calendar.rememberBaseTimeSelectionState
 import epicarchitect.calendar.base.compose.datepicker.state.BaseDatePickerState
-import epicarchitect.calendar.base.defaultBaseCalendarDateRange
 import epicarchitect.calendar.base.rememberLocalDateTime
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -44,18 +46,18 @@ fun EpicCalendar(
     state: BaseCalendarState = rememberDefaultEpicCalendarState(now),
     userScrollEnabled: Boolean = true,
     zoom: EpicCalendarZoom? = null,
-    config: BaseCalendarConfig = remember { defaultBaseCalendarConfig() },
+    config: BaseCalendarConfig = remember { EpicCalendarDefaults.config() },
     selection: BaseDatePickerState? = null,
     selectionColors: EpicSelectionColors = EpicSelectionDefaults.colors(),
     ranges: BaseCalendarRangesProvider = { emptyList() },
     onDayClick: ((LocalDate) -> Unit)? = null,
-    dayContent: BaseDayContent = remember(selection, selectionColors, now.date) {
-        defaultEpicDayContent(
-            selection = selection,
-            selectionColors = selectionColors,
-            today = now.date,
-        )
-    },
+    dayContent: BaseDayContent = defaultEpicDayContent(
+        state = state,
+        selection = selection,
+        selectionColors = selectionColors,
+        today = now.date,
+        onDayClick = onDayClick,
+    ),
     dayOfWeekContent: BaseDayOfWeekContent = remember {
         { dayOfWeek -> EpicCalendarDefaults.DayOfWeekContent(dayOfWeek) }
     },
@@ -80,18 +82,6 @@ fun EpicCalendar(
             }
         }
     }
-    val currentOnDayClick = rememberUpdatedState(onDayClick)
-    val hasOnDayClick = onDayClick != null
-    val effectiveOnDayClick: ((LocalDate) -> Unit)? = remember(selection, hasOnDayClick) {
-        if (selection == null && !hasOnDayClick) {
-            null
-        } else {
-            { date ->
-                selection?.toggleDateSelection(date)
-                currentOnDayClick.value?.invoke(date)
-            }
-        }
-    }
     val timelineOverlay = rememberTimelineOverlay(
         timeline = timeline,
         now = now,
@@ -108,7 +98,6 @@ fun EpicCalendar(
         zoom = zoom,
         config = config,
         ranges = effectiveRanges,
-        onDayClick = effectiveOnDayClick,
         timeline = timeline,
         timelineDayOverlay = timelineOverlay,
     )
@@ -144,37 +133,63 @@ private fun rememberDefaultEpicCalendarState(now: LocalDateTime): BaseCalendarSt
     val today = now.date
 
     return rememberBaseCalendarState(
-        dateRange = remember(today) { defaultBaseCalendarDateRange(today) },
+        dateRange = remember(today) { EpicCalendarDefaults.dateRange(today) },
         initialFocusedDate = today,
     )
 }
 
+@Composable
 private fun defaultEpicDayContent(
+    state: BaseCalendarState,
     selection: BaseDatePickerState?,
     selectionColors: EpicSelectionColors,
     today: LocalDate,
-): BaseDayContent = if (selection == null) {
-    { cell ->
-        EpicCalendarDefaults.DayContent(
-            cell = cell,
-            isToday = cell.date == today,
-        )
-    }
-} else {
-    { cell ->
-        EpicSelectionDefaults.DayContent(
-            cell = cell,
-            state = selection,
-            selectionColors = selectionColors,
-            isToday = cell.date == today,
-        )
+    onDayClick: ((LocalDate) -> Unit)?,
+): BaseDayContent {
+    val currentOnDayClick by rememberUpdatedState(onDayClick)
+    val hasOnDayClick = onDayClick != null
+    return remember(state, selection, selectionColors, today, hasOnDayClick) {
+        { cell ->
+            val onClick: (() -> Unit)? = if (cell.date in state.dateRange && (selection != null || hasOnDayClick)) {
+                {
+                    selection?.toggleDateSelection(cell.date)
+                    currentOnDayClick?.invoke(cell.date)
+                }
+            } else {
+                null
+            }
+            if (selection == null) {
+                EpicCalendarDefaults.DayContent(
+                    cell = cell,
+                    isToday = cell.date == today,
+                    onClick = onClick,
+                )
+            } else {
+                EpicSelectionDefaults.DayContent(
+                    cell = cell,
+                    state = selection,
+                    selectionColors = selectionColors,
+                    isToday = cell.date == today,
+                    onClick = onClick,
+                )
+            }
+        }
     }
 }
 
 @Composable
+fun rememberEpicTimeSelectionState(
+    initialSelection: BaseTimeSelection? = null,
+    snapMinutes: Int = DefaultTimeSelectionSnapMinutes,
+): BaseTimeSelectionState = rememberBaseTimeSelectionState(
+    initialSelection = initialSelection,
+    snapMinutes = snapMinutes,
+)
+
+@Composable
 fun rememberEpicCalendarTimeline(
     events: (ClosedRange<LocalDate>) -> List<EpicTimelineEvent> = { emptyList() },
-    config: BaseTimelineConfig = remember { defaultBaseTimelineConfig() },
+    config: BaseTimelineConfig = EpicTimelineDefaults.config(),
     initialScrollTime: LocalTime = remember { LocalTime(hour = 8, minute = 0) },
     timeSelection: BaseTimeSelectionState? = null,
     eventContent: @Composable BoxScope.(TimelineEventSegment, EpicTimelineItem) -> Unit = { segment, item ->
@@ -187,6 +202,7 @@ fun rememberEpicCalendarTimeline(
         EpicTimelineDefaults.TimeLabelContent(time)
     },
     selectionColor: Color = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
+    selectionShape: Shape = RectangleShape,
 ): EpicCalendarTimeline {
     val currentEvents by rememberUpdatedState(events)
     val currentEventContent by rememberUpdatedState(eventContent)
@@ -203,6 +219,16 @@ fun rememberEpicCalendarTimeline(
             }
         }
     }
+    val selectionContent: TimelineSelectionContent = remember(config, selectionColor, selectionShape) {
+        { span ->
+            EpicTimelineDefaults.SelectionContent(
+                span = span,
+                config = config,
+                color = selectionColor,
+                shape = selectionShape,
+            )
+        }
+    }
 
     return rememberBaseCalendarTimeline(
         events = baseEvents,
@@ -210,6 +236,8 @@ fun rememberEpicCalendarTimeline(
         config = config,
         initialScrollTime = initialScrollTime,
         timeSelection = timeSelection,
-        selectionColor = selectionColor,
+        selectionContent = selectionContent,
     )
 }
+
+private const val DefaultTimeSelectionSnapMinutes = 15

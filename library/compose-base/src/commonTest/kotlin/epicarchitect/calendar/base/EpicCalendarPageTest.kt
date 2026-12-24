@@ -1,6 +1,9 @@
 package epicarchitect.calendar.base
 
-import epicarchitect.calendar.base.compose.calendar.defaultBaseCalendarConfig
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.unit.dp
+import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -97,7 +100,7 @@ class EpicCalendarPageTest {
     @Test
     fun monthPageUsesFixedSixWeekGridFromVisualConfig() {
         val pageDate = LocalDate(2025, 3, 15)
-        val config = defaultBaseCalendarConfig()
+        val config = testCalendarConfig()
 
         val fixedPage = calculateEpicCalendarPage(
             pageDate = pageDate,
@@ -208,3 +211,15 @@ class EpicCalendarPageTest {
         }
     }
 }
+
+private fun testCalendarConfig(): BaseCalendarConfig = BaseCalendarConfig(
+    rowsSpacerHeight = 4.dp,
+    dayOfWeekViewHeight = 40.dp,
+    dayViewHeight = 40.dp,
+    dayOfWeekShape = RectangleShape,
+    dayShape = RectangleShape,
+    contentPadding = PaddingValues(0.dp),
+    displayOutsideDays = true,
+    fixedSixWeekGrid = true,
+    displayDaysOfWeek = true,
+)

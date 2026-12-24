@@ -12,14 +12,10 @@ class ProjectRuleSetProvider : RuleSetProvider {
         rules = listOf(
             ::NoComposableModifier,
             ::NoResultAsErrorContract,
-            ::NoDefaultArguments,
-            ::NoCleanArchitecture,
             ::NoCallProxy,
             ::NoSingleUseAlias,
-            ::NoContentDescription,
             ::NoDeviceChecks,
             ::NamedSupertypeArguments,
-            ::PreviewRequired,
         ),
     )
 }

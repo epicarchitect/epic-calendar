@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
-import epicarchitect.calendar.base.compose.calendar.defaultBaseCalendarConfig
+import epicarchitect.calendar.compose.material3.EpicCalendarDefaults
 import epicarchitect.sample.basisTesting.BasisTesting
 import epicarchitect.sample.datepickerTesting.DatePickerTesting
 import epicarchitect.sample.pagerTesting.PagerTesting
@@ -75,7 +75,7 @@ fun App(modifier: Modifier = Modifier) {
                     mutableStateListOf<DemoRoute>(DemoRoute.List)
                 }
                 val baseConfig = remember {
-                    defaultBaseCalendarConfig().copy(
+                    EpicCalendarDefaults.config(
                         contentPadding = PaddingValues(horizontal = 16.dp),
                     )
                 }

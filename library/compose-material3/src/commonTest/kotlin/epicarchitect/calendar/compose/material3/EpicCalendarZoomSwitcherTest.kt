@@ -2,7 +2,6 @@ package epicarchitect.calendar.compose.material3
 
 import androidx.compose.ui.text.intl.Locale
 import epicarchitect.calendar.base.EpicCalendarMode
-import epicarchitect.calendar.base.defaultBaseCalendarZoom
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -10,7 +9,7 @@ class EpicCalendarZoomSwitcherTest {
 
     @Test
     fun switcherKeepsSelectedModeOutsideZoomLadder() {
-        val zoom = defaultBaseCalendarZoom().copy(
+        val zoom = EpicCalendarDefaults.zoom().copy(
             modes = listOf(
                 EpicCalendarMode.Month,
                 EpicCalendarMode.Weeks(1),
@@ -29,7 +28,7 @@ class EpicCalendarZoomSwitcherTest {
 
     @Test
     fun switcherUsesZoomLadderWhenSelectedModeIsIncluded() {
-        val zoom = defaultBaseCalendarZoom()
+        val zoom = EpicCalendarDefaults.zoom()
 
         assertEquals(
             expected = zoom.modes,

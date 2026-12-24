@@ -17,9 +17,7 @@ import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import epicarchitect.calendar.base.compose.calendar.BaseCalendar
-import epicarchitect.calendar.base.compose.calendar.defaultBaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
-import epicarchitect.calendar.base.defaultBaseCalendarDateRange
 import epicarchitect.calendar.base.localized
 import epicarchitect.calendar.compose.material3.EpicCalendar
 import epicarchitect.calendar.compose.material3.EpicCalendarDefaults
@@ -64,7 +62,7 @@ private fun EpicCalendarPagerCustomPreview() {
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background,
         ) {
-            val config = defaultBaseCalendarConfig().copy(
+            val config = EpicCalendarDefaults.config().copy(
                 rowsSpacerHeight = 2.dp,
                 dayOfWeekShape = RoundedCornerShape(8.dp),
                 dayShape = CircleShape,
@@ -118,6 +116,7 @@ private fun BaseCalendarPagerPreview() {
                         dateRange = previewDateRange,
                         initialFocusedDate = previewFocusedDate,
                     ),
+                    config = EpicCalendarDefaults.config(),
                     ranges = previewRangesProvider(MaterialTheme.colorScheme.secondaryContainer),
                 )
             }
@@ -142,7 +141,7 @@ private fun DefaultPagerDateRangePreview() {
                 EpicCalendar(
                     modifier = Modifier.fillMaxWidth(),
                     state = rememberBaseCalendarState(
-                        dateRange = remember { defaultBaseCalendarDateRange(previewToday) },
+                        dateRange = remember { EpicCalendarDefaults.dateRange(previewToday) },
                         initialFocusedDate = previewToday,
                     ),
                 )

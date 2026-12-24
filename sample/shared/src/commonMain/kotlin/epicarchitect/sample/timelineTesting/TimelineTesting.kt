@@ -23,18 +23,16 @@ import epicarchitect.calendar.base.EpicCalendarMode
 import epicarchitect.calendar.base.TimelineEvent
 import epicarchitect.calendar.base.TimelineEventSegment
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
-import epicarchitect.calendar.base.compose.calendar.defaultBaseCalendarConfig
-import epicarchitect.calendar.base.compose.calendar.defaultBaseTimelineConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
-import epicarchitect.calendar.base.compose.calendar.rememberBaseTimeSelectionState
-import epicarchitect.calendar.base.defaultBaseCalendarZoom
 import epicarchitect.calendar.base.todayBySystem
 import epicarchitect.calendar.compose.material3.EpicCalendar
+import epicarchitect.calendar.compose.material3.EpicCalendarDefaults
 import epicarchitect.calendar.compose.material3.EpicCalendarZoomSwitcher
 import epicarchitect.calendar.compose.material3.EpicTimelineDefaults
 import epicarchitect.calendar.compose.material3.EpicTimelineEvent
 import epicarchitect.calendar.compose.material3.EpicTimelineItem
 import epicarchitect.calendar.compose.material3.rememberEpicCalendarTimeline
+import epicarchitect.calendar.compose.material3.rememberEpicTimeSelectionState
 import epicarchitect.sample.Switch
 import epicarchitect.sample.TestingLayout
 import kotlinx.datetime.DateTimeUnit
@@ -62,18 +60,16 @@ fun TimelineTesting(
         initialMode = EpicCalendarMode.Days(1),
     )
     val events = remember(today) { timelineEvents(today) }
-    val config = remember(showAllDayEvents) {
-        defaultBaseTimelineConfig().copy(
-            hourHeight = 60.dp,
-            startHour = 0,
-            endHour = 24,
-            showAllDayEvents = showAllDayEvents,
-        )
-    }
+    val config = EpicTimelineDefaults.config(
+        hourHeight = 60.dp,
+        startHour = 0,
+        endHour = 24,
+        showAllDayEvents = showAllDayEvents,
+    )
     var selectedEvent by remember { mutableStateOf<EpicTimelineEvent?>(null) }
-    val timeSelection = rememberBaseTimeSelectionState()
+    val timeSelection = rememberEpicTimeSelectionState()
     val zoom = remember {
-        defaultBaseCalendarZoom().copy(
+        EpicCalendarDefaults.zoom().copy(
             modes = listOf(
                 EpicCalendarMode.Weeks(1),
                 EpicCalendarMode.Days(3),
@@ -321,7 +317,7 @@ private fun TimelineTestingPreview() {
     MaterialTheme {
         Surface {
             TimelineTesting(
-                baseConfig = remember { defaultBaseCalendarConfig() },
+                baseConfig = remember { EpicCalendarDefaults.config() },
             )
         }
     }

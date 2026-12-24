@@ -1,6 +1,5 @@
 package epicarchitect.calendar.base.compose.calendar
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,13 +21,11 @@ import kotlinx.datetime.LocalDate
 @Composable
 internal fun BaseCalendarPageLayout(
     page: EpicCalendarPage,
-    dateRange: ClosedRange<LocalDate>,
     config: BaseCalendarConfig,
     dayContent: BaseDayContent,
     dayOfWeekContent: BaseDayOfWeekContent,
     modifier: Modifier = Modifier,
     ranges: List<BaseCalendarRanges> = emptyList(),
-    onDayClick: ((LocalDate) -> Unit)? = null,
 ) {
     val rangeLayers = remember(ranges, page, config.displayOutsideDays) {
         ranges.mapNotNull { layer ->
@@ -70,9 +67,7 @@ internal fun BaseCalendarPageLayout(
             BaseCalendarWeekRow(
                 rowDates = rowDates,
                 currentRange = page.currentRange,
-                dateRange = dateRange,
                 config = config,
-                onDayClick = onDayClick,
                 dayContent = dayContent,
             )
         }
@@ -112,9 +107,7 @@ private fun BaseCalendarDaysOfWeek(
 private fun BaseCalendarWeekRow(
     rowDates: List<LocalDate>,
     currentRange: ClosedRange<LocalDate>,
-    dateRange: ClosedRange<LocalDate>,
     config: BaseCalendarConfig,
-    onDayClick: ((LocalDate) -> Unit)?,
     dayContent: BaseDayContent,
 ) {
     Row(
@@ -125,10 +118,8 @@ private fun BaseCalendarWeekRow(
             BaseCalendarDay(
                 date = date,
                 isInCurrentRange = date in currentRange,
-                isInDateRange = date in dateRange,
                 config = config,
                 modifier = Modifier.weight(1f),
-                onDayClick = onDayClick,
                 dayContent = dayContent,
             )
         }
@@ -139,26 +130,16 @@ private fun BaseCalendarWeekRow(
 private fun BaseCalendarDay(
     date: LocalDate,
     isInCurrentRange: Boolean,
-    isInDateRange: Boolean,
     config: BaseCalendarConfig,
-    onDayClick: ((LocalDate) -> Unit)?,
     dayContent: BaseDayContent,
     modifier: Modifier = Modifier,
 ) {
     key(date) {
         val isVisible = config.displayOutsideDays || isInCurrentRange
-        val clickModifier = if (isVisible && isInDateRange && onDayClick != null) {
-            Modifier.clickable {
-                onDayClick(date)
-            }
-        } else {
-            Modifier
-        }
         val cellModifier = modifier
             .clip(config.dayShape)
             .height(config.dayViewHeight)
             .fillMaxWidth()
-            .then(clickModifier)
 
         Box(
             modifier = cellModifier,

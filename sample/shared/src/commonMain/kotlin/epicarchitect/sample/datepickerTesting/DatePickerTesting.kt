@@ -13,15 +13,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
-import epicarchitect.calendar.base.compose.calendar.defaultBaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
 import epicarchitect.calendar.base.compose.datepicker.state.BaseDatePickerState
 import epicarchitect.calendar.base.compose.datepicker.state.rememberMultipleDatePickerState
 import epicarchitect.calendar.base.compose.datepicker.state.rememberRangeDatePickerState
 import epicarchitect.calendar.base.compose.datepicker.state.rememberSingleDatePickerState
-import epicarchitect.calendar.base.defaultBaseCalendarDateRange
 import epicarchitect.calendar.base.todayBySystem
 import epicarchitect.calendar.compose.material3.EpicCalendar
+import epicarchitect.calendar.compose.material3.EpicCalendarDefaults
 import epicarchitect.calendar.compose.material3.EpicSelectionDefaults
 import epicarchitect.sample.TestingLayout
 import epicarchitect.sample.basisTesting.MonthCalendarConfigControls
@@ -39,7 +38,7 @@ fun DatePickerTesting(
     var calendarConfig by remember(baseConfig) { mutableStateOf(baseConfig) }
     var pickerVariant by remember { mutableStateOf(DatePickerVariant.Single) }
     val today = remember { todayBySystem(TimeZoneContext.System.currentTimeZone()) }
-    val dateRange = remember(today) { defaultBaseCalendarDateRange(today) }
+    val dateRange = remember(today) { EpicCalendarDefaults.dateRange(today) }
     val singleState = rememberSingleDatePickerState(dateRange = dateRange)
     val multipleState = rememberMultipleDatePickerState(
         maxSize = 3,
@@ -91,7 +90,7 @@ private fun DatePickerTestingPreview() {
         ) {
             DatePickerTesting(
                 baseConfig = remember {
-                    defaultBaseCalendarConfig().copy(
+                    EpicCalendarDefaults.config(
                         contentPadding = PaddingValues(horizontal = 16.dp),
                     )
                 },

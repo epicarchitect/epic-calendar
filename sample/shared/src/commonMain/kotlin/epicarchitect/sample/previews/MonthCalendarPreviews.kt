@@ -23,7 +23,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import epicarchitect.calendar.base.compose.calendar.BaseCalendar
 import epicarchitect.calendar.base.compose.calendar.BaseDayCell
-import epicarchitect.calendar.base.compose.calendar.defaultBaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
 import epicarchitect.calendar.base.localized
 import epicarchitect.calendar.compose.material3.EpicCalendar
@@ -80,7 +79,7 @@ private fun EpicCalendarCustomPreview() {
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background,
         ) {
-            val config = defaultBaseCalendarConfig().copy(
+            val config = EpicCalendarDefaults.config().copy(
                 rowsSpacerHeight = 2.dp,
                 dayOfWeekShape = RoundedCornerShape(8.dp),
                 dayShape = CircleShape,
@@ -166,6 +165,7 @@ private fun BaseCalendarPreview() {
                         dateRange = previewDateRange,
                         initialFocusedDate = previewFocusedDate,
                     ),
+                    config = EpicCalendarDefaults.config(),
                     ranges = previewRangesProvider(MaterialTheme.colorScheme.secondaryContainer),
                 )
             }
@@ -186,7 +186,7 @@ private fun BaseCalendarVariableRowsPreview() {
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background,
         ) {
-            val config = defaultBaseCalendarConfig().copy(
+            val config = EpicCalendarDefaults.config().copy(
                 displayOutsideDays = false,
                 fixedSixWeekGrid = false,
                 dayShape = RoundedCornerShape(12.dp),

@@ -25,10 +25,9 @@ import androidx.compose.ui.unit.dp
 import epicarchitect.calendar.base.EpicCalendarMode
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarState
-import epicarchitect.calendar.base.compose.calendar.defaultBaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
-import epicarchitect.calendar.base.defaultBaseCalendarDateRange
 import epicarchitect.calendar.base.localized
+import epicarchitect.calendar.compose.material3.EpicCalendarDefaults
 import epicarchitect.sample.Button
 import epicarchitect.sample.SelectableOption
 import epicarchitect.sample.Switch
@@ -41,7 +40,7 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.yearMonth
 
 private val testShapes = listOf(
-    defaultBaseCalendarConfig().dayShape,
+    EpicCalendarDefaults.config().dayShape,
     CircleShape,
     CutCornerShape(8.dp),
 )
@@ -276,14 +275,14 @@ private fun MonthCalendarControlsPreview() {
         ) {
             val focusedDate = LocalDate(year = 2026, month = Month.DECEMBER, day = 20)
             val calendarState = rememberBaseCalendarState(
-                dateRange = defaultBaseCalendarDateRange(focusedDate),
+                dateRange = EpicCalendarDefaults.dateRange(focusedDate),
                 initialFocusedDate = focusedDate,
             )
             MonthCalendarStateControls(
                 state = calendarState,
             )
             MonthCalendarConfigControls(
-                config = remember { defaultBaseCalendarConfig() },
+                config = remember { EpicCalendarDefaults.config() },
                 onConfigChange = {},
                 calendarState = calendarState,
             )

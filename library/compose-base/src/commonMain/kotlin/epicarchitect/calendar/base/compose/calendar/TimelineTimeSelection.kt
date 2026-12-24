@@ -18,7 +18,7 @@ internal fun rememberTimelineSelectionSpans(
     timeSelection: BaseTimeSelectionState?,
     dates: List<LocalDate>,
     config: BaseTimelineConfig,
-): Map<LocalDate, MinuteSpan> {
+): Map<LocalDate, TimelineSelectionSpan> {
     val selection = timeSelection?.selection
     return remember(selection, dates, config.startMinute, config.endMinute) {
         if (selection == null) {
@@ -70,8 +70,8 @@ internal fun Modifier.timelineSelection(
                         endMinute = config.endMinute,
                     )
                     timeSelection.setSelection(
-                        start = dateTimeAt(date = position.date, minute = span.start),
-                        endExclusive = dateTimeAt(date = position.date, minute = span.end),
+                        start = dateTimeAt(date = position.date, minute = span.startMinute),
+                        endExclusive = dateTimeAt(date = position.date, minute = span.endMinute),
                     )
                 }
             },
@@ -92,8 +92,8 @@ internal fun Modifier.timelineSelection(
                     endMinute = config.endMinute,
                 )
                 timeSelection.setSelection(
-                    start = dateTimeAt(date = date, minute = span.start),
-                    endExclusive = dateTimeAt(date = date, minute = span.end),
+                    start = dateTimeAt(date = date, minute = span.startMinute),
+                    endExclusive = dateTimeAt(date = date, minute = span.endMinute),
                 )
             },
         )
@@ -111,20 +111,29 @@ internal fun resolveTimelineSelectionSpan(
     snapMinutes: Int,
     startMinute: Int,
     endMinute: Int,
-): MinuteSpan {
+): TimelineSelectionSpan {
     val maxStart = endMinute - snapMinutes
-    val start = minOf(anchorMinute, minute).coerceIn(startMinute, maxStart)
-    val end = maxOf(anchorMinute, minute)
+    val start = minOf(
+        a = anchorMinute,
+        b = minute,
+    ).coerceIn(
+        minimumValue = startMinute,
+        maximumValue = maxStart,
+    )
+    val end = maxOf(
+        a = anchorMinute,
+        b = minute,
+    )
         .coerceAtLeast(start + snapMinutes)
         .coerceAtMost(endMinute)
-    return MinuteSpan(start = start, end = end)
+    return TimelineSelectionSpan(startMinute = start, endMinute = end)
 }
 
 private fun BaseTimeSelection.clippedSpan(
     date: LocalDate,
     windowStartMinute: Int,
     windowEndMinute: Int,
-): MinuteSpan? {
+): TimelineSelectionSpan? {
     val dayStart = LocalDateTime(date = date, time = LocalTime(hour = 0, minute = 0))
     val dayEnd = LocalDateTime(
         date = date.plus(value = 1, unit = DateTimeUnit.DAY),
@@ -137,7 +146,7 @@ private fun BaseTimeSelection.clippedSpan(
     val startMinute = clippedStart.minuteOfDay(date).coerceAtLeast(windowStartMinute)
     val endMinute = clippedEnd.minuteOfDay(date).coerceAtMost(windowEndMinute)
     return if (endMinute > startMinute) {
-        MinuteSpan(start = startMinute, end = endMinute)
+        TimelineSelectionSpan(startMinute = startMinute, endMinute = endMinute)
     } else {
         null
     }

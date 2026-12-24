@@ -8,18 +8,24 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import epicarchitect.calendar.base.TimelineEventSegment
 import epicarchitect.calendar.base.compose.calendar.BaseTimelineConfig
+import epicarchitect.calendar.base.compose.calendar.TimelineSelectionSpan
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
@@ -27,6 +33,53 @@ import kotlinx.datetime.LocalTime
 object EpicTimelineDefaults {
 
     val currentTimeColor: Color = Color(0xFFFF5A5F)
+
+    @Suppress("LongParameterList")
+    @ReadOnlyComposable
+    @Composable
+    fun config(
+        hourHeight: Dp = 64.dp,
+        timeAxisWidth: Dp = 52.dp,
+        allDayEventHeight: Dp = 30.dp,
+        eventGap: Dp = 2.dp,
+        eventShape: Shape = RoundedCornerShape(8.dp),
+        allDayShape: Shape = RoundedCornerShape(7.dp),
+        gridLineColor: Color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+        startHour: Int = 0,
+        endHour: Int = 24,
+        showAllDayEvents: Boolean = true,
+    ): BaseTimelineConfig = BaseTimelineConfig(
+        hourHeight = hourHeight,
+        timeAxisWidth = timeAxisWidth,
+        allDayEventHeight = allDayEventHeight,
+        eventGap = eventGap,
+        eventShape = eventShape,
+        allDayShape = allDayShape,
+        gridLineColor = gridLineColor,
+        startHour = startHour,
+        endHour = endHour,
+        showAllDayEvents = showAllDayEvents,
+    )
+
+    @Composable
+    fun SelectionContent(
+        span: TimelineSelectionSpan,
+        config: BaseTimelineConfig,
+        modifier: Modifier = Modifier,
+        color: Color = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
+        shape: Shape = RectangleShape,
+    ) {
+        val top = config.hourHeight * ((span.startMinute - config.startMinute) / MinutesPerHour.toFloat())
+        val height = (config.hourHeight * ((span.endMinute - span.startMinute) / MinutesPerHour.toFloat()))
+            .coerceAtLeast(1.dp)
+        Box(
+            modifier = modifier
+                .fillMaxWidth()
+                .offset(y = top)
+                .height(height)
+                .background(color = color, shape = shape),
+        )
+    }
 
     @Composable
     fun CurrentTimeIndicator(

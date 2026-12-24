@@ -35,12 +35,11 @@ fun BaseCalendar(
     dayContent: BaseDayContent,
     dayOfWeekContent: BaseDayOfWeekContent,
     state: BaseCalendarState,
+    config: BaseCalendarConfig,
     modifier: Modifier = Modifier,
     userScrollEnabled: Boolean = true,
     zoom: BaseCalendarZoom? = null,
-    config: BaseCalendarConfig = remember { defaultBaseCalendarConfig() },
     ranges: BaseCalendarRangesProvider = { emptyList() },
-    onDayClick: ((LocalDate) -> Unit)? = null,
     timeline: BaseCalendarTimeline? = null,
     timelineDayOverlay: TimelineDayOverlayContent? = null,
 ) {
@@ -108,7 +107,6 @@ fun BaseCalendar(
                     dateRange = targetMapping.dateRange,
                     config = config,
                     ranges = pageRanges,
-                    onDayClick = onDayClick,
                     dayContent = dayContent,
                     dayOfWeekContent = dayOfWeekContent,
                     timeline = timeline,
@@ -127,7 +125,6 @@ private fun BaseCalendarPageContent(
     dateRange: ClosedRange<LocalDate>,
     config: BaseCalendarConfig,
     ranges: List<BaseCalendarRanges>,
-    onDayClick: ((LocalDate) -> Unit)?,
     dayContent: BaseDayContent,
     dayOfWeekContent: BaseDayOfWeekContent,
     timeline: BaseCalendarTimeline?,
@@ -144,13 +141,11 @@ private fun BaseCalendarPageContent(
             }
             BaseCalendarPageLayout(
                 page = page,
-                dateRange = dateRange,
                 config = config,
                 dayContent = dayContent,
                 dayOfWeekContent = dayOfWeekContent,
                 modifier = Modifier.weight(1f),
                 ranges = ranges,
-                onDayClick = onDayClick,
             )
         }
         if (timelineSection != null) {
