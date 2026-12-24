@@ -82,7 +82,7 @@ BaseCalendar(
     dayContent = { cell ->
         // BaseDayCell with date / isInCurrentRange
         Text(
-            modifier = Modifier.clickable { onClick(cell.date) },
+            modifier = Modifier.clickable { /* handle cell.date */ },
             text = cell.date.day.toString(),
         )
     },
@@ -135,8 +135,10 @@ The calendar has one paged state:
   `SingleDatePickerState`, `MultipleDatePickerState` and `RangeDatePickerState`.
 
 States expose snapshot-backed properties, so they react to changes; create the calendar state with
-`rememberBaseCalendarState` in previews or tests. `rememberBaseCalendarState` parameters describe initial values; later changes are
-made through state properties. `focusedDate` must be inside `dateRange`.
+`rememberBaseCalendarState` in previews or tests. `dateRange` follows the passed parameter (the
+focused date is coerced into it), while `initialFocusedDate`, `firstDayOfWeek` and `initialMode` are
+initial values; later changes are made through state properties. `focusedDate` must be inside
+`dateRange`.
 
 ```kotlin
 val state = rememberBaseCalendarState(
@@ -156,7 +158,7 @@ state.mode = EpicCalendarMode.Days(1)
 ```
 
 The timeline is shown only when the current mode has at most 7 days: `Days(1..7)` and `Weeks(1)`.
-In `Month` and `Weeks(2)` the timeline section is simply hidden. `Days` accepts 1..7 days in a row,
+In `Month` and `Weeks(2..6)` the timeline section is simply hidden. `Days` accepts 1..7 days in a row,
 `Weeks` accepts 1..6 weeks per page.
 
 `userScrollEnabled = false` disables user gestures but keeps the same state: programmatic changes of
@@ -164,7 +166,7 @@ In `Month` and `Weeks(2)` the timeline section is simply hidden. `Days` accepts 
 
 Mode changes animate with a zoom-style transition. The animation is opt-in: pass an explicit
 `BaseCalendarZoom` / `EpicCalendarZoom` config; when `zoom` is omitted (`null`), mode changes
-switch without animation. Material 3 `EpicCalendarDefaults.zoom()` provides the default ladder
+switch without animation. Material 3 `EpicCalendarDefaults.zoom(...)` provides the default ladder
 `Month`, `Weeks(2)`, `Weeks(1)`, `Days(3)`, `Days(1)` with default animation settings; base users
 can construct `BaseCalendarZoom` directly.
 
@@ -255,6 +257,7 @@ BaseCalendar(
     },
     dayOfWeekContent = { /* ... */ },
     state = state,
+    config = EpicCalendarDefaults.config(),
 )
 ```
 
@@ -274,6 +277,7 @@ BaseCalendar(
     dayContent = { /* ... */ },
     dayOfWeekContent = { /* ... */ },
     state = state,
+    config = EpicCalendarDefaults.config(),
     ranges = { dateRange ->
         listOf(
             BaseCalendarRanges(
@@ -340,7 +344,8 @@ BaseCalendar(
 In the base layer `config` and `initialScrollTime` are required, and selection is rendered through
 the `selectionContent` slot. Material 3 `rememberEpicCalendarTimeline` supplies defaults from
 `EpicTimelineDefaults.config()`, starts at `08:00`, and renders selection with
-`EpicTimelineDefaults.SelectionContent` (`selectionColor` / `selectionShape`).
+`EpicTimelineDefaults.SelectionContent`; pass `selectionColor` / `selectionShape` to control its
+appearance.
 
 The `events` lambda is invoked only for pages currently composed by the pager, so adjacent pages work
 as a natural prefetch window. The library does not make requests or keep a long-term cache. When a
@@ -360,7 +365,7 @@ Timeline behavior:
 - `timeline.scrollTime` reads the logical top time and moves the scroll when assigned; changing the visible hour window or row height keeps that time
 - each composed timeline page owns its vertical scroll state, so pages and zoom sides stay aligned by the logical time position
 - mode changes animate between day, three-day and week views when zoom is configured
-- the timeline section is hidden for `Month` and `Weeks(2)`
+- the timeline section is hidden for `Month` and `Weeks(2..6)`
 - dynamic data can be read inside slots; in Material 3 `EpicCalendar`, `now` is used for today highlighting and the current-time indicator, so ticking it does not recompose the base timeline event layout
 
 ### Frequent updates
@@ -389,7 +394,8 @@ use long-press drag on the timeline to select a range. The timeline computes per
 `TimelineSelectionSpan(startMinute, endMinute)` values and renders them through the
 `selectionContent` slot passed to `rememberBaseCalendarTimeline`, so the framework carries no
 selection colors or shapes. Material 3 `rememberEpicCalendarTimeline` supplies a default
-`EpicTimelineDefaults.SelectionContent` with `selectionColor` and `selectionShape` parameters.
+`EpicTimelineDefaults.SelectionContent` and exposes `selectionColor` / `selectionShape` parameters
+for it.
 `rememberBaseTimeSelectionState` saves the selection and `snapMinutes` across configuration changes;
 in the base layer `snapMinutes` is required, and a saved state with an invalid `snapMinutes` is
 rejected and recreated from the current parameters. `snapMinutes` must fit the visible timeline
@@ -400,10 +406,10 @@ timeline clips selection dates to the calendar `dateRange` when drawing.
 
 The `epic-calendar-compose-material3` module contains one ready-made `EpicCalendar` built on top of
 the base framework. Defaults live in `...Defaults` objects, like in Material 3 itself:
-`EpicCalendarDefaults` provides `config()`, `zoom()`, `dateRange()`, day and day-of-week content;
-`EpicTimelineDefaults` provides timeline `config()`, event/time labels, selection content and the
-current-time indicator. Default functions accept overridable parameters, and returned configs can
-also be customized with `copy(...)`:
+`EpicCalendarDefaults` provides `config(...)`, `zoom(...)`, `dateRange(today)`, `dayContent(...)`
+and day/day-of-week content; `EpicTimelineDefaults` provides timeline `config(...)`, event/time
+labels, selection content and the current-time indicator. Default functions accept overridable
+parameters, and returned configs can also be customized with `copy(...)`:
 
 ```kotlin
 // import epicarchitect.calendar.compose.material3.EpicCalendar
@@ -538,7 +544,7 @@ sorted, otherwise `IllegalArgumentException` is thrown and the selection stays u
 `dateRange` or `selectableDates` revalidates the current selection and drops dates that are no
 longer valid. `remember*DatePickerState` updates the state's `dateRange` when the `dateRange`
 parameter changes, so pass the same `dateRange` value to the picker and calendar states and both
-follow updates together; `state.dateRange` can also be updated directly. `initialSelectableDates`
+follow updates together; `pickerState.dateRange` can also be updated directly. `initialSelectableDates`
 remains an initial value: update `selectableDates` on the state to change selectability later.
 Restored `remember*DatePickerState` selections are filtered the same way instead of throwing.
 Changing the display does not reset selection. If a picker state is used without `dateRange`,
