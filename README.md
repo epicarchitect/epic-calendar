@@ -455,10 +455,11 @@ EpicCalendar(
 )
 ```
 
-`EpicCalendar(onDayClick = ...)` and `selection` clicks are wired through the default day content.
-When you pass your own `dayContent`, handle clicks there yourself; `EpicCalendarDefaults.DayContent`
-and `EpicSelectionDefaults.DayContent` accept an `onClick` parameter that makes the whole cell
-clickable (`Modifier.fillMaxSize().clickable`).
+`EpicCalendar` has no separate click callback. The default `dayContent` toggles `selection` when it
+is set; to add your own click, pass `EpicCalendarDefaults.dayContent(onClick = { date -> ... })` (and
+pass `selection` / `selectionColors` too when you use a picker), or build your own `dayContent`.
+`EpicCalendarDefaults.DayContent` and `EpicSelectionDefaults.DayContent` also accept `onClick` for
+per-cell content and make the whole cell clickable (`Modifier.fillMaxSize().clickable`).
 
 `now` is a Material 3 `EpicCalendar` parameter used for today highlighting and the timeline
 current-time indicator. When it is omitted, `rememberLocalDateTime()` updates at minute boundaries.
@@ -477,7 +478,7 @@ BaseCalendar(
         EpicCalendarDefaults.DayContent(
             cell = cell,
             isToday = cell.date == today,
-            onClick = { onDayClick(cell.date) },
+            onClick = { /* handle click */ },
         )
     },
     dayOfWeekContent = { dayOfWeek ->
@@ -576,11 +577,11 @@ clicking an already selected date still deselects it.
 
 ### Custom ranges and day clicks
 
-Custom highlights and day clicks are independent `EpicCalendar` parameters, so they work with or
-without a picker state. `onDayClick` is invoked by the default Material 3 day content; if you pass a
-custom `dayContent`, call it from `Modifier.clickable` inside the slot (and toggle `selection`
-yourself when needed). The `ranges` provider returns colored layers drawn in list order; a picker
-selection is appended after them:
+Custom highlights and day clicks are independent, so they work with or without a picker state.
+Clicks live in `dayContent`: use `EpicCalendarDefaults.dayContent(onClick = ...)` or a custom slot.
+When you pass a picker `selection`, pass it to `dayContent` too so selection rendering and toggling
+stay enabled. The `ranges` provider returns colored layers drawn in list order; a picker selection
+is appended after them:
 
 ```kotlin
 val rangeColor = MaterialTheme.colorScheme.primaryContainer
@@ -588,9 +589,11 @@ val holidayColor = MaterialTheme.colorScheme.tertiaryContainer
 
 EpicCalendar(
     state = state,
-    onDayClick = { date ->
-        // handle a day click
-    },
+    dayContent = EpicCalendarDefaults.dayContent(
+        onClick = { date ->
+            // handle a day click
+        },
+    ),
     ranges = { dateRange ->
         listOf(
             BaseCalendarRanges(
@@ -606,8 +609,8 @@ EpicCalendar(
 )
 ```
 
-When `selection` is set, a click on the default day content toggles the picker selection and then
-calls `onDayClick`.
+`EpicCalendarDefaults.dayContent(selection = pickerState, onClick = ...)` toggles the picker
+selection and then calls `onClick`.
 
 ### Global defaults
 
@@ -639,8 +642,9 @@ The public API is date-based and has one calendar component per layer:
 - `EpicCalendarPager`, `EpicDatePicker` and `EpicTimelinePager` were replaced by a single `EpicCalendar`
   with `userScrollEnabled`, `selection` and `timeline` features.
 - `EpicCalendarSelection` was removed: pass a `BaseDatePickerState` directly as `selection`,
-  customize picker colors with `selectionColors`, and pass custom highlights and clicks through
-  `ranges` and `onDayClick` (default day content wires the clicks).
+  customize picker colors with `selectionColors`, and pass custom highlights through `ranges`.
+  Clicks live in `dayContent`; use `EpicCalendarDefaults.dayContent(onClick = ...)` for the default
+  cells with a click handler.
 - `BaseCalendarPager` and `BaseTimelinePager` were replaced by `BaseCalendar` over the shared paged
   `BaseCalendarState`.
 - `BaseCalendarPagerState` was merged into `BaseCalendarState`; `BaseTimelineState` was replaced by

@@ -10,6 +10,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -24,7 +26,10 @@ import epicarchitect.calendar.base.BaseCalendarZoom
 import epicarchitect.calendar.base.EpicCalendarMode
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.BaseDayCell
+import epicarchitect.calendar.base.compose.calendar.BaseDayContent
+import epicarchitect.calendar.base.compose.datepicker.state.BaseDatePickerState
 import epicarchitect.calendar.base.localized
+import epicarchitect.calendar.base.rememberLocalDateTime
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -74,6 +79,46 @@ object EpicCalendarDefaults {
         value = DefaultDateRangeYears,
         unit = DateTimeUnit.YEAR,
     )
+
+    @Composable
+    fun dayContent(
+        selection: BaseDatePickerState? = null,
+        selectionColors: EpicSelectionColors = EpicSelectionDefaults.colors(),
+        today: LocalDate = rememberLocalDateTime().date,
+        dateRange: ClosedRange<LocalDate>? = null,
+        onClick: ((LocalDate) -> Unit)? = null,
+    ): BaseDayContent {
+        val currentOnClick = rememberUpdatedState(onClick)
+        val hasOnClick = onClick != null
+        return remember(selection, selectionColors, today, dateRange, hasOnClick) {
+            { cell ->
+                val inDateRange = dateRange == null || cell.date in dateRange
+                val cellOnClick: (() -> Unit)? = if (inDateRange && (selection != null || hasOnClick)) {
+                    {
+                        selection?.toggleDateSelection(cell.date)
+                        currentOnClick.value?.invoke(cell.date)
+                    }
+                } else {
+                    null
+                }
+                if (selection == null) {
+                    DayContent(
+                        cell = cell,
+                        isToday = cell.date == today,
+                        onClick = cellOnClick,
+                    )
+                } else {
+                    EpicSelectionDefaults.DayContent(
+                        cell = cell,
+                        state = selection,
+                        selectionColors = selectionColors,
+                        isToday = cell.date == today,
+                        onClick = cellOnClick,
+                    )
+                }
+            }
+        }
+    }
 
     @Composable
     fun DayContent(

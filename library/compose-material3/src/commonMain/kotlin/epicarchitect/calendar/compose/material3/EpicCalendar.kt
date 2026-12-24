@@ -50,13 +50,11 @@ fun EpicCalendar(
     selection: BaseDatePickerState? = null,
     selectionColors: EpicSelectionColors = EpicSelectionDefaults.colors(),
     ranges: BaseCalendarRangesProvider = { emptyList() },
-    onDayClick: ((LocalDate) -> Unit)? = null,
-    dayContent: BaseDayContent = defaultEpicDayContent(
-        state = state,
+    dayContent: BaseDayContent = EpicCalendarDefaults.dayContent(
         selection = selection,
         selectionColors = selectionColors,
         today = now.date,
-        onDayClick = onDayClick,
+        dateRange = state.dateRange,
     ),
     dayOfWeekContent: BaseDayOfWeekContent = remember {
         { dayOfWeek -> EpicCalendarDefaults.DayOfWeekContent(dayOfWeek) }
@@ -136,45 +134,6 @@ private fun rememberDefaultEpicCalendarState(now: LocalDateTime): BaseCalendarSt
         dateRange = remember(today) { EpicCalendarDefaults.dateRange(today) },
         initialFocusedDate = today,
     )
-}
-
-@Composable
-private fun defaultEpicDayContent(
-    state: BaseCalendarState,
-    selection: BaseDatePickerState?,
-    selectionColors: EpicSelectionColors,
-    today: LocalDate,
-    onDayClick: ((LocalDate) -> Unit)?,
-): BaseDayContent {
-    val currentOnDayClick by rememberUpdatedState(onDayClick)
-    val hasOnDayClick = onDayClick != null
-    return remember(state, selection, selectionColors, today, hasOnDayClick) {
-        { cell ->
-            val onClick: (() -> Unit)? = if (cell.date in state.dateRange && (selection != null || hasOnDayClick)) {
-                {
-                    selection?.toggleDateSelection(cell.date)
-                    currentOnDayClick?.invoke(cell.date)
-                }
-            } else {
-                null
-            }
-            if (selection == null) {
-                EpicCalendarDefaults.DayContent(
-                    cell = cell,
-                    isToday = cell.date == today,
-                    onClick = onClick,
-                )
-            } else {
-                EpicSelectionDefaults.DayContent(
-                    cell = cell,
-                    state = selection,
-                    selectionColors = selectionColors,
-                    isToday = cell.date == today,
-                    onClick = onClick,
-                )
-            }
-        }
-    }
 }
 
 @Composable
