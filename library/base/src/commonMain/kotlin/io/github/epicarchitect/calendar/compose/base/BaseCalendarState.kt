@@ -1,6 +1,5 @@
 package io.github.epicarchitect.calendar.compose.base
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
@@ -25,7 +24,6 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.TimeZoneContext
 
 @Stable
-@OptIn(ExperimentalFoundationApi::class)
 class BaseCalendarState internal constructor(
     dateRange: ClosedRange<LocalDate>,
     initialFocusedDate: LocalDate,
@@ -188,7 +186,6 @@ internal suspend fun runInterruptibleScroll(scroll: suspend () -> Unit): Boolean
     return true
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun rememberBaseCalendarState(
     dateRange: ClosedRange<LocalDate>,

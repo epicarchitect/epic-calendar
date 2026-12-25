@@ -1,6 +1,5 @@
 package io.github.epicarchitect.calendar.compose.base
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.pager.PagerState
@@ -18,7 +17,6 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-@OptIn(ExperimentalFoundationApi::class)
 class BaseCalendarStateTest {
 
     @Test
@@ -500,7 +498,6 @@ class BaseCalendarStateTest {
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 private class RecordingPagerState(
     currentPage: Int,
     override val pageCount: Int,

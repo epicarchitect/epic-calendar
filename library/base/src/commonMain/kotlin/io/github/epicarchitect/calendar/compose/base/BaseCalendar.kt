@@ -1,6 +1,5 @@
 package io.github.epicarchitect.calendar.compose.base
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,7 +22,6 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 
 @Suppress("LongParameterList")
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun BaseCalendar(
     dayContent: BaseDayContent,

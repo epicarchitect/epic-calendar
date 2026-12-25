@@ -1,5 +1,4 @@
 import org.gradle.api.provider.Provider
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 
 plugins {
     id("org.jetbrains.kotlin.multiplatform")
@@ -26,7 +25,6 @@ gradle.projectsEvaluated {
     }
 }
 
-@OptIn(ExperimentalWasmDsl::class)
 kotlin {
     js {
         browser()
