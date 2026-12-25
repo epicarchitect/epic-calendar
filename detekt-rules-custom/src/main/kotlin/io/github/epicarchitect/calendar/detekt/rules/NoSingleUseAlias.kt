@@ -32,18 +32,17 @@ class NoSingleUseAlias(config: Config) : Rule(
         )
     }
 
-    private fun KtProperty.renamedParameter(): String? {
-        val property = this
-        return takeIf { parent is KtBlockExpression && !isVar && !hasDelegate() && usageCount() == 1 }
-            ?.initializer
-            ?.takeIf { it.isReferenceChain() }
-            ?.rootName()
-            ?.takeIf { root ->
-                property.getParentOfType<KtNamedFunction>(strict = true)
-                    ?.valueParameters
-                    ?.any { it.name == root } == true
-            }
+    private fun KtProperty.renamedParameter(): String? = takeIf {
+        parent is KtBlockExpression && !isVar && !hasDelegate() && usageCount() == 1
     }
+        ?.initializer
+        ?.takeIf { it.isReferenceChain() }
+        ?.rootName()
+        ?.takeIf { root ->
+            getParentOfType<KtNamedFunction>(strict = true)
+                ?.valueParameters
+                ?.any { it.name == root } == true
+        }
 
     private fun KtExpression.isReferenceChain(): Boolean = when (this) {
         is KtNameReferenceExpression -> true

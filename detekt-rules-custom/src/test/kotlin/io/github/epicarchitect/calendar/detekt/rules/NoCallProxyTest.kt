@@ -188,21 +188,6 @@ class NoCallProxyTest {
     }
 
     @Test
-    fun `does not report type converter`() {
-        assertEquals(
-            0,
-            rule.lint(
-                """
-                class Converter {
-                    @ColumnTypeConverter
-                    fun toString(value: Uuid) = value.toString()
-                }
-                """.trimIndent(),
-            ).size,
-        )
-    }
-
-    @Test
     fun `does not report operator`() {
         assertEquals(
             0,

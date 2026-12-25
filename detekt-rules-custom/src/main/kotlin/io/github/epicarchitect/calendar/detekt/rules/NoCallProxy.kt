@@ -93,7 +93,6 @@ class NoCallProxy(config: Config) : Rule(
         private val ignoredAnnotations = setOf(
             "Composable",
             "Preview",
-            "ColumnTypeConverter",
         )
     }
 }
