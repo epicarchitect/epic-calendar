@@ -115,34 +115,6 @@ fun SelectableOption(
 }
 
 @Composable
-fun PrevNextButtons(
-    onPrev: suspend () -> Unit,
-    onNext: suspend () -> Unit,
-    text: String,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Button(
-            text = "prev",
-            onClick = onPrev,
-        )
-
-        Button(
-            text = "next",
-            onClick = onNext,
-        )
-
-        Text(
-            text = text,
-        )
-    }
-}
-
-@Composable
 fun TestingLayout(
     title: String,
     onBack: () -> Unit,
@@ -252,11 +224,24 @@ private fun UikitPreview() {
                 selected = true,
                 onClick = {},
             )
-            PrevNextButtons(
-                onPrev = {},
-                onNext = {},
-                text = "1 / 3",
-            )
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Button(
+                    onClick = {},
+                    text = "prev",
+                )
+
+                Button(
+                    onClick = {},
+                    text = "next",
+                )
+
+                Text(
+                    text = "1 / 3",
+                )
+            }
         }
     }
 }
