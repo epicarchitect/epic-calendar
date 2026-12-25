@@ -69,7 +69,7 @@ fun CalendarZoomSwitcher(
     }
 }
 
-private fun modeLabel(mode: CalendarMode): String = when (mode) {
+internal fun modeLabel(mode: CalendarMode): String = when (mode) {
     CalendarMode.Month -> "Month"
     is CalendarMode.Weeks -> if (mode.count == 1) "Week" else "${mode.count} weeks"
     is CalendarMode.Days -> if (mode.count == 1) "Day" else "${mode.count} days"

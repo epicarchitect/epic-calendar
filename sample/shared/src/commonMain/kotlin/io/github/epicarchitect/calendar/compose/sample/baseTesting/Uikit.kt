@@ -31,6 +31,7 @@ import io.github.epicarchitect.calendar.compose.material3.CalendarDefaults
 import io.github.epicarchitect.calendar.compose.sample.Button
 import io.github.epicarchitect.calendar.compose.sample.SelectableOption
 import io.github.epicarchitect.calendar.compose.sample.Switch
+import io.github.epicarchitect.calendar.compose.sample.modeLabel
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -264,12 +265,6 @@ private val CalendarModeOptions = listOf(
     CalendarMode.Days(3),
     CalendarMode.Days(1),
 )
-
-private fun modeLabel(mode: CalendarMode): String = when (mode) {
-    CalendarMode.Month -> "Month"
-    is CalendarMode.Weeks -> if (mode.count == 1) "Week" else "${mode.count} weeks"
-    is CalendarMode.Days -> if (mode.count == 1) "Day" else "${mode.count} days"
-}
 
 @Preview
 @Composable
