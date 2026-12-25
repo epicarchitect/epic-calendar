@@ -1,4 +1,3 @@
-import org.gradle.api.provider.Provider
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
@@ -18,15 +17,7 @@ extensions.configure<KotlinMultiplatformExtension> {
     iosArm64()
     iosSimulatorArm64()
 
-    js {
-        browser()
-        binaries.executable()
-    }
-
-    wasmJs {
-        browser()
-        binaries.executable()
-    }
+    configureWebTargets(this)
 }
 
 // Браузерные тесты JS/Wasm требуют локальный Chrome через CHROME_BIN.
@@ -34,25 +25,4 @@ tasks.matching { it.name == "jsBrowserTest" || it.name == "wasmJsBrowserTest" }.
     enabled = false
 }
 
-// В check входят только jvmTest, detekt и lint. Остальные тестовые задачи исключаются
-// из зависимостей вместе с их компиляцией и линковкой (disabled-задача их зависимости
-// всё равно запускает). iOS-тесты вручную — ./gradlew :module:iosSimulatorArm64Test.
-// allTests исключается тоже: его отчёт агрегирует результаты остальных тестовых задач.
-gradle.projectsEvaluated {
-    tasks.named("check") {
-        setDependsOn(
-            dependsOn.filterNot { dependency ->
-                val name = when (dependency) {
-                    is Task -> dependency.name
-                    is Provider<*> -> (dependency.orNull as? Task)?.name
-                    is String -> dependency
-                    else -> null
-                }
-                name == "allTests" ||
-                    name == "iosSimulatorArm64Test" ||
-                    name == "jsBrowserTest" ||
-                    name == "wasmJsBrowserTest"
-            },
-        )
-    }
-}
+excludeTestsFromCheck(project, "allTests", "iosSimulatorArm64Test", "jsBrowserTest", "wasmJsBrowserTest")
