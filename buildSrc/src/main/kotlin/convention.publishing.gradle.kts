@@ -43,8 +43,6 @@ extensions.configure<PublishingExtension>("publishing") {
         }
         artifactId = artifactBase + targetSuffix
         artifact(javadocJar)
-        groupId = "io.github.epicarchitect"
-        version = Constants.libraryVersion
 
         pom {
             name.set(artifactBase)
