@@ -1,12 +1,7 @@
 package io.github.epicarchitect.calendar.compose.base
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.absolutePadding
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -15,11 +10,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLayoutDirection
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import kotlinx.datetime.LocalDate
 
 @Suppress("LongParameterList")
 @Composable
@@ -30,8 +23,11 @@ fun BaseCalendar(
     config: BaseCalendarConfig,
     modifier: Modifier = Modifier,
     backgroundContent: BaseCalendarBackgroundContent? = null,
-    timeline: BaseCalendarTimeline? = null,
-    timelineDayOverlay: TimelineDayOverlayContent? = null,
+    pageContent: @Composable (BaseCalendarPageScope) -> Unit = { page ->
+        BaseCalendarPageContent(
+            page = page,
+        )
+    },
 ) {
     val mapping = state.mapping
     val pagerState = state.pagerState
@@ -93,67 +89,21 @@ fun BaseCalendar(
                         fixedSixWeekGrid = config.fixedSixWeekGrid,
                     )
                 }
-                BaseCalendarPageContent(
+                val pageScope = BaseCalendarPageScope(
                     page = page,
-                    mode = targetMapping.mode,
+                    dates = remember(page) { page.rows.flatten() },
+                    currentRange = page.currentRange,
                     dateRange = targetMapping.dateRange,
+                    mode = targetMapping.mode,
                     config = config,
-                    backgroundContent = backgroundContent,
                     dayContent = dayContent,
                     dayOfWeekContent = dayOfWeekContent,
-                    timeline = timeline,
-                    timelineDayOverlay = timelineDayOverlay,
+                    backgroundContent = backgroundContent,
                 )
+                Box(modifier = Modifier.fillMaxSize()) {
+                    pageContent(pageScope)
+                }
             }
-        }
-    }
-}
-
-@Suppress("LongParameterList")
-@Composable
-private fun BaseCalendarPageContent(
-    page: CalendarPage,
-    mode: CalendarMode,
-    dateRange: ClosedRange<LocalDate>,
-    config: BaseCalendarConfig,
-    backgroundContent: BaseCalendarBackgroundContent?,
-    dayContent: BaseDayContent,
-    dayOfWeekContent: BaseDayOfWeekContent,
-    timeline: BaseCalendarTimeline?,
-    timelineDayOverlay: TimelineDayOverlayContent?,
-) {
-    val timelineSection = timeline?.takeIf { mode.supportsTimeline }
-    val layoutDirection = LocalLayoutDirection.current
-    val pageDates = remember(page) { page.rows.flatten() }
-
-    Column(modifier = Modifier.fillMaxSize()) {
-        Row(modifier = Modifier.fillMaxWidth()) {
-            timelineSection?.let { sectionTimeline ->
-                Spacer(modifier = Modifier.width(sectionTimeline.config.timeAxisWidth))
-            }
-            BaseCalendarPageLayout(
-                page = page,
-                config = config,
-                dayContent = dayContent,
-                dayOfWeekContent = dayOfWeekContent,
-                modifier = Modifier.weight(1f),
-                backgroundContent = backgroundContent,
-            )
-        }
-        if (timelineSection != null) {
-            BaseTimelinePageLayout(
-                timeline = timelineSection,
-                dates = pageDates,
-                dateRange = dateRange,
-                dayOverlay = timelineDayOverlay,
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-                    .absolutePadding(
-                        left = config.contentPadding.calculateLeftPadding(layoutDirection),
-                        right = config.contentPadding.calculateRightPadding(layoutDirection),
-                    ),
-            )
         }
     }
 }

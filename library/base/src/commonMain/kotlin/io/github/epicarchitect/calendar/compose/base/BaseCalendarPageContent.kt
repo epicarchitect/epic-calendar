@@ -19,27 +19,24 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import kotlinx.datetime.LocalDate
 
 @Composable
-internal fun BaseCalendarPageLayout(
-    page: CalendarPage,
-    config: BaseCalendarConfig,
-    dayContent: BaseDayContent,
-    dayOfWeekContent: BaseDayOfWeekContent,
+fun BaseCalendarPageContent(
+    page: BaseCalendarPageScope,
     modifier: Modifier = Modifier,
-    backgroundContent: BaseCalendarBackgroundContent? = null,
 ) {
-    BoxWithConstraints(modifier = modifier) {
+    val config = page.config
+    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val layoutDirection = LocalLayoutDirection.current
         val density = LocalDensity.current
-        val geometry = remember(page, config, constraints.maxWidth, density, layoutDirection) {
+        val geometry = remember(page.page, config, constraints.maxWidth, density, layoutDirection) {
             createBaseCalendarPageGeometry(
-                page = page,
+                page = page.page,
                 config = config,
                 widthPx = constraints.maxWidth,
                 density = density,
                 layoutDirection = layoutDirection,
             )
         }
-        backgroundContent?.invoke(this, geometry)
+        page.backgroundContent?.invoke(this, geometry)
 
         Column(
             modifier = Modifier
@@ -49,18 +46,18 @@ internal fun BaseCalendarPageLayout(
         ) {
             if (config.displayDaysOfWeek) {
                 BaseCalendarDaysOfWeek(
-                    columnDates = page.rows.first(),
+                    columnDates = page.page.rows.first(),
                     config = config,
-                    dayOfWeekContent = dayOfWeekContent,
+                    dayOfWeekContent = page.dayOfWeekContent,
                 )
             }
 
-            page.rows.forEach { rowDates ->
+            page.page.rows.forEach { rowDates ->
                 BaseCalendarWeekRow(
                     rowDates = rowDates,
-                    currentRange = page.currentRange,
+                    currentRange = page.page.currentRange,
                     config = config,
-                    dayContent = dayContent,
+                    dayContent = page.dayContent,
                 )
             }
         }

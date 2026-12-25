@@ -3,9 +3,11 @@ package io.github.epicarchitect.calendar.compose.base
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,9 +27,48 @@ import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlin.math.roundToInt
+
+@Composable
+fun BaseTimelinePage(
+    timeline: BaseCalendarTimeline,
+    page: BaseCalendarPageScope,
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(0.dp),
+    dayOverlay: TimelineDayOverlayContent? = null,
+) {
+    val timelineSupported = page.mode.supportsTimeline
+    val layoutDirection = LocalLayoutDirection.current
+    Column(modifier = modifier.fillMaxSize()) {
+        Row(modifier = Modifier.fillMaxWidth()) {
+            if (timelineSupported) {
+                Spacer(modifier = Modifier.width(timeline.config.timeAxisWidth))
+            }
+            BaseCalendarPageContent(
+                page = page,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        if (timelineSupported) {
+            BaseTimelinePageLayout(
+                timeline = timeline,
+                dates = page.dates,
+                dateRange = page.dateRange,
+                dayOverlay = dayOverlay,
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .absolutePadding(
+                        left = contentPadding.calculateLeftPadding(layoutDirection),
+                        right = contentPadding.calculateRightPadding(layoutDirection),
+                    ),
+            )
+        }
+    }
+}
 
 @Composable
 internal fun BaseTimelinePageLayout(

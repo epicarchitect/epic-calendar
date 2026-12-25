@@ -18,7 +18,8 @@ This library is super experimental!
 - `BaseCalendarConfig.userScrollEnabled` to turn any calendar into a static page without changing its state
 - Optional date selection layer with single / multiple / range selection modes, combinable with
   custom range layers and composable day content
-- Timeline section under the date grid, shown automatically when the current mode has at most 7 days
+- Timeline section under the date grid via `BaseTimelinePage`, shown automatically when the current mode has at most 7 days
+- `BaseCalendar.pageContent` slot receiving page data, with `BaseCalendarPageContent` that can be placed anywhere or replaced with custom page layout
 - Data slots receive the page date range or page geometry: events and ranges are provided per composed page and never stored by the library
 - Custom day content for badges and arbitrary cell content
 - Timeline time selection with snapping and long-press drag
@@ -373,10 +374,17 @@ BaseCalendar(
 
 ### Timeline setup
 
-Timeline is part of `compose-calendar-base`. It shares the same paged `BaseCalendarState` and is rendered as a
-section under the date grid whenever `state.mode` supports it. Events are provided per page date
-range, so the app decides how to load, cache or preload them. Recurrence, external calendars and
-time-zone conversion stay outside the library.
+Timeline is part of `compose-calendar-base`. It shares the same paged `BaseCalendarState` and is
+placed under the date grid through the `BaseCalendar.pageContent` slot with the ready-made
+`BaseTimelinePage`; Material 3 `Calendar` does this internally whenever `state.mode` supports it.
+`pageContent` receives a `BaseCalendarPageScope` (`dates`, `currentRange`, `dateRange`, `mode`,
+`config`, content slots), and the default slot calls `BaseCalendarPageContent(page)`. To customize
+the page, pass your own `pageContent` and place `BaseCalendarPageContent(page)` wherever you need,
+adding other content around it. Material 3 `Calendar` exposes the same `pageContent` slot; its
+default calls `CalendarDefaults.PageContent(page, timeline, ...)`, which renders `BaseTimelinePage`
+with the timeline and current-time indicator or `BaseCalendarPageContent` without a timeline.
+Events are provided per page date range, so the app decides how to load, cache or preload them.
+Recurrence, external calendars and time-zone conversion stay outside the library.
 
 `TimelineEvent` contains only time geometry. Each `TimelineEventItem` adds a key and a composable
 content slot, and is rendered with the segment the layout engine calculates:
@@ -411,7 +419,13 @@ BaseCalendar(
     dayOfWeekContent = { /* ... */ },
     state = state,
     config = calendarConfig,
-    timeline = timeline,
+    pageContent = { page ->
+        BaseTimelinePage(
+            timeline = timeline,
+            page = page,
+            contentPadding = calendarConfig.contentPadding,
+        )
+    },
 )
 ```
 
@@ -520,7 +534,7 @@ Timeline behavior:
   `{ scope -> scope.timedContent() }` to show only the timed grid. `BaseTimelineConfig` contains only
   timed-grid parameters: all-day lane height and shape are parameters of
   `TimelineDefaults.AllDayLaneContent`
-- the base calendar and timeline do not know the current date or time; pass `timelineDayOverlay` to `BaseCalendar` if you need an app-drawn current-time line; Material 3 `Calendar` renders its own current-time indicator from its `now`
+- the base calendar and timeline do not know the current date or time; pass `dayOverlay` to `BaseTimelinePage` if you need an app-drawn current-time line; Material 3 `Calendar` renders its own current-time indicator from its `now`
 - time selection is drawn by the `selectionContent` slot passed to `rememberBaseCalendarTimeline`, behind timed events; `TimelineDefaults.SelectionContent` is the Material 3 default
 - `initialScrollTime` sets the vertical time position when the timeline is created; later changes to it do not move the scroll
 - `timeline.scrollTime` reads the logical top time and moves the scroll when assigned; changing the visible hour window or row height keeps that time
@@ -536,7 +550,7 @@ Fast-changing data is read inside the slots that render it, so ticking state doe
 - badges: read the ticking state inside `dayContent`;
 - ranges: read them inside the `ranges` provider lambda (Material 3) or the `backgroundContent` slot (base);
 - events: read it inside the `events` provider lambda;
-- current time: pass `now` to Material 3 `Calendar` (or omit it to use `rememberLocalDateTime()`), or provide your own `timelineDayOverlay` slot in the base layer.
+- current time: pass `now` to Material 3 `Calendar` (or omit it to use `rememberLocalDateTime()`), or provide your own `dayOverlay` to `BaseTimelinePage` in the base layer.
 
 `BaseCalendar` never reads the clock. In Material 3 `Calendar`, `now` drives today highlighting and the timeline current-time indicator; read other ticking state inside the slot lambda instead of at the screen level to avoid unnecessary recompositions.
 
@@ -627,11 +641,15 @@ Calendar(
 )
 ```
 
-`Calendar` has no separate click callback. The default `dayContent` toggles `selection` when it
-is set; to add your own click, pass `CalendarDefaults.dayContent(onClick = { date -> ... })` (and
-pass `selection` / `selectionColors` too when you use a picker), or build your own `dayContent`.
-`CalendarDefaults.DayContent` and `SelectionDefaults.DayContent` also accept `onClick` for
-per-cell content and make the whole cell clickable (`Modifier.fillMaxSize().clickable`).
+`Calendar` has no separate click callback. The default `dayContent` calls
+`CalendarDefaults.DayContent` per cell with `selection = selection` and toggles the picker when it
+is set. To add your own click, pass a `dayContent` that calls
+`CalendarDefaults.DayContent(cell = cell, selection = selection, onClick = { date -> ... })`, or
+build custom day content. `CalendarDefaults.DayContent` accepts optional `selection`, `today`,
+`dateRange` and `onClick`; it toggles the picker when `selection` is set and then calls `onClick`.
+Use `selection = null` when no picker is used. `SelectionDefaults.DayContent` is the lower-level
+selection renderer with a per-cell `onClick`; both cell renderers make the whole cell clickable with
+`Modifier.fillMaxSize().clickable`.
 
 `now` is a Material 3 `Calendar` parameter used for today highlighting and the timeline
 current-time indicator. When it is omitted, `rememberLocalDateTime()` updates at minute boundaries.
@@ -649,7 +667,7 @@ BaseCalendar(
     dayContent = { cell ->
         CalendarDefaults.DayContent(
             cell = cell,
-            isToday = cell.date == today,
+            today = today,
             onClick = { /* handle click */ },
         )
     },
@@ -750,9 +768,9 @@ clicking an already selected date still deselects it.
 ### Custom ranges and day clicks
 
 Custom highlights and day clicks are independent, so they work with or without a picker state.
-Clicks live in `dayContent`: use `CalendarDefaults.dayContent(onClick = ...)` or a custom slot.
-When you pass a picker `selection`, pass it to `dayContent` too so selection rendering and toggling
-stay enabled. The `ranges` provider returns `CalendarRanges` layers drawn in list order; a picker
+Clicks live in `dayContent`: call `CalendarDefaults.DayContent(...)` inside it or use a custom slot.
+When you pass a picker `selection`, pass it and `selectionColors` to `DayContent` too so selection
+rendering and toggling stay enabled. The `ranges` provider returns `CalendarRanges` layers drawn in list order; a picker
 selection is appended after them:
 
 ```kotlin
@@ -761,11 +779,15 @@ val holidayColor = MaterialTheme.colorScheme.tertiaryContainer
 
 Calendar(
     state = state,
-    dayContent = CalendarDefaults.dayContent(
-        onClick = { date ->
-            // handle a day click
-        },
-    ),
+    dayContent = { cell ->
+        CalendarDefaults.DayContent(
+            cell = cell,
+            selection = null,
+            onClick = { date ->
+                // handle a day click
+            },
+        )
+    },
     ranges = { dateRange ->
         listOf(
             CalendarRanges(
@@ -781,7 +803,7 @@ Calendar(
 )
 ```
 
-`CalendarDefaults.dayContent(selection = pickerState, onClick = ...)` toggles the picker
+`CalendarDefaults.DayContent(selection = pickerState, onClick = ...)` toggles the picker
 selection and then calls `onClick`.
 
 ### Global defaults
@@ -826,8 +848,8 @@ The public API is date-based and has one calendar component per layer:
   with `userScrollEnabled`, `selection` and `timeline` features.
 - `EpicCalendarSelection` was removed: pass a `BaseDatePickerState` directly as `selection`,
   customize picker colors with `selectionColors`, and pass custom highlights through `ranges`.
-  Clicks live in `dayContent`; use `CalendarDefaults.dayContent(onClick = ...)` for the default
-  cells with a click handler.
+  Clicks live in `dayContent`; use `CalendarDefaults.DayContent(selection = ..., onClick = ...)`
+  for the default cells with a click handler.
 - `BaseCalendarPager` and `BaseTimelinePager` were replaced by `BaseCalendar` over the shared paged
   `BaseCalendarState`.
 - `BaseCalendarPagerState` was merged into `BaseCalendarState`; `BaseTimelineState` was replaced by

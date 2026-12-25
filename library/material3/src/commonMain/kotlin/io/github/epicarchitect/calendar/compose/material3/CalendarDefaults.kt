@@ -40,17 +40,22 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.epicarchitect.calendar.compose.base.BaseCalendarConfig
+import io.github.epicarchitect.calendar.compose.base.BaseCalendarPageContent
 import io.github.epicarchitect.calendar.compose.base.BaseCalendarPageGeometry
+import io.github.epicarchitect.calendar.compose.base.BaseCalendarPageScope
+import io.github.epicarchitect.calendar.compose.base.BaseCalendarTimeline
 import io.github.epicarchitect.calendar.compose.base.BaseCalendarZoom
 import io.github.epicarchitect.calendar.compose.base.BaseDatePickerState
 import io.github.epicarchitect.calendar.compose.base.BaseDayCell
-import io.github.epicarchitect.calendar.compose.base.BaseDayContent
+import io.github.epicarchitect.calendar.compose.base.BaseTimelinePage
 import io.github.epicarchitect.calendar.compose.base.CalendarMode
+import io.github.epicarchitect.calendar.compose.base.TimelineDayOverlayContent
 import io.github.epicarchitect.calendar.compose.base.localized
 import io.github.epicarchitect.calendar.compose.base.rememberLocalDateTime
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 
@@ -108,43 +113,49 @@ object CalendarDefaults {
     )
 
     @Composable
-    fun dayContent(
-        selection: BaseDatePickerState? = null,
-        selectionColors: SelectionColors = SelectionDefaults.colors(),
-        today: LocalDate = rememberLocalDateTime().date,
-        dateRange: ClosedRange<LocalDate>? = null,
-        onClick: ((LocalDate) -> Unit)? = null,
-    ): BaseDayContent {
-        val currentOnClick = rememberUpdatedState(onClick)
-        val hasOnClick = onClick != null
-        return remember(selection, selectionColors, today, dateRange, hasOnClick) {
-            { cell ->
-                val inDateRange = dateRange == null || cell.date in dateRange
-                val cellOnClick: (() -> Unit)? = if (inDateRange && (selection != null || hasOnClick)) {
-                    {
-                        selection?.toggleDateSelection(cell.date)
-                        currentOnClick.value?.invoke(cell.date)
-                    }
-                } else {
-                    null
-                }
-                if (selection == null) {
-                    DayContent(
-                        cell = cell,
-                        isToday = cell.date == today,
-                        onClick = cellOnClick,
-                    )
-                } else {
-                    SelectionDefaults.DayContent(
-                        cell = cell,
-                        state = selection,
-                        selectionColors = selectionColors,
-                        isToday = cell.date == today,
-                        onClick = cellOnClick,
+    fun PageContent(
+        page: BaseCalendarPageScope,
+        timeline: BaseCalendarTimeline?,
+        contentPadding: PaddingValues,
+        now: LocalDateTime,
+        showCurrentTime: Boolean,
+        currentTimeColor: Color,
+        currentTimeThickness: Dp,
+    ) {
+        if (timeline == null) {
+            BaseCalendarPageContent(
+                page = page,
+            )
+            return
+        }
+        val timelineConfig = timeline.config
+        val timelineOverlay: TimelineDayOverlayContent? = remember(
+            now,
+            timelineConfig,
+            showCurrentTime,
+            currentTimeColor,
+            currentTimeThickness,
+        ) {
+            if (!showCurrentTime) {
+                null
+            } else {
+                { date ->
+                    TimelineDefaults.CurrentTimeIndicator(
+                        date = date,
+                        now = now,
+                        config = timelineConfig,
+                        color = currentTimeColor,
+                        thickness = currentTimeThickness,
                     )
                 }
             }
         }
+        BaseTimelinePage(
+            timeline = timeline,
+            page = page,
+            contentPadding = contentPadding,
+            dayOverlay = timelineOverlay,
+        )
     }
 
     @Composable
@@ -206,40 +217,69 @@ object CalendarDefaults {
         )
     }
 
+    @Suppress("LongParameterList")
     @Composable
     fun DayContent(
         cell: BaseDayCell,
         modifier: Modifier = Modifier,
+        selection: BaseDatePickerState? = null,
+        selectionColors: SelectionColors = SelectionDefaults.colors(),
+        today: LocalDate = rememberLocalDateTime().date,
+        dateRange: ClosedRange<LocalDate>? = null,
+        onClick: ((LocalDate) -> Unit)? = null,
         textStyle: TextStyle = MaterialTheme.typography.bodyMedium,
         contentColor: Color = MaterialTheme.colorScheme.onSurface,
         outsideDaysAlpha: Float = 0.5f,
-        isToday: Boolean = false,
         todayContentColor: Color = MaterialTheme.colorScheme.primary,
-        onClick: (() -> Unit)? = null,
     ) {
+        val currentOnClick = rememberUpdatedState(onClick)
+        val inDateRange = dateRange == null || cell.date in dateRange
+        val cellOnClick: (() -> Unit)? = if (inDateRange && (selection != null || onClick != null)) {
+            {
+                selection?.toggleDateSelection(cell.date)
+                currentOnClick.value?.invoke(cell.date)
+            }
+        } else {
+            null
+        }
+        val isToday = cell.date == today
+        if (selection != null) {
+            SelectionDefaults.DayContent(
+                cell = cell,
+                state = selection,
+                modifier = modifier,
+                selectionColors = selectionColors,
+                textStyle = textStyle,
+                contentColor = contentColor,
+                todayContentColor = todayContentColor,
+                isToday = isToday,
+                onClick = cellOnClick,
+            )
+            return
+        }
         val alpha = if (cell.isInCurrentRange) 1.0f else outsideDaysAlpha
         val color = if (isToday) todayContentColor else contentColor
-        if (onClick == null) {
+        if (cellOnClick == null) {
             Text(
                 modifier = modifier.alpha(alpha),
                 text = cell.date.day.toString(),
                 style = textStyle,
                 color = color,
             )
-        } else {
-            Box(
-                modifier = modifier
-                    .fillMaxSize()
-                    .clickable(onClick = onClick),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    modifier = Modifier.alpha(alpha),
-                    text = cell.date.day.toString(),
-                    style = textStyle,
-                    color = color,
-                )
-            }
+            return
+        }
+        Box(
+            modifier = modifier
+                .fillMaxSize()
+                .clickable(onClick = cellOnClick),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                modifier = Modifier.alpha(alpha),
+                text = cell.date.day.toString(),
+                style = textStyle,
+                color = color,
+            )
         }
     }
 

@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import io.github.epicarchitect.calendar.compose.base.BaseCalendar
 import io.github.epicarchitect.calendar.compose.base.BaseCalendarBackgroundContent
 import io.github.epicarchitect.calendar.compose.base.BaseCalendarConfig
+import io.github.epicarchitect.calendar.compose.base.BaseCalendarPageScope
 import io.github.epicarchitect.calendar.compose.base.BaseCalendarState
 import io.github.epicarchitect.calendar.compose.base.BaseCalendarTimeline
 import io.github.epicarchitect.calendar.compose.base.BaseDatePickerState
@@ -25,7 +26,6 @@ import io.github.epicarchitect.calendar.compose.base.BaseTimeSelectionState
 import io.github.epicarchitect.calendar.compose.base.BaseTimelineConfig
 import io.github.epicarchitect.calendar.compose.base.TimeSelectionContent
 import io.github.epicarchitect.calendar.compose.base.TimelineBackgroundContent
-import io.github.epicarchitect.calendar.compose.base.TimelineDayOverlayContent
 import io.github.epicarchitect.calendar.compose.base.TimelineEventItem
 import io.github.epicarchitect.calendar.compose.base.TimelineEventsProvider
 import io.github.epicarchitect.calendar.compose.base.TimelineLayoutContent
@@ -48,12 +48,22 @@ fun Calendar(
     selection: BaseDatePickerState? = null,
     selectionColors: SelectionColors = SelectionDefaults.colors(),
     ranges: CalendarRangesProvider = { emptyList() },
-    dayContent: BaseDayContent = CalendarDefaults.dayContent(
-        selection = selection,
-        selectionColors = selectionColors,
-        today = now.date,
-        dateRange = state.dateRange,
-    ),
+    dayContent: BaseDayContent = remember(
+        selection,
+        selectionColors,
+        now.date,
+        state.dateRange,
+    ) {
+        { cell ->
+            CalendarDefaults.DayContent(
+                cell = cell,
+                selection = selection,
+                selectionColors = selectionColors,
+                today = now.date,
+                dateRange = state.dateRange,
+            )
+        }
+    },
     dayOfWeekContent: BaseDayOfWeekContent = remember {
         { dayOfWeek -> CalendarDefaults.DayOfWeekContent(dayOfWeek) }
     },
@@ -61,6 +71,17 @@ fun Calendar(
     showCurrentTime: Boolean = true,
     currentTimeColor: Color = TimelineDefaults.currentTimeColor(),
     currentTimeThickness: Dp = 1.dp,
+    pageContent: @Composable (BaseCalendarPageScope) -> Unit = { page ->
+        CalendarDefaults.PageContent(
+            page = page,
+            timeline = timeline,
+            contentPadding = config.contentPadding,
+            now = now,
+            showCurrentTime = showCurrentTime,
+            currentTimeColor = currentTimeColor,
+            currentTimeThickness = currentTimeThickness,
+        )
+    },
 ) {
     val currentRanges = rememberUpdatedState(ranges)
     val currentSelection = rememberUpdatedState(selection)
@@ -88,14 +109,6 @@ fun Calendar(
             )
         }
     }
-    val timelineOverlay = rememberTimelineOverlay(
-        timeline = timeline,
-        now = now,
-        showCurrentTime = showCurrentTime,
-        currentTimeColor = currentTimeColor,
-        currentTimeThickness = currentTimeThickness,
-    )
-
     BaseCalendar(
         dayContent = dayContent,
         dayOfWeekContent = dayOfWeekContent,
@@ -103,36 +116,8 @@ fun Calendar(
         modifier = modifier,
         config = config,
         backgroundContent = backgroundContent,
-        timeline = timeline,
-        timelineDayOverlay = timelineOverlay,
+        pageContent = pageContent,
     )
-}
-
-@Composable
-private fun rememberTimelineOverlay(
-    timeline: BaseCalendarTimeline?,
-    now: LocalDateTime,
-    showCurrentTime: Boolean,
-    currentTimeColor: Color,
-    currentTimeThickness: Dp,
-): TimelineDayOverlayContent? {
-    val timelineConfig = timeline?.config
-    return remember(now, timelineConfig, showCurrentTime, currentTimeColor, currentTimeThickness) {
-        if (!showCurrentTime || timelineConfig == null) {
-            null
-        } else {
-            val overlay: TimelineDayOverlayContent = { date ->
-                TimelineDefaults.CurrentTimeIndicator(
-                    date = date,
-                    now = now,
-                    config = timelineConfig,
-                    color = currentTimeColor,
-                    thickness = currentTimeThickness,
-                )
-            }
-            overlay
-        }
-    }
 }
 
 @Composable
