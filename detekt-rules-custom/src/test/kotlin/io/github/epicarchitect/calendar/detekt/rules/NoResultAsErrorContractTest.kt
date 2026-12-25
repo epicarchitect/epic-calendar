@@ -57,6 +57,18 @@ class NoResultAsErrorContractTest {
     }
 
     @Test
+    fun `reports nullable bare result return type`() {
+        assertEquals(
+            1,
+            rule.lint(
+                """
+                fun load(): Result? = null
+                """.trimIndent(),
+            ).size,
+        )
+    }
+
+    @Test
     fun `reports nullable result property`() {
         assertEquals(
             1,

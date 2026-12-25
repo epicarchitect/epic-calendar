@@ -42,7 +42,7 @@ class NoResultAsErrorContract(config: Config) : Rule(
     }
 
     private fun KtTypeReference.isResultType(): Boolean {
-        val text = text.removePrefix("kotlin.").replace(oldValue = " ", newValue = "")
+        val text = text.removePrefix("kotlin.").replace(oldValue = " ", newValue = "").removeSuffix("?")
         return text == "Result" || text.startsWith("Result<") || text.startsWith("Result.")
     }
 
