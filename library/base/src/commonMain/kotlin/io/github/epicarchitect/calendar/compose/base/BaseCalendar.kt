@@ -29,14 +29,21 @@ fun BaseCalendar(
         )
     },
 ) {
-    val mapping = state.mapping
+    val dateRange = state.dateRange
+    val mode = state.mode
+    val firstDayOfWeek = state.firstDayOfWeek
     val pagerState = state.pagerState
     val userScrollEnabled = config.userScrollEnabled
-    val contentTarget = remember(mapping, pagerState) {
-        mapping to pagerState
+    val binding = remember(dateRange, mode, firstDayOfWeek, pagerState) {
+        CalendarPageBinding(
+            pagerState = pagerState,
+            dateRange = dateRange,
+            mode = mode,
+            firstDayOfWeek = firstDayOfWeek,
+        )
     }
 
-    LaunchedEffect(state, mapping, pagerState, userScrollEnabled) {
+    LaunchedEffect(state, binding, userScrollEnabled) {
         var appliedFocusedDate = state.focusedDate
         coroutineScope {
             launch {
@@ -45,19 +52,17 @@ fun BaseCalendar(
                         targetDate = focusedDate,
                         animate = userScrollEnabled,
                         restoreFocusedDate = appliedFocusedDate,
-                        mapping = mapping,
-                        pagerState = pagerState,
+                        binding = binding,
                     )
                     appliedFocusedDate = if (completed) focusedDate else state.focusedDate
                 }
             }
             launch {
-                snapshotFlow { pagerState.settledPage }.collect { settledPage ->
+                snapshotFlow { binding.pagerState.settledPage }.collect { settledPage ->
                     if (state.focusedDate == appliedFocusedDate) {
                         state.syncFocusedDate(
                             settledPage = settledPage,
-                            mapping = mapping,
-                            pagerState = pagerState,
+                            binding = binding,
                         )
                     }
                 }
@@ -66,25 +71,26 @@ fun BaseCalendar(
     }
 
     ModeZoomTransition(
-        target = contentTarget,
-        modeOf = { target -> target.first.mode },
+        target = binding,
+        modeOf = { target -> target.mode },
         zoom = config.zoom,
-    ) { targetState ->
-        val (targetMapping, targetPagerState) = targetState
-        key(targetPagerState) {
+    ) { targetBinding ->
+        key(targetBinding.pagerState) {
             HorizontalPager(
                 modifier = modifier,
-                state = targetPagerState,
+                state = targetBinding.pagerState,
                 userScrollEnabled = userScrollEnabled,
                 verticalAlignment = Alignment.Top,
-                key = { pageIndex -> targetMapping.pageKey(pageIndex) },
             ) { pageIndex ->
                 val page = remember(
                     pageIndex,
-                    targetMapping,
+                    targetBinding,
                     config.fixedSixWeekGrid,
                 ) {
-                    targetMapping.pageAt(
+                    calculateCalendarPage(
+                        dateRange = targetBinding.dateRange,
+                        mode = targetBinding.mode,
+                        firstDayOfWeek = targetBinding.firstDayOfWeek,
                         index = pageIndex,
                         fixedSixWeekGrid = config.fixedSixWeekGrid,
                     )
@@ -93,8 +99,8 @@ fun BaseCalendar(
                     page = page,
                     dates = remember(page) { page.rows.flatten() },
                     currentRange = page.currentRange,
-                    dateRange = targetMapping.dateRange,
-                    mode = targetMapping.mode,
+                    dateRange = targetBinding.dateRange,
+                    mode = targetBinding.mode,
                     config = config,
                     dayContent = dayContent,
                     dayOfWeekContent = dayOfWeekContent,

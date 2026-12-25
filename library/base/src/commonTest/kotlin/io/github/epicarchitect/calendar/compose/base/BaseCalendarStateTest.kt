@@ -99,7 +99,7 @@ class BaseCalendarStateTest {
     }
 
     @Test
-    fun stateKeepsModeMappingAndDateRangeConsistent() {
+    fun stateKeepsModeAndDateRangeConsistent() {
         val dateRange = LocalDate(2024, 1, 1)..LocalDate(2024, 12, 31)
         val state = calendarState(
             dateRange = dateRange,
@@ -107,39 +107,28 @@ class BaseCalendarStateTest {
             firstDayOfWeek = DayOfWeek.MONDAY,
             initialMode = CalendarMode.Month,
         )
-        val reference = state
 
         state.mode = CalendarMode.Weeks(2)
         state.firstDayOfWeek = DayOfWeek.SUNDAY
 
-        assertEquals(CalendarMode.Weeks(2), reference.mode)
-        assertEquals(CalendarMode.Weeks(2), reference.mapping.mode)
-        assertEquals(DayOfWeek.SUNDAY, reference.firstDayOfWeek)
-        assertEquals(DayOfWeek.SUNDAY, reference.mapping.firstDayOfWeek)
+        assertEquals(CalendarMode.Weeks(2), state.mode)
+        assertEquals(DayOfWeek.SUNDAY, state.firstDayOfWeek)
 
         val narrowedRange = LocalDate(2024, 2, 1)..LocalDate(2024, 3, 31)
         state.updateDateRange(narrowedRange)
 
-        assertEquals(narrowedRange, reference.dateRange)
-        assertEquals(narrowedRange, reference.mapping.dateRange)
-        assertEquals(LocalDate(2024, 2, 10), reference.focusedDate)
+        assertEquals(narrowedRange, state.dateRange)
+        assertEquals(LocalDate(2024, 2, 10), state.focusedDate)
 
         val shiftedRange = LocalDate(2024, 3, 10)..LocalDate(2024, 3, 31)
         state.updateDateRange(shiftedRange)
 
-        assertEquals(shiftedRange, reference.dateRange)
-        assertEquals(LocalDate(2024, 3, 10), reference.focusedDate)
+        assertEquals(shiftedRange, state.dateRange)
+        assertEquals(LocalDate(2024, 3, 10), state.focusedDate)
     }
 
     @Test
     fun constructorRejectsReversedDateRange() {
-        assertFailsWith<IllegalArgumentException> {
-            CalendarPageMapping(
-                dateRange = LocalDate(2024, 2, 10)..LocalDate(2024, 2, 1),
-                mode = CalendarMode.Month,
-                firstDayOfWeek = DayOfWeek.MONDAY,
-            )
-        }
         assertFailsWith<IllegalArgumentException> {
             BaseCalendarState(
                 dateRange = LocalDate(2024, 2, 10)..LocalDate(2024, 2, 1),
@@ -151,17 +140,17 @@ class BaseCalendarStateTest {
     }
 
     @Test
-    fun constructorUsesMonthMappingAndExposesHelpers() {
+    fun constructorUsesMonthPagesAndExposesCurrentRange() {
         val dateRange = LocalDate(2024, 1, 1)..LocalDate(2024, 3, 31)
         val state = calendarState(
             dateRange = dateRange,
             focusedDate = LocalDate(2024, 2, 15),
             firstDayOfWeek = DayOfWeek.MONDAY,
             initialMode = CalendarMode.Month,
-            pagerStateFactory = { mapping ->
+            pagerStateFactory = { pageCount ->
                 PagerState(
                     currentPage = 1,
-                    pageCount = { mapping.pageCount },
+                    pageCount = { pageCount },
                 )
             },
         )
@@ -170,7 +159,10 @@ class BaseCalendarStateTest {
         assertEquals(LocalDate(2024, 2, 1), state.currentRange.start)
         assertEquals(LocalDate(2024, 2, 29), state.currentRange.endInclusive)
 
-        val variablePage = state.mapping.pageAt(
+        val variablePage = calculateCalendarPage(
+            dateRange = state.dateRange,
+            mode = state.mode,
+            firstDayOfWeek = state.firstDayOfWeek,
             index = 2,
             fixedSixWeekGrid = false,
         )
@@ -178,7 +170,10 @@ class BaseCalendarStateTest {
         assertEquals(LocalDate(2024, 3, 31), variablePage.currentRange.endInclusive)
         assertEquals(5, variablePage.rows.size)
 
-        val fixedPage = state.mapping.pageAt(
+        val fixedPage = calculateCalendarPage(
+            dateRange = state.dateRange,
+            mode = state.mode,
+            firstDayOfWeek = state.firstDayOfWeek,
             index = 2,
             fixedSixWeekGrid = true,
         )
@@ -200,7 +195,10 @@ class BaseCalendarStateTest {
         assertEquals(LocalDate(2024, 2, 7), state.currentRange.start)
         assertEquals(LocalDate(2024, 2, 11), state.currentRange.endInclusive)
 
-        val secondPage = state.mapping.pageAt(
+        val secondPage = calculateCalendarPage(
+            dateRange = state.dateRange,
+            mode = state.mode,
+            firstDayOfWeek = state.firstDayOfWeek,
             index = 1,
             fixedSixWeekGrid = false,
         )
@@ -209,7 +207,7 @@ class BaseCalendarStateTest {
     }
 
     @Test
-    fun syncFocusedDateMovesFocusUsingMapping() {
+    fun syncFocusedDateMovesFocusToSettledPage() {
         val dateRange = LocalDate(2024, 1, 1)..LocalDate(2024, 12, 31)
         val state = calendarState(
             dateRange = dateRange,
@@ -224,44 +222,94 @@ class BaseCalendarStateTest {
     }
 
     @Test
-    fun syncFocusedDateIgnoresSettledPageFromStaleMapping() {
+    fun syncFocusedDatePreservesDayOffsetInWeeksMode() {
+        val state = calendarState(
+            dateRange = LocalDate(2024, 2, 5)..LocalDate(2024, 2, 18),
+            focusedDate = LocalDate(2024, 2, 8),
+            firstDayOfWeek = DayOfWeek.MONDAY,
+            initialMode = CalendarMode.Weeks(1),
+        )
+
+        state.syncFocusedDate(settledPage = 1)
+
+        assertEquals(LocalDate(2024, 2, 15), state.focusedDate)
+    }
+
+    @Test
+    fun syncFocusedDatePreservesRawMonthOffsetForPartialDateRange() {
+        val state = calendarState(
+            dateRange = LocalDate(2024, 2, 15)..LocalDate(2024, 4, 10),
+            focusedDate = LocalDate(2024, 2, 20),
+            firstDayOfWeek = DayOfWeek.MONDAY,
+            initialMode = CalendarMode.Month,
+        )
+
+        state.syncFocusedDate(settledPage = 1)
+
+        assertEquals(LocalDate(2024, 3, 20), state.focusedDate)
+    }
+
+    @Test
+    fun syncFocusedDateClampsToTargetPageRange() {
+        val state = calendarState(
+            dateRange = LocalDate(2024, 1, 1)..LocalDate(2024, 12, 31),
+            focusedDate = LocalDate(2024, 1, 31),
+            firstDayOfWeek = DayOfWeek.MONDAY,
+            initialMode = CalendarMode.Month,
+        )
+
+        state.syncFocusedDate(settledPage = 1)
+
+        assertEquals(LocalDate(2024, 2, 29), state.focusedDate)
+    }
+
+    @Test
+    fun syncFocusedDateIgnoresSettledPageFromStaleBinding() {
         val state = calendarState(
             dateRange = LocalDate(2024, 1, 1)..LocalDate(2024, 12, 31),
             focusedDate = LocalDate(2024, 2, 10),
             firstDayOfWeek = DayOfWeek.MONDAY,
             initialMode = CalendarMode.Month,
         )
-        val staleMapping = state.mapping
-        val stalePagerState = state.pagerState
+        val staleBinding = CalendarPageBinding(
+            pagerState = state.pagerState,
+            dateRange = state.dateRange,
+            mode = state.mode,
+            firstDayOfWeek = state.firstDayOfWeek,
+        )
 
         state.mode = CalendarMode.Days(1)
         state.syncFocusedDate(
             settledPage = 0,
-            mapping = staleMapping,
-            pagerState = stalePagerState,
+            binding = staleBinding,
         )
 
         assertEquals(LocalDate(2024, 2, 10), state.focusedDate)
     }
 
     @Test
-    fun syncPageToFocusedDateIgnoresStaleMapping() {
+    fun syncPageToFocusedDateIgnoresStaleBinding() {
         val state = calendarState(
             dateRange = LocalDate(2024, 1, 1)..LocalDate(2024, 12, 31),
             focusedDate = LocalDate(2024, 2, 10),
             firstDayOfWeek = DayOfWeek.MONDAY,
             initialMode = CalendarMode.Month,
-            pagerStateFactory = { mapping ->
+            pagerStateFactory = { pageCount ->
                 RecordingPagerState(
                     currentPage = 0,
-                    pageCount = mapping.pageCount,
+                    pageCount = pageCount,
                     scrolling = false,
                     failScroll = false,
                 )
             },
         )
-        val staleMapping = state.mapping
         val stalePagerState = state.pagerState as RecordingPagerState
+        val staleBinding = CalendarPageBinding(
+            pagerState = stalePagerState,
+            dateRange = state.dateRange,
+            mode = state.mode,
+            firstDayOfWeek = state.firstDayOfWeek,
+        )
 
         state.mode = CalendarMode.Days(1)
         val completed = runSuspend {
@@ -269,8 +317,7 @@ class BaseCalendarStateTest {
                 targetDate = LocalDate(2024, 2, 10),
                 animate = true,
                 restoreFocusedDate = LocalDate(2024, 2, 10),
-                mapping = staleMapping,
-                pagerState = stalePagerState,
+                binding = staleBinding,
             )
         }
 
@@ -286,10 +333,10 @@ class BaseCalendarStateTest {
             focusedDate = LocalDate(2024, 1, 10),
             firstDayOfWeek = DayOfWeek.MONDAY,
             initialMode = CalendarMode.Month,
-            pagerStateFactory = { mapping ->
+            pagerStateFactory = { pageCount ->
                 RecordingPagerState(
                     currentPage = 0,
-                    pageCount = mapping.pageCount,
+                    pageCount = pageCount,
                     scrolling = false,
                     failScroll = false,
                 )
@@ -315,10 +362,10 @@ class BaseCalendarStateTest {
             focusedDate = LocalDate(2024, 1, 10),
             firstDayOfWeek = DayOfWeek.MONDAY,
             initialMode = CalendarMode.Month,
-            pagerStateFactory = { mapping ->
+            pagerStateFactory = { pageCount ->
                 RecordingPagerState(
                     currentPage = 0,
-                    pageCount = mapping.pageCount,
+                    pageCount = pageCount,
                     scrolling = true,
                     failScroll = false,
                 )
@@ -345,10 +392,10 @@ class BaseCalendarStateTest {
             focusedDate = LocalDate(2024, 1, 10),
             firstDayOfWeek = DayOfWeek.MONDAY,
             initialMode = CalendarMode.Month,
-            pagerStateFactory = { mapping ->
+            pagerStateFactory = { pageCount ->
                 RecordingPagerState(
                     currentPage = 0,
-                    pageCount = mapping.pageCount,
+                    pageCount = pageCount,
                     scrolling = true,
                     failScroll = true,
                 )
@@ -475,8 +522,8 @@ class BaseCalendarStateTest {
         focusedDate = focusedDate,
         firstDayOfWeek = firstDayOfWeek,
         initialMode = initialMode,
-        pagerStateFactory = { mapping ->
-            PagerState(pageCount = { mapping.pageCount })
+        pagerStateFactory = { pageCount ->
+            PagerState(pageCount = { pageCount })
         },
     )
 
@@ -485,7 +532,7 @@ class BaseCalendarStateTest {
         focusedDate: LocalDate,
         firstDayOfWeek: DayOfWeek,
         initialMode: CalendarMode,
-        pagerStateFactory: (CalendarPageMapping) -> PagerState,
+        pagerStateFactory: (Int) -> PagerState,
     ): BaseCalendarState {
         val state = BaseCalendarState(
             dateRange = dateRange,
@@ -493,7 +540,9 @@ class BaseCalendarStateTest {
             initialFirstDayOfWeek = firstDayOfWeek,
             initialMode = initialMode,
         )
-        state.pagerState = pagerStateFactory(state.mapping)
+        state.pagerState = pagerStateFactory(
+            pageCount(state.mode, state.dateRange, state.firstDayOfWeek),
+        )
         return state
     }
 }

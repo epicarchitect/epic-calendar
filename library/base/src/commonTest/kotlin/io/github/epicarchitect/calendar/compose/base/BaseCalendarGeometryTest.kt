@@ -85,9 +85,10 @@ class BaseCalendarGeometryTest {
     )
 
     private fun monthPage(): CalendarPage = calculateCalendarPage(
-        pageDate = LocalDate(2024, 2, 15),
+        dateRange = LocalDate(2024, 2, 1)..LocalDate(2024, 2, 29),
         mode = CalendarMode.Month,
         firstDayOfWeek = DayOfWeek.MONDAY,
+        index = 0,
         fixedSixWeekGrid = true,
     )
 

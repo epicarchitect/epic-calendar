@@ -9,51 +9,73 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.yearMonth
 
 internal fun calculateCalendarPage(
-    pageDate: LocalDate,
+    dateRange: ClosedRange<LocalDate>,
     mode: CalendarMode,
     firstDayOfWeek: DayOfWeek,
+    index: Int,
     fixedSixWeekGrid: Boolean,
-): CalendarPage = when (mode) {
-    CalendarMode.Month -> monthPage(
-        pageDate = pageDate,
-        mode = CalendarMode.Month,
-        firstDayOfWeek = firstDayOfWeek,
-        fixedSixWeekGrid = fixedSixWeekGrid,
-    )
-
-    is CalendarMode.Weeks -> weeksPage(
-        pageDate = pageDate,
+): CalendarPage {
+    val pageDate = pageStart(
         mode = mode,
+        index = index,
+        dateRange = dateRange,
         firstDayOfWeek = firstDayOfWeek,
     )
+    val page = when (mode) {
+        CalendarMode.Month -> monthPage(
+            pageDate = pageDate,
+            mode = CalendarMode.Month,
+            firstDayOfWeek = firstDayOfWeek,
+            fixedSixWeekGrid = fixedSixWeekGrid,
+        )
 
-    is CalendarMode.Days -> daysPage(
-        pageDate = pageDate,
-        mode = mode,
-        firstDayOfWeek = firstDayOfWeek,
+        is CalendarMode.Weeks -> weeksPage(
+            pageDate = pageDate,
+            mode = mode,
+        )
+
+        is CalendarMode.Days -> daysPage(
+            pageDate = pageDate,
+            mode = mode,
+        )
+    }
+    return CalendarPage(
+        currentRange = clipToDateRange(range = page.currentRange, dateRange = dateRange),
+        rows = page.rows,
     )
 }
 
 internal fun calculateCalendarPageRange(
-    pageDate: LocalDate,
+    dateRange: ClosedRange<LocalDate>,
     mode: CalendarMode,
     firstDayOfWeek: DayOfWeek,
+    index: Int,
+): ClosedRange<LocalDate> = clipToDateRange(
+    range = rawPageRange(
+        pageDate = pageStart(
+            mode = mode,
+            index = index,
+            dateRange = dateRange,
+            firstDayOfWeek = firstDayOfWeek,
+        ),
+        mode = mode,
+    ),
+    dateRange = dateRange,
+)
+
+private fun rawPageRange(
+    pageDate: LocalDate,
+    mode: CalendarMode,
 ): ClosedRange<LocalDate> = when (mode) {
     CalendarMode.Month -> {
         val month = pageDate.yearMonth
         month.onDay(1)..month.onDay(month.numberOfDays)
     }
 
-    is CalendarMode.Weeks -> {
-        val firstDate = pageDate.minus(
-            value = pageDate.dayOfWeek.index(firstDayOfWeek),
-            unit = DateTimeUnit.DAY,
-        )
-        firstDate..firstDate.plus(
-            value = mode.count * CalendarConstants.DayOfWeekAmount - 1,
-            unit = DateTimeUnit.DAY,
-        )
-    }
+    is CalendarMode.Weeks -> pageDate..pageDate.plus(
+        value = mode.count * CalendarConstants.DayOfWeekAmount - 1,
+        unit = DateTimeUnit.DAY,
+    )
 
     is CalendarMode.Days -> pageDate..pageDate.plus(
         value = mode.count - 1,
@@ -61,16 +83,26 @@ internal fun calculateCalendarPageRange(
     )
 }
 
+private fun clipToDateRange(
+    range: ClosedRange<LocalDate>,
+    dateRange: ClosedRange<LocalDate>,
+): ClosedRange<LocalDate> = maxOf(
+    a = range.start,
+    b = dateRange.start,
+)..minOf(
+    a = range.endInclusive,
+    b = dateRange.endInclusive,
+)
+
 private fun monthPage(
     pageDate: LocalDate,
     mode: CalendarMode.Month,
     firstDayOfWeek: DayOfWeek,
     fixedSixWeekGrid: Boolean,
 ): CalendarPage {
-    val currentRange = calculateCalendarPageRange(
+    val currentRange = rawPageRange(
         pageDate = pageDate,
         mode = mode,
-        firstDayOfWeek = firstDayOfWeek,
     )
     val monthFirstDate = currentRange.start
     val leadingDays = monthFirstDate.dayOfWeek.index(firstDayOfWeek)
@@ -97,12 +129,10 @@ private fun monthPage(
 private fun weeksPage(
     pageDate: LocalDate,
     mode: CalendarMode.Weeks,
-    firstDayOfWeek: DayOfWeek,
 ): CalendarPage {
-    val currentRange = calculateCalendarPageRange(
+    val currentRange = rawPageRange(
         pageDate = pageDate,
         mode = mode,
-        firstDayOfWeek = firstDayOfWeek,
     )
     val cellCount = mode.count * CalendarConstants.DayOfWeekAmount
 
@@ -117,12 +147,10 @@ private fun weeksPage(
 private fun daysPage(
     pageDate: LocalDate,
     mode: CalendarMode.Days,
-    firstDayOfWeek: DayOfWeek,
 ): CalendarPage {
-    val currentRange = calculateCalendarPageRange(
+    val currentRange = rawPageRange(
         pageDate = pageDate,
         mode = mode,
-        firstDayOfWeek = firstDayOfWeek,
     )
 
     return page(

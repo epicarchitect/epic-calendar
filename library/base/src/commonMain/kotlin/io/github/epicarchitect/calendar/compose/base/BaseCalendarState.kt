@@ -18,10 +18,13 @@ import androidx.compose.ui.text.intl.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.daysUntil
+import kotlinx.datetime.plus
 
 @Stable
 class BaseCalendarState internal constructor(
@@ -54,32 +57,15 @@ class BaseCalendarState internal constructor(
 
     var mode: CalendarMode by mutableStateOf(initialMode)
 
-    private var cachedMapping: CalendarPageMapping? = null
-
-    internal val mapping: CalendarPageMapping
-        get() {
-            val currentDateRange = dateRange
-            val currentMode = mode
-            val currentFirstDayOfWeek = firstDayOfWeek
-            val cached = cachedMapping
-            if (cached != null) {
-                val sameConfiguration =
-                    cached.dateRange == currentDateRange &&
-                        cached.mode == currentMode &&
-                        cached.firstDayOfWeek == currentFirstDayOfWeek
-                if (sameConfiguration) return cached
-            }
-            return CalendarPageMapping(
-                dateRange = currentDateRange,
-                mode = currentMode,
-                firstDayOfWeek = currentFirstDayOfWeek,
-            ).also { cachedMapping = it }
-        }
-
     internal lateinit var pagerState: PagerState
 
     private val currentRangeState = derivedStateOf {
-        mapping.currentRangeAt(index = pagerState.currentPage)
+        calculateCalendarPageRange(
+            dateRange = dateRange,
+            mode = mode,
+            firstDayOfWeek = firstDayOfWeek,
+            index = pagerState.currentPage,
+        )
     }
 
     val currentRange: ClosedRange<LocalDate> get() = currentRangeState.value
@@ -95,7 +81,12 @@ class BaseCalendarState internal constructor(
     }
 
     suspend fun scrollToDate(date: LocalDate): Boolean {
-        val targetIndex = mapping.indexOf(date) ?: return false
+        val targetIndex = pageIndexOf(
+            mode = mode,
+            date = date,
+            dateRange = dateRange,
+            firstDayOfWeek = firstDayOfWeek,
+        ) ?: return false
 
         val completed = runInterruptibleScroll {
             pagerState.animateScrollToPage(targetIndex)
@@ -108,13 +99,20 @@ class BaseCalendarState internal constructor(
 
     suspend fun scrollPages(amount: Int): Boolean {
         val targetIndex = pagerState.currentPage + amount
-        if (targetIndex !in 0 until mapping.pageCount) return false
+        val pageCount = pageCount(
+            mode = mode,
+            dateRange = dateRange,
+            firstDayOfWeek = firstDayOfWeek,
+        )
+        if (targetIndex !in 0 until pageCount) {
+            return false
+        }
 
         val completed = runInterruptibleScroll {
             pagerState.animateScrollToPage(targetIndex)
         }
         if (completed) {
-            syncFocusedDate(targetIndex)
+            syncFocusedDate(settledPage = targetIndex)
         }
         return completed
     }
@@ -123,14 +121,20 @@ class BaseCalendarState internal constructor(
         targetDate: LocalDate,
         animate: Boolean,
         restoreFocusedDate: LocalDate,
-        mapping: CalendarPageMapping = this.mapping,
-        pagerState: PagerState = this.pagerState,
+        binding: CalendarPageBinding = currentBinding(),
     ): Boolean {
-        if (!isCurrentPageBinding(mapping = mapping, pagerState = pagerState)) return false
-        val targetIndex = requireNotNull(mapping.indexOf(targetDate)) {
+        if (!isCurrentBinding(binding)) return false
+        val targetIndex = requireNotNull(
+            pageIndexOf(
+                mode = binding.mode,
+                date = targetDate,
+                dateRange = binding.dateRange,
+                firstDayOfWeek = binding.firstDayOfWeek,
+            ),
+        ) {
             "focusedDate must be in dateRange"
         }
-        val pager = pagerState
+        val pager = binding.pagerState
         val atTarget = pager.currentPage == targetIndex && pager.currentPageOffsetFraction == 0f
         var completed = true
         if (!atTarget || pager.isScrollInProgress) {
@@ -150,29 +154,94 @@ class BaseCalendarState internal constructor(
 
     internal fun syncFocusedDate(
         settledPage: Int,
-        mapping: CalendarPageMapping = this.mapping,
-        pagerState: PagerState = this.pagerState,
+        binding: CalendarPageBinding = currentBinding(),
     ) {
-        if (!isCurrentPageBinding(mapping = mapping, pagerState = pagerState)) return
-        if (settledPage in 0 until mapping.pageCount) {
-            val focusedPageIndex = requireNotNull(mapping.indexOf(focusedDate)) {
+        if (!isCurrentBinding(binding)) return
+        val dateRange = binding.dateRange
+        val mode = binding.mode
+        val firstDayOfWeek = binding.firstDayOfWeek
+        val pageCount = pageCount(
+            mode = mode,
+            dateRange = dateRange,
+            firstDayOfWeek = firstDayOfWeek,
+        )
+        if (settledPage in 0 until pageCount) {
+            val focusedPageIndex = requireNotNull(
+                pageIndexOf(
+                    mode = mode,
+                    date = focusedDate,
+                    dateRange = dateRange,
+                    firstDayOfWeek = firstDayOfWeek,
+                ),
+            ) {
                 "focusedDate must be in dateRange"
             }
             if (focusedPageIndex != settledPage) {
-                focusedDate = mapping.focusedDateForPageMove(
+                focusedDate = focusedDateForPageMove(
                     focusedDate = focusedDate,
                     fromPageIndex = focusedPageIndex,
                     toPageIndex = settledPage,
+                    dateRange = dateRange,
+                    mode = mode,
+                    firstDayOfWeek = firstDayOfWeek,
                 )
             }
         }
     }
 
-    private fun isCurrentPageBinding(
-        mapping: CalendarPageMapping,
-        pagerState: PagerState,
-    ): Boolean = mapping === this.mapping && pagerState === this.pagerState
+    private fun focusedDateForPageMove(
+        focusedDate: LocalDate,
+        fromPageIndex: Int,
+        toPageIndex: Int,
+        dateRange: ClosedRange<LocalDate>,
+        mode: CalendarMode,
+        firstDayOfWeek: DayOfWeek,
+    ): LocalDate {
+        val fromPageStart = pageStart(
+            mode = mode,
+            index = fromPageIndex,
+            dateRange = dateRange,
+            firstDayOfWeek = firstDayOfWeek,
+        )
+        val toPageStart = pageStart(
+            mode = mode,
+            index = toPageIndex,
+            dateRange = dateRange,
+            firstDayOfWeek = firstDayOfWeek,
+        )
+        val targetDate = toPageStart.plus(
+            value = fromPageStart.daysUntil(focusedDate),
+            unit = DateTimeUnit.DAY,
+        )
+        return targetDate.coerceIn(
+            calculateCalendarPageRange(
+                dateRange = dateRange,
+                mode = mode,
+                firstDayOfWeek = firstDayOfWeek,
+                index = toPageIndex,
+            ),
+        )
+    }
+
+    private fun currentBinding(): CalendarPageBinding = CalendarPageBinding(
+        pagerState = pagerState,
+        dateRange = dateRange,
+        mode = mode,
+        firstDayOfWeek = firstDayOfWeek,
+    )
+
+    private fun isCurrentBinding(binding: CalendarPageBinding): Boolean = binding.pagerState === pagerState &&
+        binding.dateRange == dateRange &&
+        binding.mode == mode &&
+        binding.firstDayOfWeek == firstDayOfWeek
 }
+
+internal data class CalendarPageBinding(
+    val pagerState: PagerState,
+    val dateRange: ClosedRange<LocalDate>,
+    val mode: CalendarMode,
+    val firstDayOfWeek: DayOfWeek,
+)
 
 internal suspend fun runInterruptibleScroll(scroll: suspend () -> Unit): Boolean {
     try {
@@ -215,15 +284,30 @@ fun rememberBaseCalendarState(
     }
     state.updateDateRange(dateRange)
 
-    val mapping = state.mapping
-    val initialPage = requireNotNull(mapping.indexOf(state.focusedDate)) {
+    val currentDateRange = state.dateRange
+    val currentMode = state.mode
+    val currentFirstDayOfWeek = state.firstDayOfWeek
+    val initialPage = requireNotNull(
+        pageIndexOf(
+            mode = currentMode,
+            date = state.focusedDate,
+            dateRange = currentDateRange,
+            firstDayOfWeek = currentFirstDayOfWeek,
+        ),
+    ) {
         "focusedDate must be in dateRange"
     }
-    key(mapping) {
+    key(currentDateRange, currentMode, currentFirstDayOfWeek) {
         state.pagerState = rememberPagerState(
             initialPage = initialPage,
             initialPageOffsetFraction = 0f,
-            pageCount = { mapping.pageCount },
+            pageCount = {
+                pageCount(
+                    mode = currentMode,
+                    dateRange = currentDateRange,
+                    firstDayOfWeek = currentFirstDayOfWeek,
+                )
+            },
         )
     }
     return state

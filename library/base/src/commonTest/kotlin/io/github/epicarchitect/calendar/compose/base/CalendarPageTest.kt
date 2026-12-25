@@ -21,9 +21,10 @@ class CalendarPageTest {
 
         DayOfWeek.entries.forEach { firstDayOfWeek ->
             val page = calculateCalendarPage(
-                pageDate = LocalDate(2024, 2, 15),
+                dateRange = monthStart..monthEnd,
                 mode = CalendarMode.Month,
                 firstDayOfWeek = firstDayOfWeek,
+                index = 0,
                 fixedSixWeekGrid = true,
             )
 
@@ -50,9 +51,10 @@ class CalendarPageTest {
 
         DayOfWeek.entries.forEach { firstDayOfWeek ->
             val page = calculateCalendarPage(
-                pageDate = LocalDate(2024, 2, 15),
+                dateRange = monthStart..monthEnd,
                 mode = CalendarMode.Month,
                 firstDayOfWeek = firstDayOfWeek,
+                index = 0,
                 fixedSixWeekGrid = false,
             )
 
@@ -70,24 +72,27 @@ class CalendarPageTest {
 
     @Test
     fun variableMonthPageRowCountDependsOnFirstDayOfWeek() {
-        val pageDate = LocalDate(2021, 2, 15)
+        val dateRange = LocalDate(2021, 2, 1)..LocalDate(2021, 2, 28)
 
         val mondayFirstVariablePage = calculateCalendarPage(
-            pageDate = pageDate,
+            dateRange = dateRange,
             mode = CalendarMode.Month,
             firstDayOfWeek = DayOfWeek.MONDAY,
+            index = 0,
             fixedSixWeekGrid = false,
         )
         val sundayFirstVariablePage = calculateCalendarPage(
-            pageDate = pageDate,
+            dateRange = dateRange,
             mode = CalendarMode.Month,
             firstDayOfWeek = DayOfWeek.SUNDAY,
+            index = 0,
             fixedSixWeekGrid = false,
         )
         val mondayFirstFixedPage = calculateCalendarPage(
-            pageDate = pageDate,
+            dateRange = dateRange,
             mode = CalendarMode.Month,
             firstDayOfWeek = DayOfWeek.MONDAY,
+            index = 0,
             fixedSixWeekGrid = true,
         )
 
@@ -98,19 +103,21 @@ class CalendarPageTest {
 
     @Test
     fun monthPageUsesFixedSixWeekGridFromVisualConfig() {
-        val pageDate = LocalDate(2025, 3, 15)
+        val dateRange = LocalDate(2025, 3, 1)..LocalDate(2025, 3, 31)
         val config = testCalendarConfig()
 
         val fixedPage = calculateCalendarPage(
-            pageDate = pageDate,
+            dateRange = dateRange,
             mode = CalendarMode.Month,
             firstDayOfWeek = DayOfWeek.SATURDAY,
+            index = 0,
             fixedSixWeekGrid = config.fixedSixWeekGrid,
         )
         val variablePage = calculateCalendarPage(
-            pageDate = pageDate,
+            dateRange = dateRange,
             mode = CalendarMode.Month,
             firstDayOfWeek = DayOfWeek.SATURDAY,
+            index = 0,
             fixedSixWeekGrid = config.copy(fixedSixWeekGrid = false).fixedSixWeekGrid,
         )
 
@@ -122,9 +129,10 @@ class CalendarPageTest {
     @Test
     fun weeksOnePageHasExactWeekRowAlignedToFirstDayOfWeek() {
         val page = calculateCalendarPage(
-            pageDate = LocalDate(2024, 2, 7),
+            dateRange = LocalDate(2024, 2, 5)..LocalDate(2024, 2, 11),
             mode = CalendarMode.Weeks(1),
             firstDayOfWeek = DayOfWeek.MONDAY,
+            index = 0,
             fixedSixWeekGrid = false,
         )
         val expectedStart = LocalDate(2024, 2, 5)
@@ -144,9 +152,10 @@ class CalendarPageTest {
     @Test
     fun weeksTwoPageHasExactTwoRowsAlignedToFirstDayOfWeek() {
         val page = calculateCalendarPage(
-            pageDate = LocalDate(2024, 2, 7),
+            dateRange = LocalDate(2024, 2, 4)..LocalDate(2024, 2, 17),
             mode = CalendarMode.Weeks(2),
             firstDayOfWeek = DayOfWeek.SUNDAY,
+            index = 0,
             fixedSixWeekGrid = false,
         )
         val expectedStart = LocalDate(2024, 2, 4)
@@ -166,9 +175,10 @@ class CalendarPageTest {
     @Test
     fun daysThreePageHasOneRowOfThreeConsecutiveDates() {
         val page = calculateCalendarPage(
-            pageDate = LocalDate(2024, 2, 7),
+            dateRange = LocalDate(2024, 2, 7)..LocalDate(2024, 2, 9),
             mode = CalendarMode.Days(3),
             firstDayOfWeek = DayOfWeek.MONDAY,
+            index = 0,
             fixedSixWeekGrid = false,
         )
         val expectedStart = LocalDate(2024, 2, 7)
@@ -188,15 +198,137 @@ class CalendarPageTest {
     fun saturdayFirstDayOfWeekRegression() {
         val firstDayOfWeek = DayOfWeek.SATURDAY
         val page = calculateCalendarPage(
-            pageDate = LocalDate(2025, 3, 15),
+            dateRange = LocalDate(2025, 3, 1)..LocalDate(2025, 3, 31),
             mode = CalendarMode.Month,
             firstDayOfWeek = firstDayOfWeek,
+            index = 0,
             fixedSixWeekGrid = true,
         )
 
         assertEquals(firstDayOfWeek, page.firstDate.dayOfWeek)
         assertEquals(42, page.rows.flatten().size)
         assertEquals(LocalDate(2025, 3, 1), page.firstDate)
+    }
+
+    @Test
+    fun pagesAreClippedToDateRangeForPartialRanges() {
+        val monthRange = LocalDate(2024, 2, 15)..LocalDate(2024, 4, 10)
+        val firstMonthPage = calculateCalendarPage(
+            dateRange = monthRange,
+            mode = CalendarMode.Month,
+            firstDayOfWeek = DayOfWeek.MONDAY,
+            index = 0,
+            fixedSixWeekGrid = false,
+        )
+        assertEquals(LocalDate(2024, 2, 15), firstMonthPage.currentRange.start)
+        assertEquals(LocalDate(2024, 2, 29), firstMonthPage.currentRange.endInclusive)
+        assertEquals(LocalDate(2024, 1, 29), firstMonthPage.firstDate)
+        assertEquals(5, firstMonthPage.rows.size)
+
+        val lastMonthPage = calculateCalendarPage(
+            dateRange = monthRange,
+            mode = CalendarMode.Month,
+            firstDayOfWeek = DayOfWeek.MONDAY,
+            index = 2,
+            fixedSixWeekGrid = false,
+        )
+        assertEquals(LocalDate(2024, 4, 1), lastMonthPage.currentRange.start)
+        assertEquals(LocalDate(2024, 4, 10), lastMonthPage.currentRange.endInclusive)
+
+        val weeksRange = LocalDate(2024, 2, 7)..LocalDate(2024, 2, 13)
+        val firstWeekPage = calculateCalendarPage(
+            dateRange = weeksRange,
+            mode = CalendarMode.Weeks(1),
+            firstDayOfWeek = DayOfWeek.MONDAY,
+            index = 0,
+            fixedSixWeekGrid = false,
+        )
+        assertEquals(LocalDate(2024, 2, 7), firstWeekPage.currentRange.start)
+        assertEquals(LocalDate(2024, 2, 11), firstWeekPage.currentRange.endInclusive)
+        assertEquals(LocalDate(2024, 2, 5), firstWeekPage.firstDate)
+
+        val secondWeekPage = calculateCalendarPage(
+            dateRange = weeksRange,
+            mode = CalendarMode.Weeks(1),
+            firstDayOfWeek = DayOfWeek.MONDAY,
+            index = 1,
+            fixedSixWeekGrid = false,
+        )
+        assertEquals(LocalDate(2024, 2, 12), secondWeekPage.currentRange.start)
+        assertEquals(LocalDate(2024, 2, 13), secondWeekPage.currentRange.endInclusive)
+
+        val twoWeeksRange = LocalDate(2024, 2, 7)..LocalDate(2024, 3, 1)
+        val firstTwoWeeksPage = calculateCalendarPage(
+            dateRange = twoWeeksRange,
+            mode = CalendarMode.Weeks(2),
+            firstDayOfWeek = DayOfWeek.MONDAY,
+            index = 0,
+            fixedSixWeekGrid = false,
+        )
+        assertEquals(LocalDate(2024, 2, 7), firstTwoWeeksPage.currentRange.start)
+        assertEquals(LocalDate(2024, 2, 18), firstTwoWeeksPage.currentRange.endInclusive)
+
+        val secondTwoWeeksPage = calculateCalendarPage(
+            dateRange = twoWeeksRange,
+            mode = CalendarMode.Weeks(2),
+            firstDayOfWeek = DayOfWeek.MONDAY,
+            index = 1,
+            fixedSixWeekGrid = false,
+        )
+        assertEquals(LocalDate(2024, 2, 19), secondTwoWeeksPage.currentRange.start)
+        assertEquals(LocalDate(2024, 3, 1), secondTwoWeeksPage.currentRange.endInclusive)
+
+        val daysRange = LocalDate(2024, 2, 7)..LocalDate(2024, 2, 13)
+        val lastDaysPage = calculateCalendarPage(
+            dateRange = daysRange,
+            mode = CalendarMode.Days(3),
+            firstDayOfWeek = DayOfWeek.MONDAY,
+            index = 2,
+            fixedSixWeekGrid = false,
+        )
+        assertEquals(LocalDate(2024, 2, 13), lastDaysPage.currentRange.start)
+        assertEquals(LocalDate(2024, 2, 13), lastDaysPage.currentRange.endInclusive)
+        assertEquals(LocalDate(2024, 2, 15), lastDaysPage.lastDate)
+    }
+
+    @Test
+    fun currentRangeMatchesPageForAllModesAndPartialRanges() {
+        val dateRanges = listOf(
+            LocalDate(2024, 1, 1)..LocalDate(2024, 12, 31),
+            LocalDate(2024, 2, 15)..LocalDate(2024, 4, 10),
+            LocalDate(2024, 2, 7)..LocalDate(2024, 2, 13),
+        )
+        val modes = listOf(
+            CalendarMode.Month,
+            CalendarMode.Weeks(1),
+            CalendarMode.Weeks(2),
+            CalendarMode.Days(1),
+            CalendarMode.Days(3),
+            CalendarMode.Days(7),
+        )
+        dateRanges.forEach { dateRange ->
+            modes.forEach { mode ->
+                val pageCount = pageCount(mode, dateRange, DayOfWeek.MONDAY)
+                (0 until pageCount).forEach { index ->
+                    assertEquals(
+                        expected = calculateCalendarPage(
+                            dateRange = dateRange,
+                            mode = mode,
+                            firstDayOfWeek = DayOfWeek.MONDAY,
+                            index = index,
+                            fixedSixWeekGrid = false,
+                        ).currentRange,
+                        actual = calculateCalendarPageRange(
+                            dateRange = dateRange,
+                            mode = mode,
+                            firstDayOfWeek = DayOfWeek.MONDAY,
+                            index = index,
+                        ),
+                        message = "dateRange=$dateRange mode=$mode index=$index",
+                    )
+                }
+            }
+        }
     }
 
     private fun dates(
