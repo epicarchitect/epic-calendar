@@ -41,6 +41,7 @@ fun CalendarTesting(
     var zoomEnabled by remember { mutableStateOf(true) }
     var calendarConfig by remember(baseConfig) { mutableStateOf(baseConfig) }
     val today = remember { todayBySystem(TimeZoneContext.System.currentTimeZone()) }
+    val ranges = remember(today) { testRanges(today) }
     val state = rememberBaseCalendarState(
         dateRange = remember(today) { CalendarDefaults.dateRange(today) },
         initialFocusedDate = today,
@@ -85,7 +86,7 @@ fun CalendarTesting(
                 ranges = { dateRange ->
                     listOf(
                         CalendarRanges(
-                            values = testRanges.filter { range ->
+                            values = ranges.filter { range ->
                                 range.start <= dateRange.endInclusive && range.endInclusive >= dateRange.start
                             },
                             color = rangeColor,

@@ -45,6 +45,7 @@ fun BaseTesting(
     }
     val locale = LocalLocale.current
     val today = remember { todayBySystem(TimeZoneContext.System.currentTimeZone()) }
+    val ranges = remember(today) { testRanges(today) }
     val state = rememberBaseCalendarState(
         dateRange = remember(today) { CalendarDefaults.dateRange(today) },
         initialFocusedDate = today,
@@ -96,7 +97,7 @@ fun BaseTesting(
             config = calendarConfig,
             backgroundContent = { geometry ->
                 RangesBackground(
-                    ranges = testRanges,
+                    ranges = ranges,
                     geometry = geometry,
                     color = rangeColor,
                     modifier = Modifier.matchParentSize(),
