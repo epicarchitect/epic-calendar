@@ -23,7 +23,7 @@ This library is super experimental!
 - Custom day content for badges and arbitrary cell content
 - Timeline time selection with snapping and long-press drag
 - Standard `kotlinx.datetime.LocalDate`, `LocalDateTime` and `ClosedRange<LocalDate>`
-- Page geometry API and a background drawing slot for ranges and arbitrary backgrounds, with unit tested grid, range, timeline and paging math
+- Page geometry API and background drawing slot in base, ready-made Material 3 range layers, with unit tested grid, range, timeline and paging math
 
 ### Kotlin Multiplatform supported targets
 
@@ -37,8 +37,8 @@ This library is super experimental!
 
 | Artifact | Description |
 | --- | --- |
-| `epic-calendar-compose-base` | Base framework: date-grid page / range model, timeline engine + `Base*` Compose UI based only on `foundation`, no Material, no ready-made content |
-| `epic-calendar-compose-material3` | Ready to use `Epic*` Material 3 components and content |
+| `epic-calendar-compose-base` | Base framework: date-grid page model, timeline engine + `Base*` Compose UI based only on `foundation`, no Material, no ready-made content |
+| `epic-calendar-compose-material3` | Ready to use `Epic*` Material 3 components, content and range layers |
 
 Framework components are prefixed with `Base` and Material 3 components with `Epic`, so both
 artifacts can be used in the same file without name collisions.
@@ -263,11 +263,11 @@ BaseCalendar(
 
 ### Draw ranges
 
-Ranges are presentation details, so the base framework carries no range colors, shapes or insets.
-`BaseCalendar` provides a `backgroundContent` slot that receives `BaseCalendarPageGeometry` once per
-composed page, so you can draw anything behind the day grid. Geometry coordinates already include
-`config.contentPadding`, the day-of-week header and `rowsSpacerHeight`, respect `LayoutDirection`,
-and clip ranges to the page (respecting `displayOutsideDays`):
+Ranges are presentation details, so the base framework carries no range colors, shapes, insets or
+range geometry. `BaseCalendar` provides a `backgroundContent` slot that receives
+`BaseCalendarPageGeometry` once per composed page, so you can draw anything behind the day grid.
+Geometry coordinates already include `config.contentPadding`, the day-of-week header and
+`rowsSpacerHeight`, and respect `LayoutDirection`:
 
 ```kotlin
 val rangeColor = MaterialTheme.colorScheme.primaryContainer
@@ -279,17 +279,14 @@ BaseCalendar(
     config = EpicCalendarDefaults.config(),
     backgroundContent = { geometry ->
         Canvas(modifier = Modifier.matchParentSize()) {
-            myRangesFor(geometry.pageDateRange).forEach { range ->
-                val rangeGeometry = geometry.rangeGeometry(range) ?: return@forEach
-                rangeGeometry.rects.forEach { rect ->
+            val visibleDates = geometry.dates.filter { date ->
+                geometry.displayOutsideDays || date in geometry.currentRange
+            }
+            for (range in myRangesFor(geometry.pageDateRange)) {
+                for (date in visibleDates) {
+                    if (date < range.start || date > range.endInclusive) continue
+                    val rect = requireNotNull(geometry.cellRect(date))
                     drawRect(color = rangeColor, topLeft = rect.topLeft, size = rect.size)
-                }
-                rangeGeometry.outlineOffsets.forEach { offset ->
-                    drawRoundRect(
-                        color = rangeColor,
-                        topLeft = offset,
-                        size = geometry.itemSize,
-                    )
                 }
             }
         }
@@ -297,12 +294,16 @@ BaseCalendar(
 )
 ```
 
-`geometry.cellRect(date)` returns a single day cell rectangle when you need custom backgrounds
-aligned to the grid; `geometry.dates`, `geometry.pageDateRange`, `geometry.columnCount` and
-`geometry.itemSize` describe the page. `backgroundContent` is called during composition, not on every
-draw frame, and defaults to `null` (no background drawing).
+`geometry.cellRect(date)` returns a single day cell rectangle in page coordinates when you need
+custom backgrounds aligned to the grid; `geometry.dates`, `geometry.pageDateRange`,
+`geometry.currentRange`, `geometry.columnCount`, `geometry.itemSize`, `geometry.rowsSpacerHeight`,
+`geometry.layoutDirection` and `geometry.displayOutsideDays` describe the page. `backgroundContent`
+is called during composition, not on every draw frame, and defaults to `null` (no background
+drawing).
 
-Material 3 adds colored range layers. `EpicCalendar` accepts a `ranges` provider returning
+Material 3 owns calendar range layers: `EpicCalendarRanges` describes layers, and
+`EpicCalendarDefaults.RangeLayers` computes range rectangles, start/end outlines and clipping from
+`BaseCalendarPageGeometry` and draws them. `EpicCalendar` accepts a `ranges` provider returning
 `EpicCalendarRanges` layers with `values`, `color`, optional `shape` (the outline for start/end caps,
 defaults to `config.dayShape`) and `inset` (padding from cell edges, clamped to 1px). Layers are drawn
 in list order, and the date picker selection is appended after them:
@@ -332,9 +333,10 @@ EpicCalendar(
 ```
 
 Return an empty list for no ranges. The provider is called only for pages composed by the pager;
-ranges overlapping the page are clipped by the page geometry, including continuations across page
-boundaries. `EpicCalendarDefaults.RangeLayers` is the default Material 3 renderer; call it from a
-custom `backgroundContent` to combine the Material 3 range style with extra drawing:
+ranges overlapping the page are clipped to the visible page area (respecting `displayOutsideDays`)
+by `EpicCalendarDefaults.RangeLayers`, including continuations across page boundaries.
+`EpicCalendarDefaults.RangeLayers` is the default Material 3 renderer; call it from a custom
+`backgroundContent` to combine the Material 3 range style with extra drawing:
 
 ```kotlin
 BaseCalendar(
@@ -705,8 +707,8 @@ programmatic selection is not bounded by the calendar range; pass the calendar's
 strict bounds are required.
 
 For the framework, selection is composed explicitly with `BaseCalendar`: draw
-`pickerState.selectionRanges` in `backgroundContent` using `geometry.rangeGeometry(range)` and
-handle clicks in `dayContent` with `Modifier.clickable` calling
+`pickerState.selectionRanges` in `backgroundContent` using `geometry.cellRect(date)` for each date
+of a range and handle clicks in `dayContent` with `Modifier.clickable` calling
 `pickerState.toggleDateSelection(cell.date)`; the base calendar has no click handling of its own.
 
 ### Selectable dates

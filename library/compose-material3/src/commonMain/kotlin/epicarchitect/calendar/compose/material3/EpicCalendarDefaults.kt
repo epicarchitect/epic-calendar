@@ -34,7 +34,6 @@ import epicarchitect.calendar.base.BaseCalendarZoom
 import epicarchitect.calendar.base.EpicCalendarMode
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarPageGeometry
-import epicarchitect.calendar.base.compose.calendar.BaseCalendarRangeGeometry
 import epicarchitect.calendar.base.compose.calendar.BaseDayCell
 import epicarchitect.calendar.base.compose.calendar.BaseDayContent
 import epicarchitect.calendar.base.compose.datepicker.state.BaseDatePickerState
@@ -245,13 +244,13 @@ object EpicCalendarDefaults {
 
 private data class EpicRangeLayerDraw(
     val color: Color,
-    val rangeGeometries: List<BaseCalendarRangeGeometry>,
+    val rangeGeometries: List<EpicRangeGeometry>,
     val outline: Outline,
 )
 
-internal fun BaseCalendarRangeGeometry.withInset(insetPx: Float): BaseCalendarRangeGeometry {
+internal fun EpicRangeGeometry.withInset(insetPx: Float): EpicRangeGeometry {
     if (insetPx <= 0f) return this
-    return BaseCalendarRangeGeometry(
+    return EpicRangeGeometry(
         rects = rects.map { it.shrinkByInset(insetPx) },
         outlineOffsets = outlineOffsets.map { offset ->
             Offset(x = offset.x + insetPx, y = offset.y + insetPx)

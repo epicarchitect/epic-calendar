@@ -20,20 +20,17 @@ fun RangesBackground(
 ) {
     Canvas(modifier = modifier) {
         val cornerPx = cornerRadius.toPx()
-        ranges.forEach { range ->
-            val rangeGeometry = geometry.rangeGeometry(range) ?: return@forEach
-            rangeGeometry.rects.forEach { rect ->
-                drawRect(
+        val visibleDates = geometry.dates.filter { date ->
+            geometry.displayOutsideDays || date in geometry.currentRange
+        }
+        for (range in ranges) {
+            for (date in visibleDates) {
+                if (date < range.start || date > range.endInclusive) continue
+                val rect = requireNotNull(geometry.cellRect(date))
+                drawRoundRect(
                     color = color,
                     topLeft = rect.topLeft,
                     size = rect.size,
-                )
-            }
-            rangeGeometry.outlineOffsets.forEach { offset ->
-                drawRoundRect(
-                    color = color,
-                    topLeft = offset,
-                    size = geometry.itemSize,
                     cornerRadius = CornerRadius(cornerPx),
                 )
             }
