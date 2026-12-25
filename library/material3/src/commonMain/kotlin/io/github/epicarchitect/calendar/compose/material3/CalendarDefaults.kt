@@ -10,18 +10,14 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -45,7 +41,6 @@ import io.github.epicarchitect.calendar.compose.base.BaseDatePickerState
 import io.github.epicarchitect.calendar.compose.base.BaseDayCell
 import io.github.epicarchitect.calendar.compose.base.CalendarMode
 import io.github.epicarchitect.calendar.compose.base.localized
-import io.github.epicarchitect.calendar.compose.base.rememberLocalDateTime
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -169,10 +164,10 @@ object CalendarDefaults {
     @Composable
     fun DayContent(
         cell: BaseDayCell,
+        today: LocalDate,
         modifier: Modifier = Modifier,
         selection: BaseDatePickerState? = null,
         selectionColors: SelectionColors = SelectionDefaults.colors(),
-        today: LocalDate = rememberLocalDateTime().date,
         dateRange: ClosedRange<LocalDate>? = null,
         onClick: ((LocalDate) -> Unit)? = null,
         textStyle: TextStyle = MaterialTheme.typography.bodyMedium,
@@ -202,33 +197,20 @@ object CalendarDefaults {
                 todayContentColor = todayContentColor,
                 isToday = isToday,
                 onClick = cellOnClick,
+                outsideDaysAlpha = outsideDaysAlpha,
             )
             return
         }
         val alpha = if (cell.isInCurrentRange) 1.0f else outsideDaysAlpha
         val color = if (isToday) todayContentColor else contentColor
-        if (cellOnClick == null) {
-            Text(
-                modifier = modifier.alpha(alpha),
-                text = cell.date.day.toString(),
-                style = textStyle,
-                color = color,
-            )
-            return
-        }
-        Box(
-            modifier = modifier
-                .fillMaxSize()
-                .clickable(onClick = cellOnClick),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                modifier = Modifier.alpha(alpha),
-                text = cell.date.day.toString(),
-                style = textStyle,
-                color = color,
-            )
-        }
+        DayCellContent(
+            cell = cell,
+            alpha = alpha,
+            color = color,
+            textStyle = textStyle,
+            modifier = modifier,
+            onClick = cellOnClick,
+        )
     }
 
     @Composable

@@ -573,9 +573,9 @@ Calendar(
 `Calendar` has no separate click callback. The default `dayContent` calls
 `CalendarDefaults.DayContent` per cell with `selection = selection` and toggles the picker when it
 is set. To add your own click, pass a `dayContent` that calls
-`CalendarDefaults.DayContent(cell = cell, selection = selection, onClick = { date -> ... })`, or
-build custom day content. `CalendarDefaults.DayContent` accepts optional `selection`, `today`,
-`dateRange` and `onClick`; it toggles the picker when `selection` is set and then calls `onClick`.
+`CalendarDefaults.DayContent(cell = cell, today = today, selection = selection, onClick = { date -> ... })`, or
+build custom day content. `CalendarDefaults.DayContent` requires `today` and accepts optional
+`selection`, `dateRange` and `onClick`; it toggles the picker when `selection` is set and then calls `onClick`.
 Use `selection = null` when no picker is used. `SelectionDefaults.DayContent` is the lower-level
 selection renderer with a per-cell `onClick`; both cell renderers make the whole cell clickable with
 `Modifier.fillMaxSize().clickable`.
@@ -711,6 +711,7 @@ Calendar(
     dayContent = { cell ->
         CalendarDefaults.DayContent(
             cell = cell,
+            today = today,
             selection = null,
             onClick = { date ->
                 // handle a day click
@@ -732,8 +733,8 @@ Calendar(
 )
 ```
 
-`CalendarDefaults.DayContent(selection = pickerState, onClick = ...)` toggles the picker
-selection and then calls `onClick`.
+`CalendarDefaults.DayContent(today = today, selection = pickerState, onClick = ...)` toggles the
+picker selection and then calls `onClick`.
 
 ### Global defaults
 
@@ -779,7 +780,7 @@ The public API is date-based and has one calendar component per layer:
   `rememberCalendarTimeline(...)` to `pageContent` for the Material 3 timeline.
 - `EpicCalendarSelection` was removed: pass a `BaseDatePickerState` directly as `selection`,
   customize picker colors with `selectionColors`, and pass custom highlights through `ranges`.
-  Clicks live in `dayContent`; use `CalendarDefaults.DayContent(selection = ..., onClick = ...)`
+  Clicks live in `dayContent`; use `CalendarDefaults.DayContent(today = ..., selection = ..., onClick = ...)`
   for the default cells with a click handler.
 - `BaseCalendarPager` and `BaseTimelinePager` were replaced by `BaseCalendar` over the shared paged
   `BaseCalendarState`.

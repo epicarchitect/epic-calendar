@@ -25,6 +25,7 @@ object SelectionDefaults {
         contentColor = contentColor,
     )
 
+    @Suppress("LongParameterList")
     @Composable
     fun DayContent(
         cell: BaseDayCell,
@@ -36,40 +37,60 @@ object SelectionDefaults {
         todayContentColor: Color = MaterialTheme.colorScheme.primary,
         isToday: Boolean = false,
         onClick: (() -> Unit)? = null,
+        outsideDaysAlpha: Float = 0.5f,
     ) {
         val isSelected = state.isDateSelected(cell.date)
         val isSelectable = state.isDateSelectable(cell.date)
         val alpha = when {
             !isSelectable -> 0.4f
             cell.isInCurrentRange -> 1.0f
-            else -> 0.5f
+            else -> outsideDaysAlpha
         }
         val color = when {
             isSelected -> selectionColors.contentColor
             isToday -> todayContentColor
             else -> contentColor
         }
-        if (onClick == null) {
-            Text(
-                modifier = modifier.alpha(alpha),
-                text = cell.date.day.toString(),
-                style = textStyle,
-                color = color,
-            )
-        } else {
-            Box(
-                modifier = modifier
-                    .fillMaxSize()
-                    .clickable(onClick = onClick),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    modifier = Modifier.alpha(alpha),
-                    text = cell.date.day.toString(),
-                    style = textStyle,
-                    color = color,
-                )
-            }
-        }
+        DayCellContent(
+            cell = cell,
+            alpha = alpha,
+            color = color,
+            textStyle = textStyle,
+            modifier = modifier,
+            onClick = onClick,
+        )
+    }
+}
+
+@Composable
+internal fun DayCellContent(
+    cell: BaseDayCell,
+    alpha: Float,
+    color: Color,
+    textStyle: TextStyle,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+) {
+    if (onClick == null) {
+        Text(
+            modifier = modifier.alpha(alpha),
+            text = cell.date.day.toString(),
+            style = textStyle,
+            color = color,
+        )
+        return
+    }
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            modifier = Modifier.alpha(alpha),
+            text = cell.date.day.toString(),
+            style = textStyle,
+            color = color,
+        )
     }
 }

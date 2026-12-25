@@ -104,7 +104,7 @@ private fun BaseCalendarPagerPreview() {
                 BaseCalendar(
                     modifier = Modifier.fillMaxWidth(),
                     dayContent = { cell ->
-                        CalendarDefaults.DayContent(cell)
+                        CalendarDefaults.DayContent(cell = cell, today = previewToday)
                     },
                     dayOfWeekContent = { dayOfWeek ->
                         Text(
