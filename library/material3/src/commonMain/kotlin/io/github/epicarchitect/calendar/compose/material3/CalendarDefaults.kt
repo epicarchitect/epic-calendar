@@ -56,6 +56,7 @@ import kotlinx.datetime.plus
 
 object CalendarDefaults {
 
+    @Suppress("LongParameterList")
     fun config(
         rowsSpacerHeight: Dp = 4.dp,
         dayOfWeekViewHeight: Dp = 40.dp,
@@ -66,6 +67,8 @@ object CalendarDefaults {
         displayOutsideDays: Boolean = true,
         fixedSixWeekGrid: Boolean = true,
         displayDaysOfWeek: Boolean = true,
+        userScrollEnabled: Boolean = true,
+        zoom: BaseCalendarZoom? = null,
     ): BaseCalendarConfig = BaseCalendarConfig(
         rowsSpacerHeight = rowsSpacerHeight,
         dayOfWeekViewHeight = dayOfWeekViewHeight,
@@ -76,6 +79,8 @@ object CalendarDefaults {
         displayOutsideDays = displayOutsideDays,
         fixedSixWeekGrid = fixedSixWeekGrid,
         displayDaysOfWeek = displayDaysOfWeek,
+        userScrollEnabled = userScrollEnabled,
+        zoom = zoom,
     )
 
     fun zoom(

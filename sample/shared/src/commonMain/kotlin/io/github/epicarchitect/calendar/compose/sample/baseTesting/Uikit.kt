@@ -74,6 +74,12 @@ fun MonthCalendarConfigControls(
             text = "displayDaysOfWeek",
         )
 
+        Switch(
+            onChange = { onConfigChange(config.copy(userScrollEnabled = it)) },
+            checked = config.userScrollEnabled,
+            text = "userScrollEnabled",
+        )
+
         FirstDayOfWeekControl(calendarState = calendarState)
 
         DayShapeControl(

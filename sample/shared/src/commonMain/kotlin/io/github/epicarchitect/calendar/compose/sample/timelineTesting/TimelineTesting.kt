@@ -49,6 +49,8 @@ fun TimelineTesting(
     onBack: () -> Unit = {},
 ) {
     val today = remember { todayBySystem(TimeZoneContext.System.currentTimeZone()) }
+    var calendarConfig by remember(baseConfig) { mutableStateOf(baseConfig) }
+    var zoomEnabled by remember { mutableStateOf(true) }
     var showCurrentTime by remember { mutableStateOf(true) }
     var showAllDayEvents by remember { mutableStateOf(true) }
     val state = rememberBaseCalendarState(
@@ -66,12 +68,11 @@ fun TimelineTesting(
     var selectedAllDayEvent by remember { mutableStateOf<AllDayEvent?>(null) }
     val zoom = remember {
         CalendarDefaults.zoom().copy(
-            modes = listOf(
-                CalendarMode.Weeks(1),
-                CalendarMode.Days(3),
-                CalendarMode.Days(1),
-            ),
+            modes = listOf(CalendarMode.Weeks(1), CalendarMode.Days(3), CalendarMode.Days(1)),
         )
+    }
+    val config = remember(calendarConfig, zoom, zoomEnabled) {
+        calendarConfig.copy(zoom = zoom.takeIf { zoomEnabled })
     }
     val timeline = rememberCalendarTimeline(
         events = { events },
@@ -97,15 +98,15 @@ fun TimelineTesting(
         onBack = onBack,
         modifier = modifier,
         controls = {
-            Switch(
-                onChange = { showCurrentTime = it },
-                checked = showCurrentTime,
-                text = "showCurrentTime",
-            )
-            Switch(
-                onChange = { showAllDayEvents = it },
-                checked = showAllDayEvents,
-                text = "showAllDayEvents",
+            TimelineControls(
+                showCurrentTime = showCurrentTime,
+                onShowCurrentTimeChange = { showCurrentTime = it },
+                showAllDayEvents = showAllDayEvents,
+                onShowAllDayEventsChange = { showAllDayEvents = it },
+                userScrollEnabled = calendarConfig.userScrollEnabled,
+                onUserScrollEnabledChange = { calendarConfig = calendarConfig.copy(userScrollEnabled = it) },
+                zoomEnabled = zoomEnabled,
+                onZoomEnabledChange = { zoomEnabled = it },
             )
         },
     ) {
@@ -131,8 +132,7 @@ fun TimelineTesting(
                     .weight(1f)
                     .fillMaxWidth(),
                 state = state,
-                zoom = zoom,
-                config = baseConfig,
+                config = config,
                 timeline = timeline,
                 showCurrentTime = showCurrentTime,
             )
@@ -145,6 +145,41 @@ fun TimelineTesting(
         onTimedEventDismiss = { selectedEvent = null },
         onAllDayEventDismiss = { selectedAllDayEvent = null },
     )
+}
+
+@Composable
+private fun TimelineControls(
+    showCurrentTime: Boolean,
+    onShowCurrentTimeChange: (Boolean) -> Unit,
+    showAllDayEvents: Boolean,
+    onShowAllDayEventsChange: (Boolean) -> Unit,
+    userScrollEnabled: Boolean,
+    onUserScrollEnabledChange: (Boolean) -> Unit,
+    zoomEnabled: Boolean,
+    onZoomEnabledChange: (Boolean) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Switch(
+            onChange = onShowCurrentTimeChange,
+            checked = showCurrentTime,
+            text = "showCurrentTime",
+        )
+        Switch(
+            onChange = onShowAllDayEventsChange,
+            checked = showAllDayEvents,
+            text = "showAllDayEvents",
+        )
+        Switch(
+            onChange = onUserScrollEnabledChange,
+            checked = userScrollEnabled,
+            text = "userScrollEnabled",
+        )
+        Switch(
+            onChange = onZoomEnabledChange,
+            checked = zoomEnabled,
+            text = "zoom",
+        )
+    }
 }
 
 @Composable

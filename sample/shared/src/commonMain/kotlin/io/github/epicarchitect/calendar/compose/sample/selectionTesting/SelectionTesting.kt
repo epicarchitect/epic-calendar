@@ -22,6 +22,7 @@ import io.github.epicarchitect.calendar.compose.base.todayBySystem
 import io.github.epicarchitect.calendar.compose.material3.Calendar
 import io.github.epicarchitect.calendar.compose.material3.CalendarDefaults
 import io.github.epicarchitect.calendar.compose.material3.SelectionDefaults
+import io.github.epicarchitect.calendar.compose.sample.Switch
 import io.github.epicarchitect.calendar.compose.sample.TestingLayout
 import io.github.epicarchitect.calendar.compose.sample.baseTesting.MonthCalendarConfigControls
 import io.github.epicarchitect.calendar.compose.sample.calendarTesting.CalendarStateControls
@@ -33,8 +34,11 @@ import kotlinx.datetime.TimeZoneContext
 @Composable
 fun SelectionTesting(
     baseConfig: BaseCalendarConfig,
+    modifier: Modifier = Modifier,
     onBack: () -> Unit = {},
 ) {
+    val zoom = remember { CalendarDefaults.zoom() }
+    var zoomEnabled by remember { mutableStateOf(true) }
     var calendarConfig by remember(baseConfig) { mutableStateOf(baseConfig) }
     var pickerVariant by remember { mutableStateOf(SelectionVariant.Single) }
     val today = remember { todayBySystem(TimeZoneContext.System.currentTimeZone()) }
@@ -54,12 +58,21 @@ fun SelectionTesting(
         dateRange = dateRange,
         initialFocusedDate = today,
     )
+    val config = remember(calendarConfig, zoom, zoomEnabled) {
+        calendarConfig.copy(zoom = zoom.takeIf { zoomEnabled })
+    }
 
     TestingLayout(
         title = "Selection",
         onBack = onBack,
+        modifier = modifier,
         controls = {
             CalendarStateControls(calendarState)
+            Switch(
+                onChange = { zoomEnabled = it },
+                checked = zoomEnabled,
+                text = "zoom",
+            )
             DatePickerStateControls(
                 selected = pickerVariant,
                 onSelectedChange = { pickerVariant = it },
@@ -73,7 +86,7 @@ fun SelectionTesting(
     ) {
         Calendar(
             state = calendarState,
-            config = calendarConfig,
+            config = config,
             selection = pickerState,
             selectionColors = SelectionDefaults.colors(),
         )

@@ -29,14 +29,13 @@ fun BaseCalendar(
     state: BaseCalendarState,
     config: BaseCalendarConfig,
     modifier: Modifier = Modifier,
-    userScrollEnabled: Boolean = true,
-    zoom: BaseCalendarZoom? = null,
     backgroundContent: BaseCalendarBackgroundContent? = null,
     timeline: BaseCalendarTimeline? = null,
     timelineDayOverlay: TimelineDayOverlayContent? = null,
 ) {
     val mapping = state.mapping
     val pagerState = state.pagerState
+    val userScrollEnabled = config.userScrollEnabled
     val contentTarget = remember(mapping, pagerState) {
         mapping to pagerState
     }
@@ -73,7 +72,7 @@ fun BaseCalendar(
     ModeZoomTransition(
         target = contentTarget,
         modeOf = { target -> target.first.mode },
-        zoom = zoom,
+        zoom = config.zoom,
     ) { targetState ->
         val (targetMapping, targetPagerState) = targetState
         key(targetPagerState) {

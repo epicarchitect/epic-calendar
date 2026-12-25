@@ -17,7 +17,6 @@ import io.github.epicarchitect.calendar.compose.base.BaseCalendarBackgroundConte
 import io.github.epicarchitect.calendar.compose.base.BaseCalendarConfig
 import io.github.epicarchitect.calendar.compose.base.BaseCalendarState
 import io.github.epicarchitect.calendar.compose.base.BaseCalendarTimeline
-import io.github.epicarchitect.calendar.compose.base.BaseCalendarZoom
 import io.github.epicarchitect.calendar.compose.base.BaseDatePickerState
 import io.github.epicarchitect.calendar.compose.base.BaseDayContent
 import io.github.epicarchitect.calendar.compose.base.BaseDayOfWeekContent
@@ -45,8 +44,6 @@ fun Calendar(
     modifier: Modifier = Modifier,
     now: LocalDateTime = rememberLocalDateTime(),
     state: BaseCalendarState = rememberDefaultCalendarState(now),
-    userScrollEnabled: Boolean = true,
-    zoom: BaseCalendarZoom? = null,
     config: BaseCalendarConfig = remember { CalendarDefaults.config() },
     selection: BaseDatePickerState? = null,
     selectionColors: SelectionColors = SelectionDefaults.colors(),
@@ -104,8 +101,6 @@ fun Calendar(
         dayOfWeekContent = dayOfWeekContent,
         state = state,
         modifier = modifier,
-        userScrollEnabled = userScrollEnabled,
-        zoom = zoom,
         config = config,
         backgroundContent = backgroundContent,
         timeline = timeline,

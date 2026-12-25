@@ -106,5 +106,7 @@ class BaseCalendarGeometryTest {
         displayOutsideDays = displayOutsideDays,
         fixedSixWeekGrid = true,
         displayDaysOfWeek = displayDaysOfWeek,
+        userScrollEnabled = true,
+        zoom = null,
     )
 }

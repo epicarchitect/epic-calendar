@@ -15,7 +15,7 @@ This library is super experimental!
 - Ready to use Material 3 components in a separate optional module
 - One `Calendar` / `BaseCalendar` component for static, paged, selectable and timeline calendars
 - Shared paged `BaseCalendarState` with `focusedDate`, `mode`, `firstDayOfWeek` and `dateRange`
-- `userScrollEnabled` to turn any calendar into a static page without changing its state
+- `BaseCalendarConfig.userScrollEnabled` to turn any calendar into a static page without changing its state
 - Optional date selection layer with single / multiple / range selection modes, combinable with
   custom range layers and composable day content
 - Timeline section under the date grid, shown automatically when the current mode has at most 7 days
@@ -63,7 +63,7 @@ dependencies {
 `BaseCalendar` requires `dayContent`, `dayOfWeekContent` and `config` — the base framework renders
 no default cells and carries no built-in visual defaults, so you are in full control. The calendar
 displays pages over `state.dateRange` and always has a pager inside; `userScrollEnabled = false`
-renders a static page.
+in the config renders a static page.
 
 ```kotlin
 val timeZone = TimeZoneContext.System.currentTimeZone()
@@ -91,7 +91,6 @@ BaseCalendar(
         Text(text = dayOfWeek.localized(locale))
     },
     state = state,
-    userScrollEnabled = false,
     config = remember {
         BaseCalendarConfig(
             rowsSpacerHeight = 4.dp,
@@ -103,6 +102,8 @@ BaseCalendar(
             displayOutsideDays = true,
             fixedSixWeekGrid = true,
             displayDaysOfWeek = true,
+            userScrollEnabled = false,
+            zoom = null,
         )
     },
 )
@@ -116,16 +117,23 @@ keep their grid slots, so row height and range geometry do not change.
 `BaseCalendar` has no click handling of its own: add `Modifier.clickable` to your `dayContent` when
 a cell should be interactive. Day content is always centered inside its cell by the base layout.
 
-`BaseCalendarConfig` is an immutable rendering parameter. The base module provides no defaults;
-every `BaseCalendar` receives an explicit config. The Material 3 module offers
-`CalendarDefaults.config()` as a replaceable default config:
+`BaseCalendarConfig` is an immutable calendar parameter: it carries page layout and visibility,
+`userScrollEnabled` and the optional `zoom` transition. The base module provides no defaults;
+every field of `BaseCalendarConfig` is passed explicitly, and every `BaseCalendar` receives an
+explicit config. The Material 3 module offers `CalendarDefaults.config()` as a replaceable default
+config:
 
 ```kotlin
-val config = remember { CalendarDefaults.config(displayOutsideDays = false) }
+val config = remember {
+    CalendarDefaults.config(
+        displayOutsideDays = false,
+        userScrollEnabled = false,
+    )
+}
 ```
 
 Keep the resulting config at the screen level and pass it to the calendar components that should
-share the same appearance.
+share the same appearance and behavior.
 
 ### State
 
@@ -162,11 +170,11 @@ The timeline is shown only when the current mode has at most 7 days: `Days(1..7)
 In `Month` and `Weeks(2..6)` the timeline section is simply hidden. `Days` accepts 1..7 days in a row,
 `Weeks` accepts 1..6 weeks per page.
 
-`userScrollEnabled = false` disables user gestures but keeps the same state: programmatic changes of
-`focusedDate` and `scrollToDate` still navigate between pages.
+`config.userScrollEnabled = false` disables user gestures but keeps the same state: programmatic
+changes of `focusedDate` and `scrollToDate` still navigate between pages.
 
 Mode changes animate with a zoom-style transition. The animation is opt-in: pass an explicit
-`BaseCalendarZoom` config; when `zoom` is omitted (`null`), mode changes
+`BaseCalendarZoom` in `BaseCalendarConfig.zoom`; when `zoom` is omitted (`null`), mode changes
 switch without animation. Material 3 `CalendarDefaults.zoom(...)` provides the default ladder
 `Month`, `Weeks(2)`, `Weeks(1)`, `Days(3)`, `Days(1)` with default animation settings; base users
 can construct `BaseCalendarZoom` directly.
@@ -187,9 +195,12 @@ val zoom = remember {
     )
 }
 
+val config = remember(zoom) {
+    CalendarDefaults.config(zoom = zoom)
+}
 Calendar(
     state = state,
-    zoom = zoom,
+    config = config,
 )
 ```
 
@@ -216,10 +227,10 @@ scope.launch {
 
 `scrollToDate` only navigates when the date belongs to `dateRange`. Changing `state.focusedDate`
 also scrolls the pager to the page containing the new date: with animation when
-`userScrollEnabled = true`, or without animation when `userScrollEnabled = false`. `scrollToDate`
-and `scrollPages` return `true` when the scroll completes and `false` when the date is out of range
-or the animation is interrupted by user input; an interrupted programmatic scroll keeps
-`focusedDate` consistent with the settled page.
+`config.userScrollEnabled = true`, or without animation when `config.userScrollEnabled = false`.
+`scrollToDate` and `scrollPages` return `true` when the scroll completes and `false` when the date
+is out of range or the animation is interrupted by user input; an interrupted programmatic scroll
+keeps `focusedDate` consistent with the settled page.
 
 The visible month title can read `state.currentRange.start.yearMonth`.
 
@@ -572,7 +583,7 @@ Calendar(state = state)
 
 Calendar(
     state = state,
-    userScrollEnabled = false,
+    config = remember { CalendarDefaults.config(userScrollEnabled = false) },
 )
 
 Calendar(
@@ -834,9 +845,9 @@ The public API is date-based and has one calendar component per layer:
   `selectionContent` slot instead of a color parameter.
 - Time selection is available through `BaseTimeSelectionState`, `rememberBaseTimeSelectionState`
   (with required `snapMinutes`) and Material 3 `rememberTimeSelectionState`.
-- Zoom is opt-in and configured through `BaseCalendarZoom` (mode ladder and
-  transition animation); `state.mode` drives the current mode, and the sample app shows a switcher
-  built from `zoom.modes`.
+- Zoom is opt-in and configured through `BaseCalendarConfig.zoom` with `BaseCalendarZoom`
+  (mode ladder and transition animation); `state.mode` drives the current mode, and the sample app
+  shows a switcher built from `zoom.modes`.
 
 ### On roadmap
 

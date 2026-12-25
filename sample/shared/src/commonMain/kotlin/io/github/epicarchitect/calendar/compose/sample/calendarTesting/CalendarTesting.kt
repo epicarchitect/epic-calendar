@@ -22,6 +22,7 @@ import io.github.epicarchitect.calendar.compose.material3.Calendar
 import io.github.epicarchitect.calendar.compose.material3.CalendarDefaults
 import io.github.epicarchitect.calendar.compose.material3.CalendarRanges
 import io.github.epicarchitect.calendar.compose.sample.CalendarZoomSwitcher
+import io.github.epicarchitect.calendar.compose.sample.Switch
 import io.github.epicarchitect.calendar.compose.sample.TestingLayout
 import io.github.epicarchitect.calendar.compose.sample.baseTesting.MonthCalendarConfigControls
 import io.github.epicarchitect.calendar.compose.sample.rangesTesting.testRanges
@@ -36,13 +37,17 @@ fun CalendarTesting(
     modifier: Modifier = Modifier,
     onBack: () -> Unit = {},
 ) {
+    val zoom = remember { CalendarDefaults.zoom() }
+    var zoomEnabled by remember { mutableStateOf(true) }
     var calendarConfig by remember(baseConfig) { mutableStateOf(baseConfig) }
     val today = remember { todayBySystem(TimeZoneContext.System.currentTimeZone()) }
     val state = rememberBaseCalendarState(
         dateRange = remember(today) { CalendarDefaults.dateRange(today) },
         initialFocusedDate = today,
     )
-    val zoom = remember { CalendarDefaults.zoom() }
+    val config = remember(calendarConfig, zoom, zoomEnabled) {
+        calendarConfig.copy(zoom = zoom.takeIf { zoomEnabled })
+    }
     val rangeColor = MaterialTheme.colorScheme.primaryContainer
 
     TestingLayout(
@@ -51,6 +56,11 @@ fun CalendarTesting(
         modifier = modifier,
         controls = {
             CalendarStateControls(state)
+            Switch(
+                onChange = { zoomEnabled = it },
+                checked = zoomEnabled,
+                text = "zoom",
+            )
             MonthCalendarConfigControls(
                 config = calendarConfig,
                 onConfigChange = { calendarConfig = it },
@@ -71,8 +81,7 @@ fun CalendarTesting(
                     .weight(1f)
                     .fillMaxWidth(),
                 state = state,
-                zoom = zoom,
-                config = calendarConfig,
+                config = config,
                 ranges = { dateRange ->
                     listOf(
                         CalendarRanges(

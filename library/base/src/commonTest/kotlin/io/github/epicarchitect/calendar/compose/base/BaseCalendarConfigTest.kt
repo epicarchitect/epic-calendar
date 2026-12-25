@@ -58,4 +58,6 @@ private fun testCalendarConfig(): BaseCalendarConfig = BaseCalendarConfig(
     displayOutsideDays = true,
     fixedSixWeekGrid = true,
     displayDaysOfWeek = true,
+    userScrollEnabled = true,
+    zoom = null,
 )

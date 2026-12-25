@@ -18,6 +18,7 @@ import io.github.epicarchitect.calendar.compose.base.localized
 import io.github.epicarchitect.calendar.compose.base.rememberBaseCalendarState
 import io.github.epicarchitect.calendar.compose.base.todayBySystem
 import io.github.epicarchitect.calendar.compose.material3.CalendarDefaults
+import io.github.epicarchitect.calendar.compose.sample.Switch
 import io.github.epicarchitect.calendar.compose.sample.TestingLayout
 import io.github.epicarchitect.calendar.compose.sample.rangesTesting.RangesBackground
 import io.github.epicarchitect.calendar.compose.sample.rangesTesting.testRanges
@@ -34,7 +35,14 @@ fun BaseTesting(
     modifier: Modifier = Modifier,
     onBack: () -> Unit = {},
 ) {
-    var config by remember(baseConfig) { mutableStateOf(baseConfig) }
+    val zoom = remember { CalendarDefaults.zoom() }
+    var zoomEnabled by remember { mutableStateOf(true) }
+    var config by remember(baseConfig) {
+        mutableStateOf(baseConfig.copy(userScrollEnabled = false))
+    }
+    val calendarConfig = remember(config, zoom, zoomEnabled) {
+        config.copy(zoom = zoom.takeIf { zoomEnabled })
+    }
     val locale = LocalLocale.current
     val today = remember { todayBySystem(TimeZoneContext.System.currentTimeZone()) }
     val state = rememberBaseCalendarState(
@@ -50,6 +58,11 @@ fun BaseTesting(
         controls = {
             MonthCalendarStateControls(state)
             CalendarModeControls(state)
+            Switch(
+                onChange = { zoomEnabled = it },
+                checked = zoomEnabled,
+                text = "zoom",
+            )
             MonthCalendarConfigControls(
                 config = config,
                 onConfigChange = { config = it },
@@ -80,8 +93,7 @@ fun BaseTesting(
                 )
             },
             state = state,
-            userScrollEnabled = false,
-            config = config,
+            config = calendarConfig,
             backgroundContent = { geometry ->
                 RangesBackground(
                     ranges = testRanges,

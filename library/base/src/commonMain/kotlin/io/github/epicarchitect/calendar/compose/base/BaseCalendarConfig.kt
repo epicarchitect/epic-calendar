@@ -16,6 +16,8 @@ data class BaseCalendarConfig(
     val displayOutsideDays: Boolean,
     val fixedSixWeekGrid: Boolean,
     val displayDaysOfWeek: Boolean,
+    val userScrollEnabled: Boolean,
+    val zoom: BaseCalendarZoom?,
 ) {
     init {
         require(rowsSpacerHeight >= 0.dp) { "rowsSpacerHeight must be >= 0.dp" }
