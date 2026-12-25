@@ -132,28 +132,37 @@ class BaseCalendarState internal constructor(
         targetDate: LocalDate,
         animate: Boolean,
         restoreFocusedDate: LocalDate,
+        mapping: EpicCalendarPageMapping = this.mapping,
+        pagerState: PagerState = this.pagerState,
     ): Boolean {
+        if (!isCurrentPageBinding(mapping = mapping, pagerState = pagerState)) return false
         val targetIndex = requireNotNull(mapping.indexOf(targetDate)) {
             "focusedDate must be in dateRange"
         }
         val pager = pagerState
         val atTarget = pager.currentPage == targetIndex && pager.currentPageOffsetFraction == 0f
-        if (atTarget && !pager.isScrollInProgress) return true
-
-        val completed = runInterruptibleScroll {
-            if (animate && !atTarget) {
-                pager.animateScrollToPage(targetIndex)
-            } else {
-                pager.scrollToPage(targetIndex)
+        var completed = true
+        if (!atTarget || pager.isScrollInProgress) {
+            completed = runInterruptibleScroll {
+                if (animate && !atTarget) {
+                    pager.animateScrollToPage(targetIndex)
+                } else {
+                    pager.scrollToPage(targetIndex)
+                }
             }
-        }
-        if (!completed && focusedDate == targetDate) {
-            focusedDate = restoreFocusedDate
+            if (!completed && focusedDate == targetDate) {
+                focusedDate = restoreFocusedDate
+            }
         }
         return completed
     }
 
-    internal fun syncFocusedDate(settledPage: Int) {
+    internal fun syncFocusedDate(
+        settledPage: Int,
+        mapping: EpicCalendarPageMapping = this.mapping,
+        pagerState: PagerState = this.pagerState,
+    ) {
+        if (!isCurrentPageBinding(mapping = mapping, pagerState = pagerState)) return
         if (settledPage in 0 until mapping.pageCount) {
             val focusedPageIndex = requireNotNull(mapping.indexOf(focusedDate)) {
                 "focusedDate must be in dateRange"
@@ -167,6 +176,11 @@ class BaseCalendarState internal constructor(
             }
         }
     }
+
+    private fun isCurrentPageBinding(
+        mapping: EpicCalendarPageMapping,
+        pagerState: PagerState,
+    ): Boolean = mapping === this.mapping && pagerState === this.pagerState
 }
 
 internal suspend fun runInterruptibleScroll(scroll: suspend () -> Unit): Boolean {

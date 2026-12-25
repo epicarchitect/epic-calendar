@@ -47,7 +47,7 @@ fun BaseCalendar(
         mapping to pagerState
     }
 
-    LaunchedEffect(state, pagerState, userScrollEnabled) {
+    LaunchedEffect(state, mapping, pagerState, userScrollEnabled) {
         var appliedFocusedDate = state.focusedDate
         coroutineScope {
             launch {
@@ -56,6 +56,8 @@ fun BaseCalendar(
                         targetDate = focusedDate,
                         animate = userScrollEnabled,
                         restoreFocusedDate = appliedFocusedDate,
+                        mapping = mapping,
+                        pagerState = pagerState,
                     )
                     appliedFocusedDate = if (completed) focusedDate else state.focusedDate
                 }
@@ -63,7 +65,11 @@ fun BaseCalendar(
             launch {
                 snapshotFlow { pagerState.settledPage }.collect { settledPage ->
                     if (state.focusedDate == appliedFocusedDate) {
-                        state.syncFocusedDate(settledPage)
+                        state.syncFocusedDate(
+                            settledPage = settledPage,
+                            mapping = mapping,
+                            pagerState = pagerState,
+                        )
                     }
                 }
             }

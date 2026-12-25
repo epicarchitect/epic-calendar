@@ -228,6 +228,62 @@ class BaseCalendarStateTest {
     }
 
     @Test
+    fun syncFocusedDateIgnoresSettledPageFromStaleMapping() {
+        val state = calendarState(
+            dateRange = LocalDate(2024, 1, 1)..LocalDate(2024, 12, 31),
+            focusedDate = LocalDate(2024, 2, 10),
+            firstDayOfWeek = DayOfWeek.MONDAY,
+            initialMode = EpicCalendarMode.Month,
+        )
+        val staleMapping = state.mapping
+        val stalePagerState = state.pagerState
+
+        state.mode = EpicCalendarMode.Days(1)
+        state.syncFocusedDate(
+            settledPage = 0,
+            mapping = staleMapping,
+            pagerState = stalePagerState,
+        )
+
+        assertEquals(LocalDate(2024, 2, 10), state.focusedDate)
+    }
+
+    @Test
+    fun syncPageToFocusedDateIgnoresStaleMapping() {
+        val state = calendarState(
+            dateRange = LocalDate(2024, 1, 1)..LocalDate(2024, 12, 31),
+            focusedDate = LocalDate(2024, 2, 10),
+            firstDayOfWeek = DayOfWeek.MONDAY,
+            initialMode = EpicCalendarMode.Month,
+            pagerStateFactory = { mapping ->
+                RecordingPagerState(
+                    currentPage = 0,
+                    pageCount = mapping.pageCount,
+                    scrolling = false,
+                    failScroll = false,
+                )
+            },
+        )
+        val staleMapping = state.mapping
+        val stalePagerState = state.pagerState as RecordingPagerState
+
+        state.mode = EpicCalendarMode.Days(1)
+        val completed = runSuspend {
+            state.syncPageToFocusedDate(
+                targetDate = LocalDate(2024, 2, 10),
+                animate = true,
+                restoreFocusedDate = LocalDate(2024, 2, 10),
+                mapping = staleMapping,
+                pagerState = stalePagerState,
+            )
+        }
+
+        assertFalse(completed)
+        assertEquals(0, stalePagerState.scrollCalls)
+        assertEquals(LocalDate(2024, 2, 10), state.focusedDate)
+    }
+
+    @Test
     fun syncPageToFocusedDateDoesNothingWhenPagerIsIdleAtTarget() {
         val state = calendarState(
             dateRange = LocalDate(2024, 1, 1)..LocalDate(2024, 12, 31),
