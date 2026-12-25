@@ -8,23 +8,23 @@ class TimelineModeSupportTest {
 
     @Test
     fun monthModeIsNotSupported() {
-        assertFalse(CalendarMode.Month.supportsTimeline)
+        assertFalse(supportsTimeline(CalendarMode.Month))
     }
 
     @Test
     fun dayModesFromOneToSevenAreSupported() {
         (1..7).forEach { count ->
-            assertTrue(CalendarMode.Days(count).supportsTimeline)
+            assertTrue(supportsTimeline(CalendarMode.Days(count)))
         }
     }
 
     @Test
     fun singleWeekModeIsSupported() {
-        assertTrue(CalendarMode.Weeks(1).supportsTimeline)
+        assertTrue(supportsTimeline(CalendarMode.Weeks(1)))
     }
 
     @Test
     fun multiWeekModeIsNotSupported() {
-        assertFalse(CalendarMode.Weeks(2).supportsTimeline)
+        assertFalse(supportsTimeline(CalendarMode.Weeks(2)))
     }
 }

@@ -11,15 +11,17 @@ expect fun DayOfWeek.localized(locale: Locale): String
 
 expect fun firstDayOfWeek(locale: Locale): DayOfWeek
 
-fun DayOfWeek.index(firstDayOfWeek: DayOfWeek): Int =
-    (isoDayNumber - firstDayOfWeek.isoDayNumber + CalendarConstants.DayOfWeekAmount) %
-        CalendarConstants.DayOfWeekAmount
+fun dayOfWeekIndex(
+    dayOfWeek: DayOfWeek,
+    firstDayOfWeek: DayOfWeek,
+): Int = (dayOfWeek.isoDayNumber - firstDayOfWeek.isoDayNumber + CalendarConstants.DayOfWeekAmount) %
+    CalendarConstants.DayOfWeekAmount
 
 internal fun weekStart(
     date: LocalDate,
     firstDayOfWeek: DayOfWeek,
 ): LocalDate = date.minus(
-    value = date.dayOfWeek.index(firstDayOfWeek),
+    value = dayOfWeekIndex(dayOfWeek = date.dayOfWeek, firstDayOfWeek = firstDayOfWeek),
     unit = DateTimeUnit.DAY,
 )
 

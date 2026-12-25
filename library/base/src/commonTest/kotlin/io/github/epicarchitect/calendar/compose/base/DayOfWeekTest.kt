@@ -15,7 +15,7 @@ class DayOfWeekTest {
             expectedOrder.forEachIndexed { expectedIndex, day ->
                 assertEquals(
                     expected = expectedIndex,
-                    actual = day.index(firstDayOfWeek),
+                    actual = dayOfWeekIndex(dayOfWeek = day, firstDayOfWeek = firstDayOfWeek),
                     message = "$day must be at index $expectedIndex when $firstDayOfWeek starts the week",
                 )
             }
@@ -24,18 +24,18 @@ class DayOfWeekTest {
 
     @Test
     fun indexReturnsConcreteExpectedValues() {
-        assertEquals(0, DayOfWeek.MONDAY.index(DayOfWeek.MONDAY))
-        assertEquals(1, DayOfWeek.MONDAY.index(DayOfWeek.SUNDAY))
-        assertEquals(6, DayOfWeek.SUNDAY.index(DayOfWeek.MONDAY))
-        assertEquals(5, DayOfWeek.SATURDAY.index(DayOfWeek.MONDAY))
-        assertEquals(6, DayOfWeek.FRIDAY.index(DayOfWeek.SATURDAY))
-        assertEquals(1, DayOfWeek.THURSDAY.index(DayOfWeek.WEDNESDAY))
+        assertEquals(0, dayOfWeekIndex(DayOfWeek.MONDAY, DayOfWeek.MONDAY))
+        assertEquals(1, dayOfWeekIndex(DayOfWeek.MONDAY, DayOfWeek.SUNDAY))
+        assertEquals(6, dayOfWeekIndex(DayOfWeek.SUNDAY, DayOfWeek.MONDAY))
+        assertEquals(5, dayOfWeekIndex(DayOfWeek.SATURDAY, DayOfWeek.MONDAY))
+        assertEquals(6, dayOfWeekIndex(DayOfWeek.FRIDAY, DayOfWeek.SATURDAY))
+        assertEquals(1, dayOfWeekIndex(DayOfWeek.THURSDAY, DayOfWeek.WEDNESDAY))
     }
 
     @Test
     fun indexOfFirstDayOfWeekIsZero() {
         DayOfWeek.entries.forEach { firstDayOfWeek ->
-            assertEquals(0, firstDayOfWeek.index(firstDayOfWeek))
+            assertEquals(0, dayOfWeekIndex(dayOfWeek = firstDayOfWeek, firstDayOfWeek = firstDayOfWeek))
         }
     }
 

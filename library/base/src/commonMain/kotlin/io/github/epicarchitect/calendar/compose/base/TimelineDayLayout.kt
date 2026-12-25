@@ -39,7 +39,8 @@ fun calculateTimelineDayLayout(
             .asSequence()
             .withIndex()
             .mapNotNull { (eventIndex, event) ->
-                event.timedSegmentFor(
+                timedSegmentFor(
+                    event = event,
                     eventIndex = eventIndex,
                     date = date,
                     windowStartMinute = startMinute,
@@ -55,12 +56,44 @@ fun calculateTimelineDayLayout(
     )
 }
 
-private fun TimelineEvent.timedSegmentFor(
+private fun timedSegmentFor(
+    event: TimelineEvent,
     eventIndex: Int,
     date: LocalDate,
     windowStartMinute: Int,
     windowEndMinute: Int,
 ): TimelineEventSegment? {
+    val clipped = clippedDayMinutes(
+        start = event.start,
+        endExclusive = event.endExclusive,
+        date = date,
+        windowStartMinute = windowStartMinute,
+        windowEndMinute = windowEndMinute,
+    ) ?: return null
+    val (startMinute, endMinute) = clipped
+
+    return TimelineEventSegment(
+        event = event,
+        eventIndex = eventIndex,
+        date = date,
+        startMinute = startMinute,
+        endMinute = endMinute,
+        column = 0,
+        columnCount = 1,
+        continuesBefore = event.start.date < date ||
+            event.start.hour * MinutesPerHour + event.start.minute < startMinute,
+        continuesAfter = event.endExclusive.date > date ||
+            event.endExclusive.hour * MinutesPerHour + event.endExclusive.minute > endMinute,
+    )
+}
+
+internal fun clippedDayMinutes(
+    start: LocalDateTime,
+    endExclusive: LocalDateTime,
+    date: LocalDate,
+    windowStartMinute: Int,
+    windowEndMinute: Int,
+): Pair<Int, Int>? {
     val dayStart = LocalDateTime(
         date = date,
         time = LocalTime(hour = 0, minute = 0),
@@ -71,39 +104,26 @@ private fun TimelineEvent.timedSegmentFor(
     )
     val clippedStart = if (start > dayStart) start else dayStart
     val clippedEnd = if (endExclusive < dayEnd) endExclusive else dayEnd
+    if (clippedEnd <= clippedStart) return null
 
-    return if (clippedEnd <= clippedStart) {
-        null
+    val startMinute = minuteOfDay(dateTime = clippedStart, date = date)
+        .coerceAtLeast(windowStartMinute)
+    val endMinute = minuteOfDay(dateTime = clippedEnd, date = date)
+        .coerceAtMost(windowEndMinute)
+    return if (endMinute > startMinute) {
+        startMinute to endMinute
     } else {
-        val startMinute = clippedStart.minuteOfDay(date)
-            .coerceAtLeast(windowStartMinute)
-        val endMinute = clippedEnd.minuteOfDay(date)
-            .coerceAtMost(windowEndMinute)
-
-        if (endMinute <= startMinute) {
-            null
-        } else {
-            TimelineEventSegment(
-                event = this,
-                eventIndex = eventIndex,
-                date = date,
-                startMinute = startMinute,
-                endMinute = endMinute,
-                column = 0,
-                columnCount = 1,
-                continuesBefore = start.date < date ||
-                    start.hour * MinutesPerHour + start.minute < startMinute,
-                continuesAfter = endExclusive.date > date ||
-                    endExclusive.hour * MinutesPerHour + endExclusive.minute > endMinute,
-            )
-        }
+        null
     }
 }
 
-private fun LocalDateTime.minuteOfDay(date: LocalDate): Int = when {
-    this.date < date -> 0
-    this.date > date -> MinutesPerDay
-    else -> hour * MinutesPerHour + minute
+internal fun minuteOfDay(
+    dateTime: LocalDateTime,
+    date: LocalDate,
+): Int = when {
+    dateTime.date < date -> 0
+    dateTime.date > date -> MinutesPerDay
+    else -> dateTime.hour * MinutesPerHour + dateTime.minute
 }
 
 private fun layoutOverlaps(segments: List<TimelineEventSegment>): List<TimelineEventSegment> {

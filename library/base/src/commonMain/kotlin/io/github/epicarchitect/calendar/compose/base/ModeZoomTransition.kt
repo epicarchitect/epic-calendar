@@ -26,7 +26,7 @@ internal fun <T> ModeZoomTransition(
     AnimatedContent(
         targetState = target,
         transitionSpec = {
-            val zoomIn = modeOf(targetState).zoomRank() > modeOf(initialState).zoomRank()
+            val zoomIn = zoomRank(modeOf(targetState)) > zoomRank(modeOf(initialState))
             if (zoomIn) zoom.zoomInTransition else zoom.zoomOutTransition
         },
         contentKey = modeOf,

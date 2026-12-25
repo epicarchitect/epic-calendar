@@ -17,8 +17,8 @@ data class BaseCalendarZoom(
     }
 }
 
-internal fun CalendarMode.zoomRank(): Float = when (this) {
+internal fun zoomRank(mode: CalendarMode): Float = when (mode) {
     CalendarMode.Month -> 0f
-    is CalendarMode.Weeks -> 1f + 1f / count
-    is CalendarMode.Days -> 3f + 1f / count
+    is CalendarMode.Weeks -> 1f + 1f / mode.count
+    is CalendarMode.Days -> 3f + 1f / mode.count
 }

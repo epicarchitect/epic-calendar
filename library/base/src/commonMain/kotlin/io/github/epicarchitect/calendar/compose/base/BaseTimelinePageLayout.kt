@@ -40,7 +40,7 @@ fun BaseTimelinePage(
     contentPadding: PaddingValues = PaddingValues(0.dp),
     dayOverlay: TimelineDayOverlayContent? = null,
 ) {
-    val timelineSupported = page.mode.supportsTimeline
+    val timelineSupported = supportsTimeline(page.mode)
     val layoutDirection = LocalLayoutDirection.current
     Column(modifier = modifier.fillMaxSize()) {
         Row(modifier = Modifier.fillMaxWidth()) {

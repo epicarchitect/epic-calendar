@@ -75,7 +75,7 @@ class BaseCalendarTimeline internal constructor(
         backgroundContent = backgroundContent,
         layoutContent = layoutContent,
         scrollMinutes = mutableStateOf(
-            value = initialScrollTime.inWindowMinutes(config).toFloat(),
+            value = inWindowMinutes(time = initialScrollTime, config = config).toFloat(),
         ),
     )
 
@@ -101,7 +101,7 @@ class BaseCalendarTimeline internal constructor(
             )
         }
         set(value) {
-            scrollMinutes.value = value.inWindowMinutes(config).toFloat()
+            scrollMinutes.value = inWindowMinutes(time = value, config = config).toFloat()
         }
 
     internal var scrollMinute: Float
@@ -140,7 +140,7 @@ fun rememberBaseCalendarTimeline(
     val currentTimeLabelContent by rememberUpdatedState(timeLabelContent)
     val scrollMinutes = rememberSaveable {
         mutableStateOf(
-            value = initialScrollTime.inWindowMinutes(config).toFloat(),
+            value = inWindowMinutes(time = initialScrollTime, config = config).toFloat(),
         )
     }
 
@@ -167,7 +167,10 @@ fun rememberBaseCalendarTimeline(
     }
 }
 
-private fun LocalTime.inWindowMinutes(config: BaseTimelineConfig): Int = (hour * MinutesPerHour + minute).coerceIn(
+private fun inWindowMinutes(
+    time: LocalTime,
+    config: BaseTimelineConfig,
+): Int = (time.hour * MinutesPerHour + time.minute).coerceIn(
     minimumValue = config.startMinute,
     maximumValue = config.endMinute,
 )

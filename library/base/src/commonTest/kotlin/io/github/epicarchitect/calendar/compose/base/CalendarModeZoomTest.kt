@@ -11,10 +11,10 @@ class CalendarModeZoomTest {
 
     @Test
     fun zoomRankOrdersModesFromMonthToSingleDay() {
-        assertTrue(CalendarMode.Month.zoomRank() < CalendarMode.Weeks(2).zoomRank())
-        assertTrue(CalendarMode.Weeks(2).zoomRank() < CalendarMode.Weeks(1).zoomRank())
-        assertTrue(CalendarMode.Weeks(1).zoomRank() < CalendarMode.Days(3).zoomRank())
-        assertTrue(CalendarMode.Days(3).zoomRank() < CalendarMode.Days(1).zoomRank())
+        assertTrue(zoomRank(CalendarMode.Month) < zoomRank(CalendarMode.Weeks(2)))
+        assertTrue(zoomRank(CalendarMode.Weeks(2)) < zoomRank(CalendarMode.Weeks(1)))
+        assertTrue(zoomRank(CalendarMode.Weeks(1)) < zoomRank(CalendarMode.Days(3)))
+        assertTrue(zoomRank(CalendarMode.Days(3)) < zoomRank(CalendarMode.Days(1)))
     }
 
     @Test

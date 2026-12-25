@@ -25,11 +25,15 @@ internal fun rememberTimeSelectionSpans(
             emptyMap()
         } else {
             dates.mapNotNull { date ->
-                selection.clippedSpan(
+                clippedDayMinutes(
+                    start = selection.start,
+                    endExclusive = selection.endExclusive,
                     date = date,
                     windowStartMinute = config.startMinute,
                     windowEndMinute = config.endMinute,
-                )?.let { date to it }
+                )?.let { (startMinute, endMinute) ->
+                    date to TimeSelectionSpan(startMinute = startMinute, endMinute = endMinute)
+                }
             }.toMap()
         }
     }
@@ -127,35 +131,6 @@ internal fun resolveTimeSelectionSpan(
         .coerceAtLeast(start + snapMinutes)
         .coerceAtMost(endMinute)
     return TimeSelectionSpan(startMinute = start, endMinute = end)
-}
-
-private fun BaseTimeSelection.clippedSpan(
-    date: LocalDate,
-    windowStartMinute: Int,
-    windowEndMinute: Int,
-): TimeSelectionSpan? {
-    val dayStart = LocalDateTime(date = date, time = LocalTime(hour = 0, minute = 0))
-    val dayEnd = LocalDateTime(
-        date = date.plus(value = 1, unit = DateTimeUnit.DAY),
-        time = LocalTime(hour = 0, minute = 0),
-    )
-    val clippedStart = if (start > dayStart) start else dayStart
-    val clippedEnd = if (endExclusive < dayEnd) endExclusive else dayEnd
-    if (clippedEnd <= clippedStart) return null
-
-    val startMinute = clippedStart.minuteOfDay(date).coerceAtLeast(windowStartMinute)
-    val endMinute = clippedEnd.minuteOfDay(date).coerceAtMost(windowEndMinute)
-    return if (endMinute > startMinute) {
-        TimeSelectionSpan(startMinute = startMinute, endMinute = endMinute)
-    } else {
-        null
-    }
-}
-
-private fun LocalDateTime.minuteOfDay(date: LocalDate): Int = when {
-    this.date < date -> 0
-    this.date > date -> MinutesPerDay
-    else -> hour * MinutesPerHour + minute
 }
 
 private fun Offset.toTimelinePosition(

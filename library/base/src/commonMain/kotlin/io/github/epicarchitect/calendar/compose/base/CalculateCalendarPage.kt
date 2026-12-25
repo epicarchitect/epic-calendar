@@ -105,7 +105,10 @@ private fun monthPage(
         mode = mode,
     )
     val monthFirstDate = currentRange.start
-    val leadingDays = monthFirstDate.dayOfWeek.index(firstDayOfWeek)
+    val leadingDays = dayOfWeekIndex(
+        dayOfWeek = monthFirstDate.dayOfWeek,
+        firstDayOfWeek = firstDayOfWeek,
+    )
     val monthCellCount = leadingDays + pageDate.yearMonth.numberOfDays
     val rowCount = if (fixedSixWeekGrid) {
         CalendarConstants.FixedMonthRowAmount
