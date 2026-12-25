@@ -1,6 +1,5 @@
 package epicarchitect.calendar.base.compose.calendar
 
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -8,19 +7,14 @@ import androidx.compose.ui.unit.dp
 data class BaseTimelineConfig(
     val hourHeight: Dp,
     val timeAxisWidth: Dp,
-    val allDayEventHeight: Dp,
     val eventGap: Dp,
     val eventShape: Shape,
-    val allDayShape: Shape,
-    val gridLineColor: Color,
     val startHour: Int,
     val endHour: Int,
-    val showAllDayEvents: Boolean,
 ) {
     init {
         require(hourHeight > 0.dp) { "hourHeight must be > 0.dp" }
         require(timeAxisWidth >= 0.dp) { "timeAxisWidth must be >= 0.dp" }
-        require(allDayEventHeight > 0.dp) { "allDayEventHeight must be > 0.dp" }
         require(eventGap >= 0.dp) { "eventGap must be >= 0.dp" }
         require(startHour in MinHour..MaxStartHour) {
             "startHour must be in $MinHour..$MaxStartHour"

@@ -1,7 +1,6 @@
 package epicarchitect.calendar.base.compose.calendar
 
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalTime
 import kotlin.test.Test
@@ -124,12 +123,8 @@ class BaseCalendarTimelineTest {
 private fun testTimelineConfig(): BaseTimelineConfig = BaseTimelineConfig(
     hourHeight = 64.dp,
     timeAxisWidth = 52.dp,
-    allDayEventHeight = 30.dp,
     eventGap = 2.dp,
     eventShape = RoundedCornerShape(8.dp),
-    allDayShape = RoundedCornerShape(7.dp),
-    gridLineColor = Color.Transparent,
     startHour = 0,
     endHour = 24,
-    showAllDayEvents = true,
 )

@@ -1,6 +1,6 @@
 package epicarchitect.calendar.compose.material3
 
-import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -12,7 +12,6 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import epicarchitect.calendar.base.TimelineEventSegment
 import epicarchitect.calendar.base.compose.calendar.BaseCalendar
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarRanges
@@ -24,9 +23,11 @@ import epicarchitect.calendar.base.compose.calendar.BaseDayOfWeekContent
 import epicarchitect.calendar.base.compose.calendar.BaseTimeSelection
 import epicarchitect.calendar.base.compose.calendar.BaseTimeSelectionState
 import epicarchitect.calendar.base.compose.calendar.BaseTimelineConfig
+import epicarchitect.calendar.base.compose.calendar.TimelineBackgroundContent
 import epicarchitect.calendar.base.compose.calendar.TimelineDayOverlayContent
 import epicarchitect.calendar.base.compose.calendar.TimelineEventItem
 import epicarchitect.calendar.base.compose.calendar.TimelineEventsProvider
+import epicarchitect.calendar.base.compose.calendar.TimelineLayoutContent
 import epicarchitect.calendar.base.compose.calendar.TimelineSelectionContent
 import epicarchitect.calendar.base.compose.calendar.TimelineTimeLabelContent
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
@@ -151,15 +152,21 @@ fun rememberEpicTimeSelectionState(
     snapMinutes = snapMinutes,
 )
 
+@Suppress("LongParameterList")
 @Composable
 fun rememberEpicCalendarTimeline(
     events: (ClosedRange<LocalDate>) -> List<EpicTimelineEvent> = { emptyList() },
+    allDayEvents: (ClosedRange<LocalDate>) -> List<EpicAllDayEvent> = { emptyList() },
     config: BaseTimelineConfig = EpicTimelineDefaults.config(),
     initialScrollTime: LocalTime = remember { LocalTime(hour = 8, minute = 0) },
     timeSelection: BaseTimeSelectionState? = null,
-    eventContent: @Composable BoxScope.(TimelineEventSegment, EpicTimelineEvent) -> Unit = { segment, item ->
+    eventContent: EpicTimelineEventContent = { item, _ ->
         EpicTimelineDefaults.EventContent(
-            segment = segment,
+            item = item,
+        )
+    },
+    allDayEventContent: EpicAllDayEventContent = { item, _ ->
+        EpicTimelineDefaults.AllDayEventContent(
             item = item,
         )
     },
@@ -168,17 +175,46 @@ fun rememberEpicCalendarTimeline(
     },
     selectionColor: Color = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
     selectionShape: Shape = RectangleShape,
+    backgroundContent: TimelineBackgroundContent? = { timelineConfig, dates ->
+        EpicTimelineDefaults.GridContent(
+            config = timelineConfig,
+            dates = dates,
+            modifier = Modifier.matchParentSize(),
+        )
+    },
+    layoutContent: TimelineLayoutContent = { scope ->
+        val activeDates = scope.dates.filter { date -> date in scope.dateRange }
+        val activeRange = if (activeDates.isEmpty()) {
+            null
+        } else {
+            activeDates.min()..activeDates.max()
+        }
+        val pageAllDayEvents = activeRange
+            ?.let(allDayEvents)
+            .orEmpty()
+        Column {
+            EpicTimelineDefaults.AllDayLaneContent(
+                dates = scope.dates,
+                dateRange = scope.dateRange,
+                events = pageAllDayEvents,
+                config = scope.config,
+                eventContent = allDayEventContent,
+            )
+            scope.timedContent()
+        }
+    },
 ): EpicCalendarTimeline {
     val currentEvents by rememberUpdatedState(events)
     val currentEventContent by rememberUpdatedState(eventContent)
+    val currentLayoutContent by rememberUpdatedState(layoutContent)
     val baseEvents: TimelineEventsProvider = remember {
         { dateRange ->
-            currentEvents(dateRange).map { epicEvent ->
+            currentEvents(dateRange).map { event ->
                 TimelineEventItem(
-                    event = epicEvent.event,
-                    key = epicEvent.key,
+                    event = event.event,
+                    key = event.key,
                     content = { segment ->
-                        currentEventContent(segment, epicEvent)
+                        currentEventContent(event, segment.date)
                     },
                 )
             }
@@ -195,6 +231,12 @@ fun rememberEpicCalendarTimeline(
         }
     }
 
+    val baseLayoutContent: TimelineLayoutContent = remember {
+        { scope ->
+            currentLayoutContent(scope)
+        }
+    }
+
     return rememberBaseCalendarTimeline(
         events = baseEvents,
         timeLabelContent = timeLabelContent,
@@ -202,6 +244,8 @@ fun rememberEpicCalendarTimeline(
         initialScrollTime = initialScrollTime,
         timeSelection = timeSelection,
         selectionContent = selectionContent,
+        backgroundContent = backgroundContent,
+        layoutContent = baseLayoutContent,
     )
 }
 

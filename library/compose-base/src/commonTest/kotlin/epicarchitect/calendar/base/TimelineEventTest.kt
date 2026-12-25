@@ -25,7 +25,6 @@ class TimelineEventTest {
         val event = TimelineEvent(
             start = dateTime(hour = 9, minute = 30),
             endExclusive = dateTime(hour = 10, minute = 15),
-            isAllDay = false,
         )
 
         assertEquals(expected = dateTime(hour = 9, minute = 30), actual = event.start)
@@ -38,7 +37,6 @@ class TimelineEventTest {
             TimelineEvent(
                 start = dateTime(hour = 9, minute = 0),
                 endExclusive = dateTime(hour = 9, minute = 0),
-                isAllDay = false,
             )
         }
     }
@@ -49,46 +47,7 @@ class TimelineEventTest {
             TimelineEvent(
                 start = dateTime(hour = 10, minute = 0),
                 endExclusive = dateTime(hour = 9, minute = 0),
-                isAllDay = false,
             )
         }
-    }
-
-    @Test
-    fun allDayEventStartingNotAtMidnightIsRejected() {
-        assertFailsWith<IllegalArgumentException> {
-            TimelineEvent(
-                start = dateTime(hour = 0, minute = 1),
-                endExclusive = dateTime(hour = 0, minute = 0),
-                isAllDay = true,
-            )
-        }
-    }
-
-    @Test
-    fun allDayEventEndingNotAtMidnightIsRejected() {
-        assertFailsWith<IllegalArgumentException> {
-            TimelineEvent(
-                start = dateTime(hour = 0, minute = 0),
-                endExclusive = dateTime(hour = 12, minute = 0),
-                isAllDay = true,
-            )
-        }
-    }
-
-    @Test
-    fun allDayEventWithMidnightBoundsIsCreated() {
-        val event = TimelineEvent(
-            start = dateTime(hour = 0, minute = 0),
-            endExclusive = LocalDateTime(
-                date = LocalDate(2026, 3, 11),
-                time = LocalTime(hour = 0, minute = 0),
-            ),
-            isAllDay = true,
-        )
-
-        assertTrue(event.isAllDay)
-        assertEquals(expected = LocalTime(0, 0), actual = event.start.time)
-        assertEquals(expected = LocalTime(0, 0), actual = event.endExclusive.time)
     }
 }

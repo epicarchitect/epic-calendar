@@ -1,7 +1,6 @@
 package epicarchitect.calendar.base.compose.calendar
 
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -34,16 +33,6 @@ class BaseTimelineConfigTest {
     fun timeAxisWidthMustBeNonNegative() {
         assertFailsWith<IllegalArgumentException> {
             testTimelineConfig().copy(timeAxisWidth = (-1).dp)
-        }
-    }
-
-    @Test
-    fun allDayEventHeightMustBePositive() {
-        assertFailsWith<IllegalArgumentException> {
-            testTimelineConfig().copy(allDayEventHeight = 0.dp)
-        }
-        assertFailsWith<IllegalArgumentException> {
-            testTimelineConfig().copy(allDayEventHeight = (-1).dp)
         }
     }
 
@@ -94,12 +83,8 @@ class BaseTimelineConfigTest {
 private fun testTimelineConfig(): BaseTimelineConfig = BaseTimelineConfig(
     hourHeight = 64.dp,
     timeAxisWidth = 52.dp,
-    allDayEventHeight = 30.dp,
     eventGap = 2.dp,
     eventShape = RoundedCornerShape(8.dp),
-    allDayShape = RoundedCornerShape(7.dp),
-    gridLineColor = Color.Transparent,
     startHour = 0,
     endHour = 24,
-    showAllDayEvents = true,
 )

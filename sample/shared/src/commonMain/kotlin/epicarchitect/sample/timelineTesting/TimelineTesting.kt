@@ -21,10 +21,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import epicarchitect.calendar.base.EpicCalendarMode
 import epicarchitect.calendar.base.TimelineEvent
-import epicarchitect.calendar.base.TimelineEventSegment
 import epicarchitect.calendar.base.compose.calendar.BaseCalendarConfig
 import epicarchitect.calendar.base.compose.calendar.rememberBaseCalendarState
 import epicarchitect.calendar.base.todayBySystem
+import epicarchitect.calendar.compose.material3.EpicAllDayEvent
 import epicarchitect.calendar.compose.material3.EpicCalendar
 import epicarchitect.calendar.compose.material3.EpicCalendarDefaults
 import epicarchitect.calendar.compose.material3.EpicCalendarZoomSwitcher
@@ -59,14 +59,11 @@ fun TimelineTesting(
         initialMode = EpicCalendarMode.Days(1),
     )
     val events = remember(today) { timelineEvents(today) }
-    val config = EpicTimelineDefaults.config(
-        hourHeight = 60.dp,
-        startHour = 0,
-        endHour = 24,
-        showAllDayEvents = showAllDayEvents,
-    )
+    val allDayEvents = remember(today, showAllDayEvents) {
+        if (showAllDayEvents) timelineAllDayEvents(today) else emptyList()
+    }
     var selectedEvent by remember { mutableStateOf<EpicTimelineEvent?>(null) }
-    val timeSelection = rememberEpicTimeSelectionState()
+    var selectedAllDayEvent by remember { mutableStateOf<EpicAllDayEvent?>(null) }
     val zoom = remember {
         EpicCalendarDefaults.zoom().copy(
             modes = listOf(
@@ -78,13 +75,19 @@ fun TimelineTesting(
     }
     val timeline = rememberEpicCalendarTimeline(
         events = { events },
-        config = config,
-        timeSelection = timeSelection,
-        eventContent = { segment, item ->
-            TimelineEventContent(
-                segment = segment,
+        allDayEvents = { allDayEvents },
+        config = EpicTimelineDefaults.config(hourHeight = 60.dp, startHour = 0, endHour = 24),
+        timeSelection = rememberEpicTimeSelectionState(),
+        eventContent = { item, _ ->
+            EpicTimelineDefaults.EventContent(
                 item = item,
-                onEventClick = { selectedEvent = events[segment.eventIndex] },
+                modifier = Modifier.clickable { selectedEvent = item },
+            )
+        },
+        allDayEventContent = { item, _ ->
+            EpicTimelineDefaults.AllDayEventContent(
+                item = item,
+                modifier = Modifier.clickable { selectedAllDayEvent = item },
             )
         },
     )
@@ -136,60 +139,74 @@ fun TimelineTesting(
         }
     }
 
+    TimelineEventDialogs(
+        selectedEvent = selectedEvent,
+        selectedAllDayEvent = selectedAllDayEvent,
+        onTimedEventDismiss = { selectedEvent = null },
+        onAllDayEventDismiss = { selectedAllDayEvent = null },
+    )
+}
+
+@Composable
+private fun TimelineEventDialogs(
+    selectedEvent: EpicTimelineEvent?,
+    selectedAllDayEvent: EpicAllDayEvent?,
+    onTimedEventDismiss: () -> Unit,
+    onAllDayEventDismiss: () -> Unit,
+) {
     selectedEvent?.let { selected ->
         EventDetailsDialog(
-            selected = selected,
-            onDismiss = { selectedEvent = null },
+            title = selected.title,
+            subtitle = selected.subtitle,
+            rows = listOf(
+                "Start" to formatDateTime(selected.event.start),
+                "End" to formatDateTime(selected.event.endExclusive),
+                "All day" to "No",
+            ),
+            onDismiss = onTimedEventDismiss,
+        )
+    }
+    selectedAllDayEvent?.let { selected ->
+        EventDetailsDialog(
+            title = selected.title,
+            subtitle = selected.subtitle,
+            rows = listOf(
+                "Start date" to selected.startDate.toString(),
+                "End date (exclusive)" to selected.endDateExclusive.toString(),
+                "All day" to "Yes",
+            ),
+            onDismiss = onAllDayEventDismiss,
         )
     }
 }
 
 @Composable
-private fun TimelineEventContent(
-    segment: TimelineEventSegment,
-    item: EpicTimelineEvent,
-    onEventClick: () -> Unit,
-) {
-    EpicTimelineDefaults.EventContent(
-        segment = segment,
-        item = item,
-        modifier = Modifier.clickable {
-            onEventClick()
-        },
-    )
-}
-
-@Composable
 private fun EventDetailsDialog(
-    selected: EpicTimelineEvent,
+    title: String,
+    subtitle: String?,
+    rows: List<Pair<String, String>>,
     onDismiss: () -> Unit,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text(text = selected.title)
+            Text(text = title)
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                selected.subtitle?.let { subtitle ->
+                subtitle?.let { text ->
                     Text(
-                        text = subtitle,
+                        text = text,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                EventInfo(
-                    label = "Start",
-                    value = formatDateTime(selected.event.start),
-                )
-                EventInfo(
-                    label = "End",
-                    value = formatDateTime(selected.event.endExclusive),
-                )
-                EventInfo(
-                    label = "All day",
-                    value = if (selected.event.isAllDay) "Yes" else "No",
-                )
+                rows.forEach { (label, value) ->
+                    EventInfo(
+                        label = label,
+                        value = value,
+                    )
+                }
             }
         },
         confirmButton = {
@@ -228,38 +245,13 @@ private fun formatDateTime(value: LocalDateTime): String = buildString {
 
 private fun timelineEvents(today: LocalDate): List<EpicTimelineEvent> {
     val tomorrow = today.plus(value = DayOffsetTomorrow, unit = DateTimeUnit.DAY)
-    val dayAfterTomorrow = tomorrow.plus(value = DayOffsetTomorrow, unit = DateTimeUnit.DAY)
     val nextWeek = today.plus(value = DayOffsetNextWeek, unit = DateTimeUnit.DAY)
 
     return listOf(
         EpicTimelineEvent(
             event = TimelineEvent(
-                start = LocalDateTime(date = today, time = LocalTime(hour = Midnight, minute = ZeroMinute)),
-                endExclusive = LocalDateTime(date = tomorrow, time = LocalTime(hour = Midnight, minute = ZeroMinute)),
-                isAllDay = true,
-            ),
-            key = "sprint-day",
-            title = "Sprint day",
-            subtitle = null,
-        ),
-        EpicTimelineEvent(
-            event = TimelineEvent(
-                start = LocalDateTime(date = tomorrow, time = LocalTime(hour = Midnight, minute = ZeroMinute)),
-                endExclusive = LocalDateTime(
-                    date = dayAfterTomorrow,
-                    time = LocalTime(hour = Midnight, minute = ZeroMinute),
-                ),
-                isAllDay = true,
-            ),
-            key = "conference",
-            title = "Conference",
-            subtitle = "Day 1",
-        ),
-        EpicTimelineEvent(
-            event = TimelineEvent(
                 start = LocalDateTime(date = today, time = LocalTime(hour = Hour9, minute = ZeroMinute)),
                 endExclusive = LocalDateTime(date = today, time = LocalTime(hour = Hour10, minute = Minute30)),
-                isAllDay = false,
             ),
             key = "deep-work",
             title = "Deep work",
@@ -269,27 +261,22 @@ private fun timelineEvents(today: LocalDate): List<EpicTimelineEvent> {
             event = TimelineEvent(
                 start = LocalDateTime(date = today, time = LocalTime(hour = Hour10, minute = ZeroMinute)),
                 endExclusive = LocalDateTime(date = today, time = LocalTime(hour = Hour11, minute = ZeroMinute)),
-                isAllDay = false,
             ),
             key = "design-review",
             title = "Design review",
-            subtitle = null,
         ),
         EpicTimelineEvent(
             event = TimelineEvent(
                 start = LocalDateTime(date = today, time = LocalTime(hour = Hour13, minute = Minute15)),
                 endExclusive = LocalDateTime(date = today, time = LocalTime(hour = Hour14, minute = ZeroMinute)),
-                isAllDay = false,
             ),
             key = "gym",
             title = "Gym",
-            subtitle = null,
         ),
         EpicTimelineEvent(
             event = TimelineEvent(
                 start = LocalDateTime(date = today, time = LocalTime(hour = Hour23, minute = ZeroMinute)),
                 endExclusive = LocalDateTime(date = tomorrow, time = LocalTime(hour = Hour1, minute = ZeroMinute)),
-                isAllDay = false,
             ),
             key = "night-release",
             title = "Night release",
@@ -299,21 +286,38 @@ private fun timelineEvents(today: LocalDate): List<EpicTimelineEvent> {
             event = TimelineEvent(
                 start = LocalDateTime(date = tomorrow, time = LocalTime(hour = Hour9, minute = Minute30)),
                 endExclusive = LocalDateTime(date = tomorrow, time = LocalTime(hour = Hour11, minute = ZeroMinute)),
-                isAllDay = false,
             ),
             key = "planning",
             title = "Planning",
-            subtitle = null,
         ),
         EpicTimelineEvent(
             event = TimelineEvent(
                 start = LocalDateTime(date = nextWeek, time = LocalTime(hour = Hour16, minute = ZeroMinute)),
                 endExclusive = LocalDateTime(date = nextWeek, time = LocalTime(hour = Hour17, minute = ZeroMinute)),
-                isAllDay = false,
             ),
             key = "retrospective",
             title = "Retrospective",
-            subtitle = null,
+        ),
+    )
+}
+
+private fun timelineAllDayEvents(today: LocalDate): List<EpicAllDayEvent> {
+    val tomorrow = today.plus(value = DayOffsetTomorrow, unit = DateTimeUnit.DAY)
+    val dayAfterTomorrow = tomorrow.plus(value = DayOffsetTomorrow, unit = DateTimeUnit.DAY)
+
+    return listOf(
+        EpicAllDayEvent(
+            startDate = today,
+            endDateExclusive = tomorrow,
+            key = "sprint-day",
+            title = "Sprint day",
+        ),
+        EpicAllDayEvent(
+            startDate = tomorrow,
+            endDateExclusive = dayAfterTomorrow,
+            key = "conference",
+            title = "Conference",
+            subtitle = "Day 1",
         ),
     )
 }
@@ -332,7 +336,6 @@ private fun TimelineTestingPreview() {
 
 private const val DayOffsetTomorrow = 1
 private const val DayOffsetNextWeek = 5
-private const val Midnight = 0
 private const val Hour1 = 1
 private const val Hour9 = 9
 private const val Hour10 = 10

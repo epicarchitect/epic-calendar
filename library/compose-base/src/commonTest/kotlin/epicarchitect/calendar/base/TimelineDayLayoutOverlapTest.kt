@@ -24,7 +24,6 @@ class TimelineDayLayoutOverlapTest {
     ): TimelineEvent = TimelineEvent(
         start = start,
         endExclusive = endExclusive,
-        isAllDay = false,
     )
 
     @Test

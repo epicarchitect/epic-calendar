@@ -24,6 +24,21 @@ typealias TimelineDayOverlayContent = @Composable BoxScope.(LocalDate) -> Unit
 
 typealias TimelineSelectionContent = @Composable BoxScope.(TimelineSelectionSpan) -> Unit
 
+typealias TimelineBackgroundContent = @Composable BoxScope.(BaseTimelineConfig, List<LocalDate>) -> Unit
+
+class TimelineLayoutScope internal constructor(
+    val dates: List<LocalDate>,
+    val dateRange: ClosedRange<LocalDate>,
+    val config: BaseTimelineConfig,
+    val timedContent: @Composable () -> Unit,
+)
+
+typealias TimelineLayoutContent = @Composable (TimelineLayoutScope) -> Unit
+
+private val DefaultTimelineLayoutContent: TimelineLayoutContent = { scope ->
+    scope.timedContent()
+}
+
 class TimelineEventItem(
     val event: TimelineEvent,
     val key: Any,
@@ -39,6 +54,8 @@ class BaseCalendarTimeline internal constructor(
     val initialScrollTime: LocalTime,
     val timeSelection: BaseTimeSelectionState?,
     val selectionContent: TimelineSelectionContent?,
+    val backgroundContent: TimelineBackgroundContent?,
+    val layoutContent: TimelineLayoutContent,
     private val scrollMinutes: MutableState<Float>,
 ) {
     constructor(
@@ -48,6 +65,8 @@ class BaseCalendarTimeline internal constructor(
         initialScrollTime: LocalTime,
         timeSelection: BaseTimeSelectionState?,
         selectionContent: TimelineSelectionContent? = null,
+        backgroundContent: TimelineBackgroundContent? = null,
+        layoutContent: TimelineLayoutContent = DefaultTimelineLayoutContent,
     ) : this(
         events = events,
         timeLabelContent = timeLabelContent,
@@ -55,6 +74,8 @@ class BaseCalendarTimeline internal constructor(
         initialScrollTime = initialScrollTime,
         timeSelection = timeSelection,
         selectionContent = selectionContent,
+        backgroundContent = backgroundContent,
+        layoutContent = layoutContent,
         scrollMinutes = mutableStateOf(
             value = initialScrollTime.inWindowMinutes(config).toFloat(),
         ),
@@ -114,6 +135,8 @@ fun rememberBaseCalendarTimeline(
     initialScrollTime: LocalTime,
     timeSelection: BaseTimeSelectionState? = null,
     selectionContent: TimelineSelectionContent? = null,
+    backgroundContent: TimelineBackgroundContent? = null,
+    layoutContent: TimelineLayoutContent = DefaultTimelineLayoutContent,
 ): BaseCalendarTimeline {
     val currentEvents by rememberUpdatedState(events)
     val currentTimeLabelContent by rememberUpdatedState(timeLabelContent)
@@ -128,6 +151,8 @@ fun rememberBaseCalendarTimeline(
         initialScrollTime,
         timeSelection,
         selectionContent,
+        backgroundContent,
+        layoutContent,
         scrollMinutes,
     ) {
         BaseCalendarTimeline(
@@ -137,6 +162,8 @@ fun rememberBaseCalendarTimeline(
             initialScrollTime = initialScrollTime,
             timeSelection = timeSelection,
             selectionContent = selectionContent,
+            backgroundContent = backgroundContent,
+            layoutContent = layoutContent,
             scrollMinutes = scrollMinutes,
         )
     }

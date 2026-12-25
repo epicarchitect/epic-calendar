@@ -1,22 +1,30 @@
 package epicarchitect.calendar.compose.material3
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
@@ -24,7 +32,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import epicarchitect.calendar.base.TimelineEventSegment
 import epicarchitect.calendar.base.compose.calendar.BaseTimelineConfig
 import epicarchitect.calendar.base.compose.calendar.TimelineSelectionSpan
 import kotlinx.datetime.LocalDate
@@ -43,26 +50,133 @@ object EpicTimelineDefaults {
     fun config(
         hourHeight: Dp = 64.dp,
         timeAxisWidth: Dp = 52.dp,
-        allDayEventHeight: Dp = 30.dp,
         eventGap: Dp = 2.dp,
         eventShape: Shape = RoundedCornerShape(8.dp),
-        allDayShape: Shape = RoundedCornerShape(7.dp),
-        gridLineColor: Color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
         startHour: Int = 0,
         endHour: Int = 24,
-        showAllDayEvents: Boolean = true,
     ): BaseTimelineConfig = BaseTimelineConfig(
         hourHeight = hourHeight,
         timeAxisWidth = timeAxisWidth,
-        allDayEventHeight = allDayEventHeight,
         eventGap = eventGap,
         eventShape = eventShape,
-        allDayShape = allDayShape,
-        gridLineColor = gridLineColor,
         startHour = startHour,
         endHour = endHour,
-        showAllDayEvents = showAllDayEvents,
     )
+
+    @Suppress("LongParameterList")
+    @Composable
+    fun AllDayLaneContent(
+        dates: List<LocalDate>,
+        dateRange: ClosedRange<LocalDate>,
+        events: List<EpicAllDayEvent>,
+        config: BaseTimelineConfig,
+        modifier: Modifier = Modifier,
+        eventContent: EpicAllDayEventContent = { item, _ ->
+            AllDayEventContent(item = item)
+        },
+        eventHeight: Dp = 30.dp,
+        eventShape: Shape = RoundedCornerShape(7.dp),
+        dividerColor: Color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+        dividerThickness: Dp = 1.dp,
+    ) {
+        val eventsByDate = dates.map { date ->
+            if (date in dateRange) {
+                allDayEventsForDate(
+                    date = date,
+                    events = events,
+                )
+            } else {
+                null
+            }
+        }
+        if (eventsByDate.all { dateEvents -> dateEvents.isNullOrEmpty() }) return
+        val rows = (eventsByDate.maxOfOrNull { dateEvents -> dateEvents?.size ?: 0 } ?: 0)
+            .coerceAtLeast(1)
+        val height = eventHeight * rows + config.eventGap * (rows - 1)
+        Column(modifier = modifier) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(height),
+            ) {
+                Spacer(modifier = Modifier.width(config.timeAxisWidth))
+                dates.forEachIndexed { index, date ->
+                    val dateEvents = eventsByDate[index]
+                    if (dateEvents == null) {
+                        Spacer(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight(),
+                        )
+                    } else {
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight(),
+                            verticalArrangement = Arrangement.spacedBy(config.eventGap),
+                        ) {
+                            dateEvents.forEach { item ->
+                                key(item.key, date) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(eventHeight)
+                                            .clip(eventShape),
+                                    ) {
+                                        eventContent(item, date)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(dividerThickness)
+                    .background(dividerColor),
+            )
+        }
+    }
+
+    @Composable
+    fun GridContent(
+        config: BaseTimelineConfig,
+        dates: List<LocalDate>,
+        modifier: Modifier = Modifier,
+        color: Color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+        thickness: Dp = 1.dp,
+    ) {
+        Box(
+            modifier = modifier.drawBehind {
+                val strokeWidth = thickness.toPx()
+                val timeAxisWidthPx = config.timeAxisWidth.toPx()
+                val hourHeightPx = config.hourHeight.toPx()
+                for (hour in 0..(config.endHour - config.startHour)) {
+                    val y = hourHeightPx * hour
+                    drawLine(
+                        color = color,
+                        start = Offset(x = timeAxisWidthPx, y = y),
+                        end = Offset(x = size.width, y = y),
+                        strokeWidth = strokeWidth,
+                    )
+                }
+                if (dates.isNotEmpty()) {
+                    val columnWidth = (size.width - timeAxisWidthPx) / dates.size
+                    for (column in 1..dates.size) {
+                        val x = timeAxisWidthPx + columnWidth * column
+                        drawLine(
+                            color = color,
+                            start = Offset(x = x, y = 0f),
+                            end = Offset(x = x, y = size.height),
+                            strokeWidth = strokeWidth,
+                        )
+                    }
+                }
+            },
+        )
+    }
 
     @Composable
     fun SelectionContent(
@@ -109,19 +223,43 @@ object EpicTimelineDefaults {
 
     @Composable
     fun EventContent(
-        segment: TimelineEventSegment,
         item: EpicTimelineEvent,
         modifier: Modifier = Modifier,
-        containerColor: Color = if (segment.event.isAllDay) {
-            MaterialTheme.colorScheme.secondaryContainer
-        } else {
-            MaterialTheme.colorScheme.primaryContainer
+        containerColor: Color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor: Color = MaterialTheme.colorScheme.onPrimaryContainer,
+        contentPadding: PaddingValues = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
+        title: @Composable () -> Unit = {
+            EventTitle(
+                title = item.title,
+                color = contentColor,
+            )
         },
-        contentColor: Color = if (segment.event.isAllDay) {
-            MaterialTheme.colorScheme.onSecondaryContainer
-        } else {
-            MaterialTheme.colorScheme.onPrimaryContainer
+        subtitle: @Composable () -> Unit = {
+            item.subtitle?.let { subtitleText ->
+                EventSubtitle(
+                    subtitle = subtitleText,
+                    color = contentColor,
+                )
+            }
         },
+    ) {
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .background(containerColor)
+                .padding(contentPadding),
+        ) {
+            title()
+            subtitle()
+        }
+    }
+
+    @Composable
+    fun AllDayEventContent(
+        item: EpicAllDayEvent,
+        modifier: Modifier = Modifier,
+        containerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
         contentPadding: PaddingValues = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
         title: @Composable () -> Unit = {
             EventTitle(
@@ -211,5 +349,14 @@ object EpicTimelineDefaults {
         }
     }
 }
+
+internal fun allDayEventsForDate(
+    date: LocalDate,
+    events: List<EpicAllDayEvent>,
+): List<EpicAllDayEvent> = events
+    .filter { event ->
+        date >= event.startDate && date < event.endDateExclusive
+    }
+    .sortedWith(compareBy { it.startDate })
 
 private const val MinutesPerHour = 60

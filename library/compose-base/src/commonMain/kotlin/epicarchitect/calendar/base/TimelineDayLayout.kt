@@ -20,7 +20,6 @@ data class TimelineEventSegment(
 
 data class TimelineDayLayout(
     val date: LocalDate,
-    val allDaySegments: List<TimelineEventSegment>,
     val timedSegments: List<TimelineEventSegment>,
 )
 
@@ -35,32 +34,10 @@ fun calculateTimelineDayLayout(
     }
     require(endMinute <= MinutesPerDay) { "endMinute must be <= $MinutesPerDay" }
 
-    val allDaySegments = events
-        .asSequence()
-        .withIndex()
-        .filter { (_, event) ->
-            event.isAllDay && date >= event.start.date && date < event.endExclusive.date
-        }
-        .sortedWith(compareBy { it.value.start })
-        .map { (eventIndex, event) ->
-            TimelineEventSegment(
-                event = event,
-                eventIndex = eventIndex,
-                date = date,
-                startMinute = 0,
-                endMinute = MinutesPerDay,
-                column = 0,
-                columnCount = 1,
-                continuesBefore = false,
-                continuesAfter = false,
-            )
-        }
-        .toList()
     val timedSegments = layoutOverlaps(
         segments = events
             .asSequence()
             .withIndex()
-            .filterNot { (_, event) -> event.isAllDay }
             .mapNotNull { (eventIndex, event) ->
                 event.timedSegmentFor(
                     eventIndex = eventIndex,
@@ -74,7 +51,6 @@ fun calculateTimelineDayLayout(
 
     return TimelineDayLayout(
         date = date,
-        allDaySegments = allDaySegments,
         timedSegments = timedSegments,
     )
 }

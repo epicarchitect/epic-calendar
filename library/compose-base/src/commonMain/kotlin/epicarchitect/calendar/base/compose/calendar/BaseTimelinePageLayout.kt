@@ -1,7 +1,6 @@
 package epicarchitect.calendar.base.compose.calendar
 
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,15 +20,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import epicarchitect.calendar.base.TimelineDayLayout
 import epicarchitect.calendar.base.TimelineEventSegment
 import epicarchitect.calendar.base.calculateTimelineDayLayout
@@ -41,11 +36,20 @@ import kotlin.math.roundToInt
 internal fun BaseTimelinePageLayout(
     dates: List<LocalDate>,
     dateRange: ClosedRange<LocalDate>,
-    events: List<TimelineEventItem>,
     timeline: BaseCalendarTimeline,
     dayOverlay: TimelineDayOverlayContent?,
     modifier: Modifier = Modifier,
 ) {
+    val eventsStart = maxOf(a = dates.first(), b = dateRange.start)
+    val eventsEnd = minOf(a = dates.last(), b = dateRange.endInclusive)
+    val events = timeline.events(eventsStart..eventsEnd)
+    val eventKeysUnique = remember(events) {
+        events.map { it.key }.toSet().size == events.size
+    }
+    require(eventKeysUnique) {
+        "timeline event keys must be unique within the page"
+    }
+
     val scrollState = rememberTimelinePageScrollState(timeline)
     val config = timeline.config
     val timelineEvents = remember(events) {
@@ -73,68 +77,64 @@ internal fun BaseTimelinePageLayout(
         dates = visibleDates,
         config = config,
     )
-    val maxAllDayEvents = dayLayouts.maxOfOrNull { it?.allDaySegments?.size ?: 0 } ?: 0
-    val allDayLaneHeight = if (config.showAllDayEvents) {
-        allDayLaneHeight(config = config, eventCount = maxAllDayEvents)
-    } else {
-        0.dp
-    }
     val gridHeight = config.hourHeight * (config.endHour - config.startHour)
     val layoutDirection = LocalLayoutDirection.current
 
-    Column(modifier = modifier) {
-        if (config.showAllDayEvents) {
-            TimelineAllDayLane(
-                layouts = dayLayouts,
-                height = allDayLaneHeight,
-                config = config,
-                items = events,
-            )
-        }
+    val timedContent: @Composable () -> Unit = {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(1.dp)
-                .drawBehind { drawRect(config.gridLineColor) },
-        )
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
+                .fillMaxHeight()
                 .verticalScroll(scrollState),
         ) {
-            Row(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(gridHeight),
             ) {
-                TimelineTimeAxis(
-                    config = config,
-                    timeLabelContent = timeline.timeLabelContent,
-                )
+                timeline.backgroundContent?.invoke(this, config, dates)
                 Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .timelineSelection(
-                            timeSelection = timeline.timeSelection,
-                            dates = dates,
-                            dateRange = dateRange,
-                            config = config,
-                            layoutDirection = layoutDirection,
-                        ),
+                    modifier = Modifier.fillMaxSize(),
                 ) {
-                    TimelineDayColumns(
-                        dayLayouts = dayLayouts,
+                    TimelineTimeAxis(
                         config = config,
-                        dayOverlay = dayOverlay,
-                        items = events,
-                        selectionSpans = selectionSpans,
-                        selectionContent = timeline.selectionContent,
+                        timeLabelContent = timeline.timeLabelContent,
                     )
+                    Row(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .timelineSelection(
+                                timeSelection = timeline.timeSelection,
+                                dates = dates,
+                                dateRange = dateRange,
+                                config = config,
+                                layoutDirection = layoutDirection,
+                            ),
+                    ) {
+                        TimelineDayColumns(
+                            dayLayouts = dayLayouts,
+                            config = config,
+                            dayOverlay = dayOverlay,
+                            items = events,
+                            selectionSpans = selectionSpans,
+                            selectionContent = timeline.selectionContent,
+                        )
+                    }
                 }
             }
         }
+    }
+
+    Box(modifier = modifier) {
+        timeline.layoutContent(
+            TimelineLayoutScope(
+                dates = dates,
+                dateRange = dateRange,
+                config = config,
+                timedContent = timedContent,
+            ),
+        )
     }
 }
 
@@ -221,52 +221,6 @@ private fun RowScope.TimelineDayColumns(
 }
 
 @Composable
-private fun TimelineAllDayLane(
-    layouts: List<TimelineDayLayout?>,
-    height: Dp,
-    config: BaseTimelineConfig,
-    items: List<TimelineEventItem>,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(height),
-    ) {
-        Spacer(modifier = Modifier.width(config.timeAxisWidth))
-        layouts.forEach { layout ->
-            if (layout == null) {
-                Spacer(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight(),
-                )
-            } else {
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight(),
-                    verticalArrangement = Arrangement.spacedBy(config.eventGap),
-                ) {
-                    layout.allDaySegments.forEach { segment ->
-                        val item = items[segment.eventIndex]
-                        key(item.key, segment.date) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(config.allDayEventHeight)
-                                    .clip(config.allDayShape),
-                            ) {
-                                item.content(this, segment)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
 private fun TimelineTimeAxis(
     config: BaseTimelineConfig,
     timeLabelContent: TimelineTimeLabelContent,
@@ -306,26 +260,7 @@ private fun TimelineDayColumn(
     modifier: Modifier = Modifier,
 ) {
     Box(
-        modifier = modifier
-            .fillMaxHeight()
-            .drawBehind {
-                val hourHeightPx = config.hourHeight.toPx()
-                for (hour in 0..(config.endHour - config.startHour)) {
-                    val y = (hourHeightPx * hour).coerceAtMost(size.height)
-                    drawLine(
-                        color = config.gridLineColor,
-                        start = Offset(x = 0f, y = y),
-                        end = Offset(x = size.width, y = y),
-                        strokeWidth = 1f,
-                    )
-                }
-                drawLine(
-                    color = config.gridLineColor,
-                    start = Offset(x = size.width, y = 0f),
-                    end = Offset(x = size.width, y = size.height),
-                    strokeWidth = 1f,
-                )
-            },
+        modifier = modifier.fillMaxHeight(),
     ) {
         if (selection != null && selectionContent != null) {
             selectionContent(selection)
@@ -406,14 +341,6 @@ private fun TimelineTimedEventLayer(
             }
         }
     }
-}
-
-private fun allDayLaneHeight(
-    config: BaseTimelineConfig,
-    eventCount: Int,
-): Dp {
-    val rows = eventCount.coerceAtLeast(1)
-    return config.allDayEventHeight * rows + config.eventGap * (rows - 1)
 }
 
 private const val MinutesPerHour = 60

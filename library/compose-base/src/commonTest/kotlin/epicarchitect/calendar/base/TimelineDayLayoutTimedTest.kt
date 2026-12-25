@@ -29,7 +29,6 @@ class TimelineDayLayoutTimedTest {
     ): TimelineEvent = TimelineEvent(
         start = start,
         endExclusive = endExclusive,
-        isAllDay = false,
     )
 
     @Test

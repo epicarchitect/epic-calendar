@@ -342,23 +342,110 @@ BaseCalendar(
 ```
 
 In the base layer `config` and `initialScrollTime` are required, and selection is rendered through
-the `selectionContent` slot. Material 3 `rememberEpicCalendarTimeline` supplies defaults from
-`EpicTimelineDefaults.config()`, starts at `08:00`, and renders selection with
-`EpicTimelineDefaults.SelectionContent`; pass `selectionColor` / `selectionShape` to control its
-appearance.
+the `selectionContent` slot. The base timeline is a skeleton that knows only timed geometry: pass a
+`backgroundContent` slot (a `BoxScope` lambda receiving the timeline config and page dates, drawn
+behind selection and events) to draw grid lines, a gradient or any custom background, and a generic
+`layoutContent` slot, which receives a
+`TimelineLayoutScope` with the page `dates`, `dateRange`, the timeline `config` and the
+`timedContent` lambda; the slot decides what to place around the timed grid (for
+example, an all-day lane above or below it, or any other content) or may just call
+`scope.timedContent()`. Base default `layoutContent` calls `scope.timedContent()`.
 
-The `events` lambda is invoked only for pages currently composed by the pager, so adjacent pages work
-as a natural prefetch window. The library does not make requests or keep a long-term cache. When a
-page changes or mode changes, the lambda is called again with the new page range. Event keys must be
-unique within a page; otherwise the timeline fails with `IllegalArgumentException`.
+All-day events are a Material 3 feature separate from timed events: `EpicTimelineEvent` carries
+time geometry in a base `TimelineEvent` (`start` / `endExclusive`) together with `key`, `title` and
+`subtitle`, while `EpicAllDayEvent` stores only a half-open date range
+`[startDate, endDateExclusive)` with `endDateExclusive > startDate` and has no time fields.
+`EpicTimelineDefaults.AllDayLaneContent` renders the all-day lane from the page `dates`, `dateRange`
+and all-day events. Material 3 `rememberEpicCalendarTimeline` supplies defaults from
+`EpicTimelineDefaults.config()`, starts at `08:00`, renders selection with
+`EpicTimelineDefaults.SelectionContent`, supplies `EpicTimelineDefaults.GridContent` for the grid,
+and exposes two independent slots: `eventContent` for `EpicTimelineEvent` and `allDayEventContent`
+for `EpicAllDayEvent`, both receiving the event and the day date. It accepts providers `events`
+(timed) and `allDayEvents` (all-day), and inside Material 3 turns timed events into the base
+timeline. `layoutContent` has the base `TimelineLayoutContent` type and receives a
+`TimelineLayoutScope` with the page `dates`, `dateRange`, `config` and `timedContent`. The default
+draws `EpicTimelineDefaults.AllDayLaneContent` for `EpicAllDayEvent`s of the active page date range
+(`dates` ∩ `dateRange`) above `scope.timedContent()`. If there are no all-day events for visible
+dates, `AllDayLaneContent` draws nothing — no lane and no divider; to hide the lane, return no
+all-day events from `allDayEvents`. Pass your own `layoutContent` to place
+`EpicTimelineDefaults.AllDayLaneContent` anywhere, call only `scope.timedContent()`, or replace it
+with custom content; `selectionColor` / `selectionShape` control selection appearance.
+
+```kotlin
+val timeline = rememberEpicCalendarTimeline(
+    events = { dateRange ->
+        listOf(
+            EpicTimelineEvent(
+                event = TimelineEvent(start = startsAt, endExclusive = endsAt),
+                key = "meeting",
+                title = "Meeting",
+            ),
+        )
+    },
+    allDayEvents = { dateRange ->
+        listOf(
+            EpicAllDayEvent(
+                startDate = LocalDate(2026, 3, 10),
+                endDateExclusive = LocalDate(2026, 3, 12),
+                key = "conference",
+                title = "Conference",
+            ),
+        )
+    },
+    eventContent = { item, date -> MyTimedEvent(item, date) },
+    allDayEventContent = { item, date -> MyAllDayEvent(item, date) },
+    layoutContent = { scope ->
+        Column {
+            scope.timedContent()
+            EpicTimelineDefaults.AllDayLaneContent(
+                dates = scope.dates,
+                dateRange = scope.dateRange,
+                events = allDayEvents(scope.dateRange),
+                config = scope.config,
+            )
+        }
+    },
+)
+```
+
+The `events` and `allDayEvents` lambdas are invoked only for pages currently composed by the pager,
+so adjacent pages work as a natural prefetch window. The library does not make requests or keep a
+long-term cache. When a page changes or mode changes, the lambdas are called again with the new page
+range. Event keys must be unique within a page; otherwise the timeline fails with
+`IllegalArgumentException`.
 
 Timeline behavior:
 
 - `start` is inclusive, `endExclusive` is exclusive
-- all-day events must start and end at `00:00`; their date range is half-open
-- timed events crossing midnight or the visible hour window are clipped with continuation flags
+- `TimelineEvent` in base contains only `start` and `endExclusive`; `TimelineDayLayout` contains only
+  timed segments for a date
+- events crossing midnight or the visible hour window are clipped with continuation flags
 - overlapping events receive columns inside each overlap cluster
-- all-day events are rendered in a separate lane
+- the base timeline does not draw grid lines or extra chrome: pass a `backgroundContent` slot to draw
+  grid lines or any custom background (`EpicTimelineDefaults.GridContent` is the Material 3 default)
+  and a generic `layoutContent` slot receiving a `TimelineLayoutScope` (`dates`, `dateRange`,
+  `config`, `timedContent`) to wrap the timed grid with any additional content;
+  base default `layoutContent` just calls `scope.timedContent()`
+- all-day is a Material 3 feature separate from timed events: `EpicTimelineEvent` carries time
+  geometry in `TimelineEvent` (`start` / `endExclusive`) with `key`, `title`, `subtitle`, and
+  `EpicAllDayEvent` stores only dates as a half-open range `[startDate, endDateExclusive)` with
+  `endDateExclusive > startDate` and has no time fields. Material 3 receives timed events from
+  `events` and all-day events from `allDayEvents`; only timed events are passed to the base timeline.
+  Material 3 `rememberEpicCalendarTimeline` uses `EpicTimelineDefaults.GridContent` for the grid,
+  exposes `eventContent` for timed events and `allDayEventContent` for all-day events (each receiving
+  the event and the day date), and uses the base `TimelineLayoutContent` type; its default layout
+  draws `EpicTimelineDefaults.AllDayLaneContent` for the active page date range above
+  `scope.timedContent()`.
+  `AllDayLaneContent(dates, dateRange, events: List<EpicAllDayEvent>, ...)`
+  lays out all-day events covering each date (`date >= startDate && date < endDateExclusive`),
+  sorted by `startDate`, rendering one row per maximum number of all-day events per date (at least
+  one row), with an `eventContent` slot receiving the `EpicAllDayEvent` and date, plus `eventHeight`,
+  `eventShape` and divider parameters; if no all-day events cover visible dates, it draws nothing (no
+  lane and no divider). To hide the all-day lane, return no all-day events from `allDayEvents`; pass a
+  custom `layoutContent` to change its position or replace it with your own content, or pass
+  `{ scope -> scope.timedContent() }` to show only the timed grid. `BaseTimelineConfig` contains only
+  timed-grid parameters: all-day lane height and shape are parameters of
+  `EpicTimelineDefaults.AllDayLaneContent`
 - the base calendar and timeline do not know the current date or time; pass `timelineDayOverlay` to `BaseCalendar` if you need an app-drawn current-time line; Material 3 `EpicCalendar` renders its own current-time indicator from its `now`
 - time selection is drawn by the `selectionContent` slot passed to `rememberBaseCalendarTimeline`, behind timed events; `EpicTimelineDefaults.SelectionContent` is the Material 3 default
 - `initialScrollTime` sets the vertical time position when the timeline is created; later changes to it do not move the scroll
@@ -407,9 +494,11 @@ timeline clips selection dates to the calendar `dateRange` when drawing.
 The `epic-calendar-compose-material3` module contains one ready-made `EpicCalendar` built on top of
 the base framework. Defaults live in `...Defaults` objects, like in Material 3 itself:
 `EpicCalendarDefaults` provides `config(...)`, `zoom(...)`, `dateRange(today)`, `dayContent(...)`
-and day/day-of-week content; `EpicTimelineDefaults` provides timeline `config(...)`, event/time
-labels, selection content and the current-time indicator. Timeline defaults are theme-derived:
-`currentTimeColor()` uses `MaterialTheme.colorScheme.error`; `EventContent` accepts `title` and
+and day/day-of-week content; `EpicTimelineDefaults` provides timeline `config(...)`, grid content,
+all-day lane content (including divider), event/time labels, selection content and the current-time
+indicator; `EpicTimelineEvent` and `EpicAllDayEvent` model timed and all-day events of the Material 3
+timeline. Timeline defaults are theme-derived: `currentTimeColor()` uses
+`MaterialTheme.colorScheme.error`; `EventContent` and `AllDayEventContent` accept `title` and
 `subtitle` slots with defaults in `EventTitle` and `EventSubtitle`, and `TimeLabelContent` accepts a
 `formatter`. Default functions accept overridable parameters, and returned configs can also be
 customized with `copy(...)`:

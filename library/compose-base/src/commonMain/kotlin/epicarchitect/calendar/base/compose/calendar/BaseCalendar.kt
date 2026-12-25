@@ -149,7 +149,7 @@ private fun BaseCalendarPageContent(
             )
         }
         if (timelineSection != null) {
-            BaseTimelineSection(
+            BaseTimelinePageLayout(
                 timeline = timelineSection,
                 dates = pageDates,
                 dateRange = dateRange,
