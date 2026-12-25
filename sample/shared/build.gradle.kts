@@ -17,7 +17,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.library.composeMaterial3)
+            implementation(projects.library.material3)
             implementation(libs.jetbrains.navigation3)
         }
     }

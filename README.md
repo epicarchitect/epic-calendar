@@ -1,19 +1,19 @@
-# Epic Calendar
+# Compose Calendar
 
-Compose Multiplatform library for displaying epic calendars.
+Compose Multiplatform calendar library: date grid, timeline, selection and zoom.
 
 ### ATTENTION
 
 This library is super experimental!
 
-![epic-calendar](demo.gif)
+![compose-calendar](demo.gif)
 
 ### Features
 
 - 100% design system agnostic framework — no Material dependency, no ready-made content.
   Works with Material 2, Material 3 or your custom design system
 - Ready to use Material 3 components in a separate optional module
-- One `EpicCalendar` / `BaseCalendar` component for static, paged, selectable and timeline calendars
+- One `Calendar` / `BaseCalendar` component for static, paged, selectable and timeline calendars
 - Shared paged `BaseCalendarState` with `focusedDate`, `mode`, `firstDayOfWeek` and `dateRange`
 - `userScrollEnabled` to turn any calendar into a static page without changing its state
 - Optional date selection layer with single / multiple / range selection modes, combinable with
@@ -37,11 +37,12 @@ This library is super experimental!
 
 | Artifact | Description |
 | --- | --- |
-| `epic-calendar-compose-base` | Base framework: date-grid page model, timeline engine + `Base*` Compose UI based only on `foundation`, no Material, no ready-made content |
-| `epic-calendar-compose-material3` | Ready to use `Epic*` Material 3 components, content and range layers |
+| `compose-calendar-base` | Base framework: date-grid page model, timeline engine + `Base*` Compose UI based only on `foundation`, no Material, no ready-made content |
+| `compose-calendar-material3` | Ready to use Material 3 components, content and range layers |
 
-Framework components are prefixed with `Base` and Material 3 components with `Epic`, so both
-artifacts can be used in the same file without name collisions.
+Framework components are prefixed with `Base` and Material 3 components are unprefixed
+(`Calendar`, `CalendarDefaults`, `TimelineDefaults`), so both artifacts can be used in the same
+file without name collisions.
 
 ### Dependencies
 
@@ -50,10 +51,10 @@ The libraries are published on MavenCentral.
 ```Kotlin
 dependencies {
     // base framework: calendar model + compose UI (foundation only)
-    commonMainImplementation("io.github.epicarchitect:epic-calendar-compose-base:2.0.0")
+    commonMainImplementation("io.github.epicarchitect:compose-calendar-base:2.0.0")
 
     // optional material3 components
-    commonMainImplementation("io.github.epicarchitect:epic-calendar-compose-material3:2.0.0")
+    commonMainImplementation("io.github.epicarchitect:compose-calendar-material3:2.0.0")
 }
 ```
 
@@ -117,10 +118,10 @@ a cell should be interactive. Day content is always centered inside its cell by 
 
 `BaseCalendarConfig` is an immutable rendering parameter. The base module provides no defaults;
 every `BaseCalendar` receives an explicit config. The Material 3 module offers
-`EpicCalendarDefaults.config()` as a replaceable default config:
+`CalendarDefaults.config()` as a replaceable default config:
 
 ```kotlin
-val config = remember { EpicCalendarDefaults.config(displayOutsideDays = false) }
+val config = remember { CalendarDefaults.config(displayOutsideDays = false) }
 ```
 
 Keep the resulting config at the screen level and pass it to the calendar components that should
@@ -150,11 +151,11 @@ val state = rememberBaseCalendarState(
 Date-grid mode is public state and can be changed dynamically:
 
 ```kotlin
-state.mode = EpicCalendarMode.Month
-state.mode = EpicCalendarMode.Weeks(2)
-state.mode = EpicCalendarMode.Weeks(1)
-state.mode = EpicCalendarMode.Days(3)
-state.mode = EpicCalendarMode.Days(1)
+state.mode = CalendarMode.Month
+state.mode = CalendarMode.Weeks(2)
+state.mode = CalendarMode.Weeks(1)
+state.mode = CalendarMode.Days(3)
+state.mode = CalendarMode.Days(1)
 ```
 
 The timeline is shown only when the current mode has at most 7 days: `Days(1..7)` and `Weeks(1)`.
@@ -165,19 +166,19 @@ In `Month` and `Weeks(2..6)` the timeline section is simply hidden. `Days` accep
 `focusedDate` and `scrollToDate` still navigate between pages.
 
 Mode changes animate with a zoom-style transition. The animation is opt-in: pass an explicit
-`BaseCalendarZoom` / `EpicCalendarZoom` config; when `zoom` is omitted (`null`), mode changes
-switch without animation. Material 3 `EpicCalendarDefaults.zoom(...)` provides the default ladder
+`BaseCalendarZoom` config; when `zoom` is omitted (`null`), mode changes
+switch without animation. Material 3 `CalendarDefaults.zoom(...)` provides the default ladder
 `Month`, `Weeks(2)`, `Weeks(1)`, `Days(3)`, `Days(1)` with default animation settings; base users
 can construct `BaseCalendarZoom` directly.
 
 ```kotlin
 val zoom = remember {
-    EpicCalendarDefaults.zoom(
+    CalendarDefaults.zoom(
         modes = listOf(
-            EpicCalendarMode.Month,
-            EpicCalendarMode.Weeks(1),
-            EpicCalendarMode.Days(3),
-            EpicCalendarMode.Days(1),
+            CalendarMode.Month,
+            CalendarMode.Weeks(1),
+            CalendarMode.Days(3),
+            CalendarMode.Days(1),
         ),
         zoomInTransition = fadeIn(tween(300)) + scaleIn(
             animationSpec = tween(300),
@@ -186,12 +187,12 @@ val zoom = remember {
     )
 }
 
-EpicCalendarZoomSwitcher(
+CalendarZoomSwitcher(
     state = state,
     zoom = zoom,
 )
 
-EpicCalendar(
+Calendar(
     state = state,
     zoom = zoom,
 )
@@ -201,7 +202,7 @@ EpicCalendar(
 `ContentTransform`s: `zoomInTransition` when moving to a more detailed mode and `zoomOutTransition`
 when moving to a coarser one. Build them from Compose enter/exit transitions such as `fadeIn`,
 `scaleIn` and `slideIn`; animation spec, easing, transform origin and direction are all part of
-those transitions. `EpicCalendarDefaults.zoom(...)` provides defaults that fade and scale around
+those transitions. `CalendarDefaults.zoom(...)` provides defaults that fade and scale around
 `TransformOrigin.Center`; base users construct `BaseCalendarZoom(modes, zoomInTransition,
 zoomOutTransition)` directly. The Material 3 switcher can be placed anywhere around the calendar,
 while base users can drive `state.mode` directly or render their own control from `zoom.modes`. The
@@ -262,7 +263,7 @@ BaseCalendar(
     },
     dayOfWeekContent = { /* ... */ },
     state = state,
-    config = EpicCalendarDefaults.config(),
+    config = CalendarDefaults.config(),
 )
 ```
 
@@ -281,7 +282,7 @@ BaseCalendar(
     dayContent = { /* ... */ },
     dayOfWeekContent = { /* ... */ },
     state = state,
-    config = EpicCalendarDefaults.config(),
+    config = CalendarDefaults.config(),
     backgroundContent = { geometry ->
         Canvas(modifier = Modifier.matchParentSize()) {
             val visibleDates = geometry.dates.filter { date ->
@@ -306,10 +307,10 @@ custom backgrounds aligned to the grid; `geometry.dates`, `geometry.pageDateRang
 is called during composition, not on every draw frame, and defaults to `null` (no background
 drawing).
 
-Material 3 owns calendar range layers: `EpicCalendarRanges` describes layers, and
-`EpicCalendarDefaults.RangeLayers` computes range rectangles, start/end outlines and clipping from
-`BaseCalendarPageGeometry` and draws them. `EpicCalendar` accepts a `ranges` provider returning
-`EpicCalendarRanges` layers with `values`, `color`, optional `shape` (the outline for start/end caps,
+Material 3 owns calendar range layers: `CalendarRanges` describes layers, and
+`CalendarDefaults.RangeLayers` computes range rectangles, start/end outlines and clipping from
+`BaseCalendarPageGeometry` and draws them. `Calendar` accepts a `ranges` provider returning
+`CalendarRanges` layers with `values`, `color`, optional `shape` (the outline for start/end caps,
 defaults to `config.dayShape`) and `inset` (padding from cell edges, clamped to 1px). Layers are drawn
 in list order, and the date picker selection is appended after them:
 
@@ -317,18 +318,18 @@ in list order, and the date picker selection is appended after them:
 val rangeColor = MaterialTheme.colorScheme.primaryContainer
 val holidayColor = MaterialTheme.colorScheme.tertiaryContainer
 
-EpicCalendar(
+Calendar(
     state = state,
     config = config,
     ranges = { dateRange ->
         listOf(
-            EpicCalendarRanges(
+            CalendarRanges(
                 values = myRangesFor(dateRange),
                 color = rangeColor,
                 shape = RoundedCornerShape(12.dp),
                 inset = 2.dp,
             ),
-            EpicCalendarRanges(
+            CalendarRanges(
                 values = holidaysFor(dateRange),
                 color = holidayColor,
             ),
@@ -339,8 +340,8 @@ EpicCalendar(
 
 Return an empty list for no ranges. The provider is called only for pages composed by the pager;
 ranges overlapping the page are clipped to the visible page area (respecting `displayOutsideDays`)
-by `EpicCalendarDefaults.RangeLayers`, including continuations across page boundaries.
-`EpicCalendarDefaults.RangeLayers` is the default Material 3 renderer; call it from a custom
+by `CalendarDefaults.RangeLayers`, including continuations across page boundaries.
+`CalendarDefaults.RangeLayers` is the default Material 3 renderer; call it from a custom
 `backgroundContent` to combine the Material 3 range style with extra drawing:
 
 ```kotlin
@@ -350,9 +351,9 @@ BaseCalendar(
     state = state,
     config = config,
     backgroundContent = { geometry ->
-        EpicCalendarDefaults.RangeLayers(
+        CalendarDefaults.RangeLayers(
             ranges = listOf(
-                EpicCalendarRanges(
+                CalendarRanges(
                     values = myRangesFor(geometry.pageDateRange),
                     color = rangeColor,
                 ),
@@ -367,7 +368,7 @@ BaseCalendar(
 
 ### Timeline setup
 
-Timeline is part of `compose-base`. It shares the same paged `BaseCalendarState` and is rendered as a
+Timeline is part of `compose-calendar-base`. It shares the same paged `BaseCalendarState` and is rendered as a
 section under the date grid whenever `state.mode` supports it. Events are provided per page date
 range, so the app decides how to load, cache or preload them. Recurrence, external calendars and
 time-zone conversion stay outside the library.
@@ -419,31 +420,31 @@ behind selection and events) to draw grid lines, a gradient or any custom backgr
 example, an all-day lane above or below it, or any other content) or may just call
 `scope.timedContent()`. Base default `layoutContent` calls `scope.timedContent()`.
 
-All-day events are a Material 3 feature separate from timed events: `EpicTimelineEvent` carries
+All-day events are a Material 3 feature separate from timed events: `CalendarTimelineEvent` carries
 time geometry in a base `TimelineEvent` (`start` / `endExclusive`) together with `key`, `title` and
-`subtitle`, while `EpicAllDayEvent` stores only a half-open date range
+`subtitle`, while `AllDayEvent` stores only a half-open date range
 `[startDate, endDateExclusive)` with `endDateExclusive > startDate` and has no time fields.
-`EpicTimelineDefaults.AllDayLaneContent` renders the all-day lane from the page `dates`, `dateRange`
-and all-day events. Material 3 `rememberEpicCalendarTimeline` supplies defaults from
-`EpicTimelineDefaults.config()`, starts at `08:00`, renders selection with
-`EpicTimelineDefaults.SelectionContent`, supplies `EpicTimelineDefaults.GridContent` for the grid,
-and exposes two independent slots: `eventContent` for `EpicTimelineEvent` and `allDayEventContent`
-for `EpicAllDayEvent`, both receiving the event and the day date. It accepts providers `events`
+`TimelineDefaults.AllDayLaneContent` renders the all-day lane from the page `dates`, `dateRange`
+and all-day events. Material 3 `rememberCalendarTimeline` supplies defaults from
+`TimelineDefaults.config()`, starts at `08:00`, renders selection with
+`TimelineDefaults.SelectionContent`, supplies `TimelineDefaults.GridContent` for the grid,
+and exposes two independent slots: `eventContent` for `CalendarTimelineEvent` and `allDayEventContent`
+for `AllDayEvent`, both receiving the event and the day date. It accepts providers `events`
 (timed) and `allDayEvents` (all-day), and inside Material 3 turns timed events into the base
 timeline. `layoutContent` has the base `TimelineLayoutContent` type and receives a
 `TimelineLayoutScope` with the page `dates`, `dateRange`, `config` and `timedContent`. The default
-draws `EpicTimelineDefaults.AllDayLaneContent` for `EpicAllDayEvent`s of the active page date range
+draws `TimelineDefaults.AllDayLaneContent` for `AllDayEvent`s of the active page date range
 (`dates` ∩ `dateRange`) above `scope.timedContent()`. If there are no all-day events for visible
 dates, `AllDayLaneContent` draws nothing — no lane and no divider; to hide the lane, return no
 all-day events from `allDayEvents`. Pass your own `layoutContent` to place
-`EpicTimelineDefaults.AllDayLaneContent` anywhere, call only `scope.timedContent()`, or replace it
+`TimelineDefaults.AllDayLaneContent` anywhere, call only `scope.timedContent()`, or replace it
 with custom content; `selectionColor` / `selectionShape` control selection appearance.
 
 ```kotlin
-val timeline = rememberEpicCalendarTimeline(
+val timeline = rememberCalendarTimeline(
     events = { dateRange ->
         listOf(
-            EpicTimelineEvent(
+            CalendarTimelineEvent(
                 event = TimelineEvent(start = startsAt, endExclusive = endsAt),
                 key = "meeting",
                 title = "Meeting",
@@ -452,7 +453,7 @@ val timeline = rememberEpicCalendarTimeline(
     },
     allDayEvents = { dateRange ->
         listOf(
-            EpicAllDayEvent(
+            AllDayEvent(
                 startDate = LocalDate(2026, 3, 10),
                 endDateExclusive = LocalDate(2026, 3, 12),
                 key = "conference",
@@ -465,7 +466,7 @@ val timeline = rememberEpicCalendarTimeline(
     layoutContent = { scope ->
         Column {
             scope.timedContent()
-            EpicTimelineDefaults.AllDayLaneContent(
+            TimelineDefaults.AllDayLaneContent(
                 dates = scope.dates,
                 dateRange = scope.dateRange,
                 events = allDayEvents(scope.dateRange),
@@ -490,38 +491,38 @@ Timeline behavior:
 - events crossing midnight or the visible hour window are clipped with continuation flags
 - overlapping events receive columns inside each overlap cluster
 - the base timeline does not draw grid lines or extra chrome: pass a `backgroundContent` slot to draw
-  grid lines or any custom background (`EpicTimelineDefaults.GridContent` is the Material 3 default)
+  grid lines or any custom background (`TimelineDefaults.GridContent` is the Material 3 default)
   and a generic `layoutContent` slot receiving a `TimelineLayoutScope` (`dates`, `dateRange`,
   `config`, `timedContent`) to wrap the timed grid with any additional content;
   base default `layoutContent` just calls `scope.timedContent()`
-- all-day is a Material 3 feature separate from timed events: `EpicTimelineEvent` carries time
+- all-day is a Material 3 feature separate from timed events: `CalendarTimelineEvent` carries time
   geometry in `TimelineEvent` (`start` / `endExclusive`) with `key`, `title`, `subtitle`, and
-  `EpicAllDayEvent` stores only dates as a half-open range `[startDate, endDateExclusive)` with
+  `AllDayEvent` stores only dates as a half-open range `[startDate, endDateExclusive)` with
   `endDateExclusive > startDate` and has no time fields. Material 3 receives timed events from
   `events` and all-day events from `allDayEvents`; only timed events are passed to the base timeline.
-  Material 3 `rememberEpicCalendarTimeline` uses `EpicTimelineDefaults.GridContent` for the grid,
+  Material 3 `rememberCalendarTimeline` uses `TimelineDefaults.GridContent` for the grid,
   exposes `eventContent` for timed events and `allDayEventContent` for all-day events (each receiving
   the event and the day date), and uses the base `TimelineLayoutContent` type; its default layout
-  draws `EpicTimelineDefaults.AllDayLaneContent` for the active page date range above
+  draws `TimelineDefaults.AllDayLaneContent` for the active page date range above
   `scope.timedContent()`.
-  `AllDayLaneContent(dates, dateRange, events: List<EpicAllDayEvent>, ...)`
+  `AllDayLaneContent(dates, dateRange, events: List<AllDayEvent>, ...)`
   lays out all-day events covering each date (`date >= startDate && date < endDateExclusive`),
   sorted by `startDate`, rendering one row per maximum number of all-day events per date (at least
-  one row), with an `eventContent` slot receiving the `EpicAllDayEvent` and date, plus `eventHeight`,
+  one row), with an `eventContent` slot receiving the `AllDayEvent` and date, plus `eventHeight`,
   `eventShape` and divider parameters; if no all-day events cover visible dates, it draws nothing (no
   lane and no divider). To hide the all-day lane, return no all-day events from `allDayEvents`; pass a
   custom `layoutContent` to change its position or replace it with your own content, or pass
   `{ scope -> scope.timedContent() }` to show only the timed grid. `BaseTimelineConfig` contains only
   timed-grid parameters: all-day lane height and shape are parameters of
-  `EpicTimelineDefaults.AllDayLaneContent`
-- the base calendar and timeline do not know the current date or time; pass `timelineDayOverlay` to `BaseCalendar` if you need an app-drawn current-time line; Material 3 `EpicCalendar` renders its own current-time indicator from its `now`
-- time selection is drawn by the `selectionContent` slot passed to `rememberBaseCalendarTimeline`, behind timed events; `EpicTimelineDefaults.SelectionContent` is the Material 3 default
+  `TimelineDefaults.AllDayLaneContent`
+- the base calendar and timeline do not know the current date or time; pass `timelineDayOverlay` to `BaseCalendar` if you need an app-drawn current-time line; Material 3 `Calendar` renders its own current-time indicator from its `now`
+- time selection is drawn by the `selectionContent` slot passed to `rememberBaseCalendarTimeline`, behind timed events; `TimelineDefaults.SelectionContent` is the Material 3 default
 - `initialScrollTime` sets the vertical time position when the timeline is created; later changes to it do not move the scroll
 - `timeline.scrollTime` reads the logical top time and moves the scroll when assigned; changing the visible hour window or row height keeps that time
 - each composed timeline page owns its vertical scroll state, so pages and zoom sides stay aligned by the logical time position
 - mode changes animate between day, three-day and week views when zoom is configured
 - the timeline section is hidden for `Month` and `Weeks(2..6)`
-- dynamic data can be read inside slots; in Material 3 `EpicCalendar`, `now` is used for today highlighting and the current-time indicator, so ticking it does not recompose the base timeline event layout
+- dynamic data can be read inside slots; in Material 3 `Calendar`, `now` is used for today highlighting and the current-time indicator, so ticking it does not recompose the base timeline event layout
 
 ### Frequent updates
 
@@ -530,9 +531,9 @@ Fast-changing data is read inside the slots that render it, so ticking state doe
 - badges: read the ticking state inside `dayContent`;
 - ranges: read them inside the `ranges` provider lambda (Material 3) or the `backgroundContent` slot (base);
 - events: read it inside the `events` provider lambda;
-- current time: pass `now` to Material 3 `EpicCalendar` (or omit it to use `rememberLocalDateTime()`), or provide your own `timelineDayOverlay` slot in the base layer.
+- current time: pass `now` to Material 3 `Calendar` (or omit it to use `rememberLocalDateTime()`), or provide your own `timelineDayOverlay` slot in the base layer.
 
-`BaseCalendar` never reads the clock. In Material 3 `EpicCalendar`, `now` drives today highlighting and the timeline current-time indicator; read other ticking state inside the slot lambda instead of at the screen level to avoid unnecessary recompositions.
+`BaseCalendar` never reads the clock. In Material 3 `Calendar`, `now` drives today highlighting and the timeline current-time indicator; read other ticking state inside the slot lambda instead of at the screen level to avoid unnecessary recompositions.
 
 ### Timeline time selection
 
@@ -541,15 +542,15 @@ Time selection is part of the timeline feature and lives next to events:
 ```kotlin
 val timeSelection = rememberBaseTimeSelectionState(snapMinutes = 15)
 // Material 3 default: 15-minute snap
-val timeSelection = rememberEpicTimeSelectionState()
+val timeSelection = rememberTimeSelectionState()
 ```
 
 Use `timeSelection.setSelection(start, endExclusive)` / `timeSelection.clear()` to control it, or
 use long-press drag on the timeline to select a range. The timeline computes per-day
-`TimelineSelectionSpan(startMinute, endMinute)` values and renders them through the
+`TimeSelectionSpan(startMinute, endMinute)` values and renders them through the
 `selectionContent` slot passed to `rememberBaseCalendarTimeline`, so the framework carries no
-selection colors or shapes. Material 3 `rememberEpicCalendarTimeline` supplies a default
-`EpicTimelineDefaults.SelectionContent` and exposes `selectionColor` / `selectionShape` parameters
+selection colors or shapes. Material 3 `rememberCalendarTimeline` supplies a default
+`TimelineDefaults.SelectionContent` and exposes `selectionColor` / `selectionShape` parameters
 for it.
 `rememberBaseTimeSelectionState` saves the selection and `snapMinutes` across configuration changes;
 in the base layer `snapMinutes` is required, and a saved state with an invalid `snapMinutes` is
@@ -559,12 +560,12 @@ timeline clips selection dates to the calendar `dateRange` when drawing.
 
 ### Material 3 module
 
-The `epic-calendar-compose-material3` module contains one ready-made `EpicCalendar` built on top of
+The `compose-calendar-material3` module contains one ready-made `Calendar` built on top of
 the base framework. Defaults live in `...Defaults` objects, like in Material 3 itself:
-`EpicCalendarDefaults` provides `config(...)`, `zoom(...)`, `dateRange(today)`, `dayContent(...)`
-and day/day-of-week content; `EpicTimelineDefaults` provides timeline `config(...)`, grid content,
+`CalendarDefaults` provides `config(...)`, `zoom(...)`, `dateRange(today)`, `dayContent(...)`
+and day/day-of-week content; `TimelineDefaults` provides timeline `config(...)`, grid content,
 all-day lane content (including divider), event/time labels, selection content and the current-time
-indicator; `EpicTimelineEvent` and `EpicAllDayEvent` model timed and all-day events of the Material 3
+indicator; `CalendarTimelineEvent` and `AllDayEvent` model timed and all-day events of the Material 3
 timeline. Timeline defaults are theme-derived: `currentTimeColor()` uses
 `MaterialTheme.colorScheme.error`; `EventContent` and `AllDayEventContent` accept `title` and
 `subtitle` slots with defaults in `EventTitle` and `EventSubtitle`, and `TimeLabelContent` accepts a
@@ -572,22 +573,22 @@ timeline. Timeline defaults are theme-derived: `currentTimeColor()` uses
 customized with `copy(...)`:
 
 ```kotlin
-// import epicarchitect.calendar.compose.material3.EpicCalendar
-EpicCalendar(state = state)
+// import io.github.epicarchitect.calendar.compose.material3.Calendar
+Calendar(state = state)
 
-EpicCalendar(
+Calendar(
     state = state,
     userScrollEnabled = false,
 )
 
-EpicCalendar(
+Calendar(
     state = state,
     selection = pickerState,
 )
 
-EpicCalendar(
+Calendar(
     state = state,
-    timeline = rememberEpicCalendarTimeline(
+    timeline = rememberCalendarTimeline(
         events = { dateRange -> eventsFor(dateRange) },
     ),
 )
@@ -596,38 +597,38 @@ EpicCalendar(
 Every parameter is overridable, for example selection colors:
 
 ```kotlin
-EpicCalendar(
+Calendar(
     state = state,
     selection = pickerState,
-    selectionColors = EpicSelectionDefaults.colors(
+    selectionColors = SelectionDefaults.colors(
         containerColor = MaterialTheme.colorScheme.tertiary,
         contentColor = MaterialTheme.colorScheme.onTertiary,
     ),
 )
 ```
 
-`EpicCalendarDefaults.dateRange(today)` provides a range spanning 100 years before and after today:
+`CalendarDefaults.dateRange(today)` provides a range spanning 100 years before and after today:
 
 ```kotlin
 val timeZone = TimeZoneContext.System.currentTimeZone()
 val now = remember { localDateTimeBySystem(timeZone) }
 val today = now.date
-EpicCalendar(
+Calendar(
     now = now,
     state = rememberBaseCalendarState(
-        dateRange = remember(today) { EpicCalendarDefaults.dateRange(today) },
+        dateRange = remember(today) { CalendarDefaults.dateRange(today) },
         initialFocusedDate = today,
     ),
 )
 ```
 
-`EpicCalendar` has no separate click callback. The default `dayContent` toggles `selection` when it
-is set; to add your own click, pass `EpicCalendarDefaults.dayContent(onClick = { date -> ... })` (and
+`Calendar` has no separate click callback. The default `dayContent` toggles `selection` when it
+is set; to add your own click, pass `CalendarDefaults.dayContent(onClick = { date -> ... })` (and
 pass `selection` / `selectionColors` too when you use a picker), or build your own `dayContent`.
-`EpicCalendarDefaults.DayContent` and `EpicSelectionDefaults.DayContent` also accept `onClick` for
+`CalendarDefaults.DayContent` and `SelectionDefaults.DayContent` also accept `onClick` for
 per-cell content and make the whole cell clickable (`Modifier.fillMaxSize().clickable`).
 
-`now` is a Material 3 `EpicCalendar` parameter used for today highlighting and the timeline
+`now` is a Material 3 `Calendar` parameter used for today highlighting and the timeline
 current-time indicator. When it is omitted, `rememberLocalDateTime()` updates at minute boundaries.
 Use `showCurrentTime = false` to hide the timeline current-time indicator, and the base
 `BaseCalendar` / `BaseCalendarTimeline` remain time-agnostic (`BaseDayCell` has no `isToday`; pass
@@ -641,23 +642,23 @@ val today = remember { todayBySystem(TimeZoneContext.System.currentTimeZone()) }
 
 BaseCalendar(
     dayContent = { cell ->
-        EpicCalendarDefaults.DayContent(
+        CalendarDefaults.DayContent(
             cell = cell,
             isToday = cell.date == today,
             onClick = { /* handle click */ },
         )
     },
     dayOfWeekContent = { dayOfWeek ->
-        EpicCalendarDefaults.DayOfWeekContent(dayOfWeek)
+        CalendarDefaults.DayOfWeekContent(dayOfWeek)
     },
     state = state,
-    config = EpicCalendarDefaults.config(),
+    config = CalendarDefaults.config(),
 )
 ```
 
 ### Date picker selection
 
-Date selection is an optional layer of `EpicCalendar` backed by a separate state contract:
+Date selection is an optional layer of `Calendar` backed by a separate state contract:
 
 - `SingleDatePickerState` — one selected date (`selectedDate`).
 - `MultipleDatePickerState` — a set of dates (`selectedDates`) with an optional `maxSize`.
@@ -669,7 +670,7 @@ the calendar state so clicks, programmatic setters and validation use the same b
 ```kotlin
 val timeZone = TimeZoneContext.System.currentTimeZone()
 val today = remember { todayBySystem(timeZone) }
-val dateRange = remember(today) { EpicCalendarDefaults.dateRange(today) }
+val dateRange = remember(today) { CalendarDefaults.dateRange(today) }
 
 val pickerState = rememberSingleDatePickerState(dateRange = dateRange)
 // or
@@ -682,7 +683,7 @@ val state = rememberBaseCalendarState(
     initialFocusedDate = today,
 )
 
-EpicCalendar(
+Calendar(
     state = state,
     selection = pickerState,
 )
@@ -727,7 +728,7 @@ val pickerState = rememberSingleDatePickerState(
         override fun isSelectableDate(date: LocalDate): Boolean = date >= today
     },
 )
-EpicCalendar(
+Calendar(
     state = state,
     selection = pickerState,
 )
@@ -744,29 +745,29 @@ clicking an already selected date still deselects it.
 ### Custom ranges and day clicks
 
 Custom highlights and day clicks are independent, so they work with or without a picker state.
-Clicks live in `dayContent`: use `EpicCalendarDefaults.dayContent(onClick = ...)` or a custom slot.
+Clicks live in `dayContent`: use `CalendarDefaults.dayContent(onClick = ...)` or a custom slot.
 When you pass a picker `selection`, pass it to `dayContent` too so selection rendering and toggling
-stay enabled. The `ranges` provider returns `EpicCalendarRanges` layers drawn in list order; a picker
+stay enabled. The `ranges` provider returns `CalendarRanges` layers drawn in list order; a picker
 selection is appended after them:
 
 ```kotlin
 val rangeColor = MaterialTheme.colorScheme.primaryContainer
 val holidayColor = MaterialTheme.colorScheme.tertiaryContainer
 
-EpicCalendar(
+Calendar(
     state = state,
-    dayContent = EpicCalendarDefaults.dayContent(
+    dayContent = CalendarDefaults.dayContent(
         onClick = { date ->
             // handle a day click
         },
     ),
     ranges = { dateRange ->
         listOf(
-            EpicCalendarRanges(
+            CalendarRanges(
                 values = myRangesFor(dateRange),
                 color = rangeColor,
             ),
-            EpicCalendarRanges(
+            CalendarRanges(
                 values = holidaysFor(dateRange),
                 color = holidayColor,
             ),
@@ -775,19 +776,19 @@ EpicCalendar(
 )
 ```
 
-`EpicCalendarDefaults.dayContent(selection = pickerState, onClick = ...)` toggles the picker
+`CalendarDefaults.dayContent(selection = pickerState, onClick = ...)` toggles the picker
 selection and then calls `onClick`.
 
 ### Global defaults
 
 There are no implicit configuration sources: every base calendar receives config as an explicit
-parameter. Material 3 provides replaceable defaults in `EpicCalendarDefaults` and
-`EpicTimelineDefaults`. To share defaults between screens, create one config at the top of your app
+parameter. Material 3 provides replaceable defaults in `CalendarDefaults` and
+`TimelineDefaults`. To share defaults between screens, create one config at the top of your app
 and pass it down.
 
 ```kotlin
 val appConfig = remember {
-    EpicCalendarDefaults.config(
+    CalendarDefaults.config(
         contentPadding = PaddingValues(horizontal = 16.dp),
         displayOutsideDays = false,
         dayShape = RoundedCornerShape(8.dp),
@@ -795,7 +796,7 @@ val appConfig = remember {
     )
 }
 
-EpicCalendar(
+Calendar(
     state = state,
     config = appConfig,
 )
@@ -803,33 +804,43 @@ EpicCalendar(
 
 ### Changes in 2.0
 
+The library was renamed from `epic-calendar` to `compose-calendar`: artifacts are now
+`compose-calendar-base` and `compose-calendar-material3`, packages moved to
+`io.github.epicarchitect.calendar.compose.*`, `EpicCalendarMode` became `CalendarMode`, and the `Epic`
+prefix was removed from the Material 3 API (`EpicCalendar` → `Calendar`,
+`EpicCalendarDefaults` → `CalendarDefaults`, `EpicTimelineEvent` → `CalendarTimelineEvent`, etc.).
+The `CalendarZoom` and `CalendarTimeline` aliases were removed in favor of `BaseCalendarZoom` and
+`BaseCalendarTimeline`, `ZoomSwitcherColors` became `CalendarZoomSwitcherColors`, and
+`TimelineSelectionSpan` / `TimelineSelectionContent` became `TimeSelectionSpan` /
+`TimeSelectionContent`.
+
 The public API is date-based and has one calendar component per layer:
 
-- `EpicCalendarPager`, `EpicDatePicker` and `EpicTimelinePager` were replaced by a single `EpicCalendar`
+- `EpicCalendarPager`, `EpicDatePicker` and `EpicTimelinePager` were replaced by a single `Calendar`
   with `userScrollEnabled`, `selection` and `timeline` features.
 - `EpicCalendarSelection` was removed: pass a `BaseDatePickerState` directly as `selection`,
   customize picker colors with `selectionColors`, and pass custom highlights through `ranges`.
-  Clicks live in `dayContent`; use `EpicCalendarDefaults.dayContent(onClick = ...)` for the default
+  Clicks live in `dayContent`; use `CalendarDefaults.dayContent(onClick = ...)` for the default
   cells with a click handler.
 - `BaseCalendarPager` and `BaseTimelinePager` were replaced by `BaseCalendar` over the shared paged
   `BaseCalendarState`.
 - `BaseCalendarPagerState` was merged into `BaseCalendarState`; `BaseTimelineState` was replaced by
   `BaseCalendarTimeline` with `rememberBaseCalendarTimeline`.
 - Timeline events are provided per page date range through lambdas. Material 3 calendar ranges
-  return a list of `EpicCalendarRanges` layers (color, optional shape and inset) through the `ranges`
+  return a list of `CalendarRanges` layers (color, optional shape and inset) through the `ranges`
   provider; base `BaseCalendar` exposes a `backgroundContent` slot with `BaseCalendarPageGeometry`
   instead of range styling, so base users draw ranges or arbitrary backgrounds themselves.
-- `EpicDatePickerDefaults` was replaced by `EpicSelectionDefaults`.
-- `defaultEpicCalendarPagerDateRange` was replaced by `EpicCalendarDefaults.dateRange`.
+- `EpicDatePickerDefaults` was replaced by `SelectionDefaults`.
+- `defaultEpicCalendarPagerDateRange` was replaced by `CalendarDefaults.dateRange`.
 - Base visuals are explicit: `defaultBaseCalendarConfig`, `defaultBaseTimelineConfig` and
   `defaultBaseCalendarZoom` were replaced by replaceable Material 3 defaults
-  `EpicCalendarDefaults.config`, `EpicCalendarDefaults.zoom` and `EpicTimelineDefaults.config`.
+  `CalendarDefaults.config`, `CalendarDefaults.zoom` and `TimelineDefaults.config`.
   Base day cells have no click handling, and base timeline selection is rendered through the
   `selectionContent` slot instead of a color parameter.
 - Time selection is available through `BaseTimeSelectionState`, `rememberBaseTimeSelectionState`
-  (with required `snapMinutes`) and Material 3 `rememberEpicTimeSelectionState`.
-- Zoom is opt-in and configured through `BaseCalendarZoom` / `EpicCalendarZoom` (mode ladder and
-  transition animation); Material 3 provides `EpicCalendarZoomSwitcher`.
+  (with required `snapMinutes`) and Material 3 `rememberTimeSelectionState`.
+- Zoom is opt-in and configured through `BaseCalendarZoom` (mode ladder and
+  transition animation); Material 3 provides `CalendarZoomSwitcher`.
 
 ### On roadmap
 

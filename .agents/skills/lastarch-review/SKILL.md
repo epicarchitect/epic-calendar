@@ -1,7 +1,7 @@
 ---
 name: lastarch-review
 description: >-
-  Strict Last Arch review of a code diff for Epic Calendar. Count every new entity's useful
+  Strict Last Arch review of a code diff for Compose Calendar. Count every new entity's useful
   payload, inspect changed entities and connections, find unnecessary layers, wrappers, proxies,
   mappers, global state and speculative mechanisms, and identify concrete deletions or
   simplifications. Use whenever the user asks for Last Arch, architecture diff review, entity

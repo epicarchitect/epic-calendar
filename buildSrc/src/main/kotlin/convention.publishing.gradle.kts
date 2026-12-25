@@ -12,7 +12,7 @@ plugins {
 
 group = "io.github.epicarchitect"
 version = Constants.libraryVersion
-val artifactBase = "epic-calendar-${project.name}"
+val artifactBase = "compose-calendar-${project.name}"
 
 val javadocJar = tasks.register<Jar>("javadocJar") {
     group = "build"
@@ -48,7 +48,7 @@ extensions.configure<PublishingExtension>("publishing") {
 
         pom {
             name.set(artifactBase)
-            url.set("https://github.com/epicarchitect/epic-calendar")
+            url.set("https://github.com/epicarchitect/compose-calendar")
 
             licenses {
                 license {
@@ -64,7 +64,7 @@ extensions.configure<PublishingExtension>("publishing") {
                 }
             }
             scm {
-                url.set("https://github.com/epicarchitect/epic-calendar")
+                url.set("https://github.com/epicarchitect/compose-calendar")
             }
         }
     }

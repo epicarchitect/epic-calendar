@@ -21,7 +21,7 @@ kotlin {
 compose {
     desktop {
         application {
-            mainClass = "epicarchitect.sample.desktop.MainKt"
+            mainClass = "io.github.epicarchitect.calendar.compose.sample.desktop.MainKt"
 
             nativeDistributions {
                 targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)

@@ -4,7 +4,7 @@ import com.android.build.api.dsl.Lint
 import org.gradle.api.plugins.ExtensionAware
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
-fun moduleNamespace() = "epicarchitect.calendar." + project.name.replace('-', '.')
+fun moduleNamespace() = "io.github.epicarchitect.calendar.compose." + project.name.replace('-', '.')
 
 fun Lint.configureProjectLint() {
     warningsAsErrors = true

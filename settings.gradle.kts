@@ -1,6 +1,6 @@
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
-rootProject.name = "epic-calendar"
+rootProject.name = "compose-calendar"
 
 pluginManagement {
     repositories {
@@ -26,7 +26,7 @@ include(
     ":sample:android",
     ":sample:desktop",
     ":sample:web",
-    ":library:compose-base",
-    ":library:compose-material3",
+    ":library:base",
+    ":library:material3",
     ":detekt-rules-custom",
 )
