@@ -117,7 +117,8 @@ object CalendarDefaults {
                 val layers = ranges.mapNotNull { layer ->
                     val insetPx = layer.inset.toPx()
                     val rangeGeometries = layer.values.mapNotNull { range ->
-                        geometry.rangeGeometry(range)?.withInset(insetPx)
+                        rangeGeometry(geometry = geometry, range = range)
+                            ?.let { withInset(geometry = it, insetPx = insetPx) }
                     }
                     if (rangeGeometries.isEmpty()) {
                         null
@@ -253,26 +254,32 @@ private data class RangeLayerDraw(
     val outline: Outline,
 )
 
-internal fun RangeGeometry.withInset(insetPx: Float): RangeGeometry {
-    if (insetPx <= 0f) return this
+internal fun withInset(
+    geometry: RangeGeometry,
+    insetPx: Float,
+): RangeGeometry {
+    if (insetPx <= 0f) return geometry
     return RangeGeometry(
-        rects = rects.map { it.shrinkByInset(insetPx) },
-        outlineOffsets = outlineOffsets.map { offset ->
+        rects = geometry.rects.map { shrinkByInset(rect = it, inset = insetPx) },
+        outlineOffsets = geometry.outlineOffsets.map { offset ->
             Offset(x = offset.x + insetPx, y = offset.y + insetPx)
         },
     )
 }
 
-private fun Rect.shrinkByInset(inset: Float): Rect {
-    val newWidth = maxOf(a = 1f, b = width - inset * 2f)
-    val newHeight = maxOf(a = 1f, b = height - inset * 2f)
-    val dx = (width - newWidth) / 2f
-    val dy = (height - newHeight) / 2f
+private fun shrinkByInset(
+    rect: Rect,
+    inset: Float,
+): Rect {
+    val newWidth = maxOf(a = 1f, b = rect.width - inset * 2f)
+    val newHeight = maxOf(a = 1f, b = rect.height - inset * 2f)
+    val dx = (rect.width - newWidth) / 2f
+    val dy = (rect.height - newHeight) / 2f
     return Rect(
-        left = left + dx,
-        top = top + dy,
-        right = right - dx,
-        bottom = bottom - dy,
+        left = rect.left + dx,
+        top = rect.top + dy,
+        right = rect.right - dx,
+        bottom = rect.bottom - dy,
     )
 }
 

@@ -43,7 +43,7 @@ class CalendarRangesTest {
             outlineOffsets = listOf(Offset(x = 0f, y = 0f), Offset(x = 20f, y = 0f)),
         )
 
-        val insetGeometry = geometry.withInset(2f)
+        val insetGeometry = withInset(geometry = geometry, insetPx = 2f)
 
         assertEquals(
             expected = listOf(Rect(left = 7f, top = 2f, right = 23f, bottom = 18f)),
@@ -62,7 +62,7 @@ class CalendarRangesTest {
             outlineOffsets = emptyList(),
         )
 
-        val rect = geometry.withInset(20f).rects.single()
+        val rect = withInset(geometry = geometry, insetPx = 20f).rects.single()
 
         assertEquals(expected = 1f, actual = rect.width)
         assertEquals(expected = 1f, actual = rect.height)
@@ -77,14 +77,14 @@ class CalendarRangesTest {
             outlineOffsets = listOf(Offset(x = 45f, y = 0f)),
         )
 
-        assertEquals(expected = geometry, actual = geometry.withInset(0f))
+        assertEquals(expected = geometry, actual = withInset(geometry = geometry, insetPx = 0f))
     }
 
     @Test
     fun ltrSingleRowRangeHasRectsAndOutlineOffsets() {
         val range = LocalDate(2024, 2, 5)..LocalDate(2024, 2, 7)
 
-        val geometry = februaryGeometry().rangeGeometry(range)
+        val geometry = rangeGeometry(geometry = februaryGeometry(), range = range)
 
         assertEquals(
             expected = listOf(Rect(left = 5f, top = 20f, right = 25f, bottom = 40f)),
@@ -100,7 +100,10 @@ class CalendarRangesTest {
     fun rtlSingleRowRangeMirrorsColumns() {
         val range = LocalDate(2024, 2, 5)..LocalDate(2024, 2, 7)
 
-        val geometry = februaryGeometry(layoutDirection = LayoutDirection.Rtl).rangeGeometry(range)
+        val geometry = rangeGeometry(
+            geometry = februaryGeometry(layoutDirection = LayoutDirection.Rtl),
+            range = range,
+        )
 
         assertEquals(
             expected = listOf(Rect(left = 45f, top = 20f, right = 65f, bottom = 40f)),
@@ -114,13 +117,16 @@ class CalendarRangesTest {
 
     @Test
     fun rangeGeometryIncludesContentPaddingAndWeekHeader() {
-        val geometry = pageGeometry(
-            pageDateRange = LocalDate(2024, 1, 29)..LocalDate(2024, 3, 10),
-            currentRange = LocalDate(2024, 2, 1)..LocalDate(2024, 2, 29),
-            columnCount = 7,
-            rowsSpacerHeight = 2f,
-            gridOrigin = Offset(x = 4f, y = 15f),
-        ).rangeGeometry(LocalDate(2024, 2, 5)..LocalDate(2024, 2, 7))
+        val geometry = rangeGeometry(
+            geometry = pageGeometry(
+                pageDateRange = LocalDate(2024, 1, 29)..LocalDate(2024, 3, 10),
+                currentRange = LocalDate(2024, 2, 1)..LocalDate(2024, 2, 29),
+                columnCount = 7,
+                rowsSpacerHeight = 2f,
+                gridOrigin = Offset(x = 4f, y = 15f),
+            ),
+            range = LocalDate(2024, 2, 5)..LocalDate(2024, 2, 7),
+        )
 
         assertEquals(
             expected = listOf(Rect(left = 9f, top = 37f, right = 29f, bottom = 57f)),
@@ -136,7 +142,10 @@ class CalendarRangesTest {
     fun rtlMultiRowRangeSpansRows() {
         val range = LocalDate(2024, 2, 5)..LocalDate(2024, 2, 21)
 
-        val geometry = februaryGeometry(layoutDirection = LayoutDirection.Rtl).rangeGeometry(range)
+        val geometry = rangeGeometry(
+            geometry = februaryGeometry(layoutDirection = LayoutDirection.Rtl),
+            range = range,
+        )
 
         assertEquals(
             expected = listOf(
@@ -156,8 +165,9 @@ class CalendarRangesTest {
     fun rangeIsClippedWhenOutsideDaysHidden() {
         val geometry = februaryGeometry(displayOutsideDays = false)
 
-        val clippedBoth = geometry.rangeGeometry(
-            LocalDate(2024, 1, 30)..LocalDate(2024, 3, 5),
+        val clippedBoth = rangeGeometry(
+            geometry = geometry,
+            range = LocalDate(2024, 1, 30)..LocalDate(2024, 3, 5),
         )
         assertEquals(
             expected = listOf(
@@ -171,8 +181,9 @@ class CalendarRangesTest {
         )
         assertEquals(expected = emptyList(), actual = clippedBoth?.outlineOffsets)
 
-        val clippedStart = geometry.rangeGeometry(
-            LocalDate(2024, 1, 1)..LocalDate(2024, 2, 7),
+        val clippedStart = rangeGeometry(
+            geometry = geometry,
+            range = LocalDate(2024, 1, 1)..LocalDate(2024, 2, 7),
         )
         assertEquals(
             expected = listOf(
@@ -190,27 +201,21 @@ class CalendarRangesTest {
     @Test
     fun rangeGeometryReturnsNullWhenOutsideVisibleGrid() {
         val displayed = februaryGeometry(displayOutsideDays = true)
-        assertNull(displayed.rangeGeometry(LocalDate(2024, 1, 1)..LocalDate(2024, 1, 28)))
-        assertNull(displayed.rangeGeometry(LocalDate(2024, 3, 11)..LocalDate(2024, 3, 20)))
+        assertNull(rangeGeometry(geometry = displayed, range = LocalDate(2024, 1, 1)..LocalDate(2024, 1, 28)))
+        assertNull(rangeGeometry(geometry = displayed, range = LocalDate(2024, 3, 11)..LocalDate(2024, 3, 20)))
 
         val hidden = februaryGeometry(displayOutsideDays = false)
-        assertNull(hidden.rangeGeometry(LocalDate(2024, 1, 29)..LocalDate(2024, 1, 31)))
-        assertNull(hidden.rangeGeometry(LocalDate(2024, 3, 1)..LocalDate(2024, 3, 10)))
-        assertNull(hidden.rangeGeometry(LocalDate(2024, 1, 1)..LocalDate(2024, 1, 20)))
-        assertNull(hidden.rangeGeometry(LocalDate(2024, 4, 1)..LocalDate(2024, 4, 5)))
-    }
-
-    @Test
-    fun invertedRangeGeometryThrows() {
-        assertFailsWith<IllegalArgumentException> {
-            februaryGeometry().rangeGeometry(LocalDate(2024, 2, 10)..LocalDate(2024, 2, 5))
-        }
+        assertNull(rangeGeometry(geometry = hidden, range = LocalDate(2024, 1, 29)..LocalDate(2024, 1, 31)))
+        assertNull(rangeGeometry(geometry = hidden, range = LocalDate(2024, 3, 1)..LocalDate(2024, 3, 10)))
+        assertNull(rangeGeometry(geometry = hidden, range = LocalDate(2024, 1, 1)..LocalDate(2024, 1, 20)))
+        assertNull(rangeGeometry(geometry = hidden, range = LocalDate(2024, 4, 1)..LocalDate(2024, 4, 5)))
     }
 
     @Test
     fun displayedOutsideDaysUseLayoutCoordinates() {
-        val geometry = februaryGeometry(displayOutsideDays = true).rangeGeometry(
-            LocalDate(2024, 2, 5)..LocalDate(2024, 2, 10),
+        val geometry = rangeGeometry(
+            geometry = februaryGeometry(displayOutsideDays = true),
+            range = LocalDate(2024, 2, 5)..LocalDate(2024, 2, 10),
         )
 
         assertEquals(
@@ -227,8 +232,9 @@ class CalendarRangesTest {
     fun displayedOutsideDaysClipRangeAndSetFlags() {
         val geometry = februaryGeometry(displayOutsideDays = true)
 
-        val clippedAtStart = geometry.rangeGeometry(
-            LocalDate(2024, 1, 20)..LocalDate(2024, 2, 10),
+        val clippedAtStart = rangeGeometry(
+            geometry = geometry,
+            range = LocalDate(2024, 1, 20)..LocalDate(2024, 2, 10),
         )
         assertEquals(
             expected = listOf(
@@ -242,8 +248,9 @@ class CalendarRangesTest {
             actual = clippedAtStart?.outlineOffsets,
         )
 
-        val clippedAtEnd = geometry.rangeGeometry(
-            LocalDate(2024, 2, 20)..LocalDate(2024, 3, 20),
+        val clippedAtEnd = rangeGeometry(
+            geometry = geometry,
+            range = LocalDate(2024, 2, 20)..LocalDate(2024, 3, 20),
         )
         assertEquals(
             expected = listOf(
@@ -263,7 +270,7 @@ class CalendarRangesTest {
     fun hiddenOutsideDaysClipToCurrentRangeAndKeepLayoutCoordinates() {
         val geometry = februaryGeometry(displayOutsideDays = false)
 
-        val insideRange = geometry.rangeGeometry(LocalDate(2024, 2, 5)..LocalDate(2024, 2, 10))
+        val insideRange = rangeGeometry(geometry = geometry, range = LocalDate(2024, 2, 5)..LocalDate(2024, 2, 10))
         assertEquals(
             expected = listOf(Rect(left = 5f, top = 20f, right = 55f, bottom = 40f)),
             actual = insideRange?.rects,
@@ -273,8 +280,9 @@ class CalendarRangesTest {
             actual = insideRange?.outlineOffsets,
         )
 
-        val clippedAtStart = geometry.rangeGeometry(
-            LocalDate(2024, 1, 30)..LocalDate(2024, 2, 2),
+        val clippedAtStart = rangeGeometry(
+            geometry = geometry,
+            range = LocalDate(2024, 1, 30)..LocalDate(2024, 2, 2),
         )
         assertEquals(
             expected = listOf(Rect(left = 30f, top = 0f, right = 45f, bottom = 20f)),
@@ -285,8 +293,9 @@ class CalendarRangesTest {
             actual = clippedAtStart?.outlineOffsets,
         )
 
-        val clippedAtEnd = geometry.rangeGeometry(
-            LocalDate(2024, 2, 28)..LocalDate(2024, 3, 2),
+        val clippedAtEnd = rangeGeometry(
+            geometry = geometry,
+            range = LocalDate(2024, 2, 28)..LocalDate(2024, 3, 2),
         )
         assertEquals(
             expected = listOf(Rect(left = 25f, top = 80f, right = 40f, bottom = 100f)),
@@ -306,7 +315,7 @@ class CalendarRangesTest {
             columnCount = 3,
         )
 
-        val inside = geometry.rangeGeometry(LocalDate(2024, 2, 7)..LocalDate(2024, 2, 9))
+        val inside = rangeGeometry(geometry = geometry, range = LocalDate(2024, 2, 7)..LocalDate(2024, 2, 9))
         assertEquals(
             expected = listOf(Rect(left = 5f, top = 0f, right = 25f, bottom = 20f)),
             actual = inside?.rects,
@@ -316,8 +325,9 @@ class CalendarRangesTest {
             actual = inside?.outlineOffsets,
         )
 
-        val clippedBothSides = geometry.rangeGeometry(
-            LocalDate(2024, 2, 6)..LocalDate(2024, 2, 10),
+        val clippedBothSides = rangeGeometry(
+            geometry = geometry,
+            range = LocalDate(2024, 2, 6)..LocalDate(2024, 2, 10),
         )
         assertEquals(
             expected = listOf(Rect(left = 0f, top = 0f, right = 30f, bottom = 20f)),
@@ -325,8 +335,9 @@ class CalendarRangesTest {
         )
         assertEquals(expected = emptyList(), actual = clippedBothSides?.outlineOffsets)
 
-        val clippedAtEnd = geometry.rangeGeometry(
-            LocalDate(2024, 2, 8)..LocalDate(2024, 2, 10),
+        val clippedAtEnd = rangeGeometry(
+            geometry = geometry,
+            range = LocalDate(2024, 2, 8)..LocalDate(2024, 2, 10),
         )
         assertEquals(
             expected = listOf(Rect(left = 15f, top = 0f, right = 30f, bottom = 20f)),

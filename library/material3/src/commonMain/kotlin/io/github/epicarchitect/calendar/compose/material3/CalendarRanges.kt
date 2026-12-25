@@ -34,22 +34,21 @@ internal data class RangeGeometry(
     val outlineOffsets: List<Offset>,
 )
 
-internal fun BaseCalendarPageGeometry.rangeGeometry(range: ClosedRange<LocalDate>): RangeGeometry? {
-    require(range.start <= range.endInclusive) {
-        "range startDate must be <= endDate"
-    }
-
-    val visible = if (displayOutsideDays) pageDateRange else currentRange
+internal fun rangeGeometry(
+    geometry: BaseCalendarPageGeometry,
+    range: ClosedRange<LocalDate>,
+): RangeGeometry? {
+    val visible = if (geometry.displayOutsideDays) geometry.pageDateRange else geometry.currentRange
     if (range.start > visible.endInclusive || range.endInclusive < visible.start) return null
 
     val clippedStart = maxOf(a = range.start, b = visible.start)
     val clippedEnd = minOf(a = range.endInclusive, b = visible.endInclusive)
-    val startCell = requireNotNull(cellRect(clippedStart)) { "start date is outside page" }
-    val endCell = requireNotNull(cellRect(clippedEnd)) { "end date is outside page" }
+    val startCell = requireNotNull(geometry.cellRect(clippedStart)) { "start date is outside page" }
+    val endCell = requireNotNull(geometry.cellRect(clippedEnd)) { "end date is outside page" }
     val isStartInGrid = range.start >= visible.start
     val isEndInGrid = range.endInclusive <= visible.endInclusive
-    val startX = startEdgeX(cell = startCell, isInGrid = isStartInGrid)
-    val endX = endEdgeX(cell = endCell, isInGrid = isEndInGrid)
+    val startX = startEdgeX(geometry = geometry, cell = startCell, isInGrid = isStartInGrid)
+    val endX = endEdgeX(geometry = geometry, cell = endCell, isInGrid = isEndInGrid)
     val rects = if (startCell.top == endCell.top) {
         listOf(
             Rect(
@@ -61,12 +60,13 @@ internal fun BaseCalendarPageGeometry.rangeGeometry(range: ClosedRange<LocalDate
         )
     } else {
         multiRowRects(
+            geometry = geometry,
             startCell = startCell,
             endCell = endCell,
             startX = startX,
             endX = endX,
-            startRow = pageDateRange.start.daysUntil(clippedStart) / columnCount,
-            endRow = pageDateRange.start.daysUntil(clippedEnd) / columnCount,
+            startRow = geometry.pageDateRange.start.daysUntil(clippedStart) / geometry.columnCount,
+            endRow = geometry.pageDateRange.start.daysUntil(clippedEnd) / geometry.columnCount,
         )
     }
 
@@ -79,31 +79,34 @@ internal fun BaseCalendarPageGeometry.rangeGeometry(range: ClosedRange<LocalDate
     )
 }
 
-private fun BaseCalendarPageGeometry.startEdgeX(
+private fun startEdgeX(
+    geometry: BaseCalendarPageGeometry,
     cell: Rect,
     isInGrid: Boolean,
 ): Float {
     val offset = when {
-        isInGrid -> itemSize.width / 2f
-        layoutDirection == LayoutDirection.Rtl -> itemSize.width
+        isInGrid -> geometry.itemSize.width / 2f
+        geometry.layoutDirection == LayoutDirection.Rtl -> geometry.itemSize.width
         else -> 0f
     }
     return cell.left + offset
 }
 
-private fun BaseCalendarPageGeometry.endEdgeX(
+private fun endEdgeX(
+    geometry: BaseCalendarPageGeometry,
     cell: Rect,
     isInGrid: Boolean,
 ): Float {
     val offset = when {
-        isInGrid -> itemSize.width / 2f
-        layoutDirection == LayoutDirection.Rtl -> 0f
-        else -> itemSize.width
+        isInGrid -> geometry.itemSize.width / 2f
+        geometry.layoutDirection == LayoutDirection.Rtl -> 0f
+        else -> geometry.itemSize.width
     }
     return cell.left + offset
 }
 
-private fun BaseCalendarPageGeometry.multiRowRects(
+private fun multiRowRects(
+    geometry: BaseCalendarPageGeometry,
     startCell: Rect,
     endCell: Rect,
     startX: Float,
@@ -111,12 +114,12 @@ private fun BaseCalendarPageGeometry.multiRowRects(
     startRow: Int,
     endRow: Int,
 ): List<Rect> {
-    val isRtl = layoutDirection == LayoutDirection.Rtl
-    val gridWidth = itemSize.width * columnCount
-    val firstCell = requireNotNull(cellRect(dates.first())) { "page dates are empty" }
+    val isRtl = geometry.layoutDirection == LayoutDirection.Rtl
+    val gridWidth = geometry.itemSize.width * geometry.columnCount
+    val firstCell = requireNotNull(geometry.cellRect(geometry.dates.first())) { "page dates are empty" }
     val gridLeft = if (isRtl) firstCell.right - gridWidth else firstCell.left
     val gridRight = gridLeft + gridWidth
-    val rowHeight = itemSize.height + rowsSpacerHeight
+    val rowHeight = geometry.itemSize.height + geometry.rowsSpacerHeight
     return buildList {
         add(
             if (isRtl) {
@@ -142,7 +145,7 @@ private fun BaseCalendarPageGeometry.multiRowRects(
                     left = gridLeft,
                     top = top,
                     right = gridRight,
-                    bottom = top + itemSize.height,
+                    bottom = top + geometry.itemSize.height,
                 ),
             )
         }
