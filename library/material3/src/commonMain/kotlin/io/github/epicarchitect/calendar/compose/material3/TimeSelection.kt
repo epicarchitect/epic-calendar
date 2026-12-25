@@ -33,11 +33,6 @@ class TimeSelectionState(
     initialSelection: TimeSelection?,
     val snapMinutes: Int,
 ) {
-    constructor(snapMinutes: Int) : this(
-        initialSelection = null,
-        snapMinutes = snapMinutes,
-    )
-
     init {
         require(snapMinutes > 0) {
             "snapMinutes must be > 0"

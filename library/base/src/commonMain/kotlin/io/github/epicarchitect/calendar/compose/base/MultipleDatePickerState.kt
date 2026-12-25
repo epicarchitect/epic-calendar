@@ -21,16 +21,6 @@ class MultipleDatePickerState(
     selectableDates = selectableDates,
     dateRange = dateRange,
 ) {
-    constructor(
-        selectedDates: List<LocalDate>,
-        maxSize: Int?,
-        selectableDates: SelectableDates,
-    ) : this(
-        selectedDates = selectedDates,
-        maxSize = maxSize,
-        selectableDates = selectableDates,
-        dateRange = null,
-    )
     private var _selectedDates by mutableStateOf<List<LocalDate>>(emptyList())
 
     var selectedDates: List<LocalDate>
@@ -48,7 +38,7 @@ class MultipleDatePickerState(
             require(value == value.sorted()) {
                 "selectedDates must be sorted"
             }
-            _selectedDates = value.limitToMaxSize()
+            _selectedDates = limitToMaxSize(dates = value, maxSize = maxSize)
         }
 
     init {
@@ -79,8 +69,6 @@ class MultipleDatePickerState(
     override fun onDateRangeChanged() {
         _selectedDates = _selectedDates.filter(::isDateInRange)
     }
-
-    private fun List<LocalDate>.limitToMaxSize(): List<LocalDate> = if (maxSize == null) this else takeLast(maxSize)
 }
 
 @Composable
@@ -129,7 +117,7 @@ internal fun multipleDatePickerStateSaver(
             }
             .distinct()
             .sorted()
-            .let { if (maxSize == null) it else it.takeLast(maxSize) }
+            .let { limitToMaxSize(dates = it, maxSize = maxSize) }
         MultipleDatePickerState(
             selectedDates = validDates,
             maxSize = maxSize,
@@ -138,5 +126,10 @@ internal fun multipleDatePickerStateSaver(
         )
     },
 )
+
+private fun limitToMaxSize(
+    dates: List<LocalDate>,
+    maxSize: Int?,
+): List<LocalDate> = if (maxSize == null) dates else dates.takeLast(maxSize)
 
 private const val MultipleDatesSeparator = ","

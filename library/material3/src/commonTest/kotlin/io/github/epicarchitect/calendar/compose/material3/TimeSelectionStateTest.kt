@@ -16,7 +16,10 @@ class TimeSelectionStateTest {
 
     @Test
     fun selectionCanBeSetAndCleared() {
-        val state = TimeSelectionState(snapMinutes = 15)
+        val state = TimeSelectionState(
+            initialSelection = null,
+            snapMinutes = 15,
+        )
         val start = LocalDateTime(LocalDate(2026, 12, 22), LocalTime(9, 0))
         val end = LocalDateTime(LocalDate(2026, 12, 22), LocalTime(10, 30))
 
@@ -43,7 +46,10 @@ class TimeSelectionStateTest {
     @Test
     fun snapMinutesMustBePositive() {
         assertFailsWith<IllegalArgumentException> {
-            TimeSelectionState(snapMinutes = 0)
+            TimeSelectionState(
+                initialSelection = null,
+                snapMinutes = 0,
+            )
         }
     }
 
@@ -57,7 +63,10 @@ class TimeSelectionStateTest {
                     startHour = 9,
                     endHour = 10,
                 ),
-                timeSelection = TimeSelectionState(snapMinutes = 120),
+                timeSelection = TimeSelectionState(
+                    initialSelection = null,
+                    snapMinutes = 120,
+                ),
                 selectionContent = null,
             )
         }
@@ -115,10 +124,16 @@ class TimeSelectionStateTest {
     fun stateRestoresSelectionAndSnapMinutes() {
         val start = LocalDateTime(LocalDate(2026, 7, 21), LocalTime(9, 0))
         val end = LocalDateTime(LocalDate(2026, 7, 21), LocalTime(10, 30))
-        val selected = TimeSelectionState(snapMinutes = 30).apply {
+        val selected = TimeSelectionState(
+            initialSelection = null,
+            snapMinutes = 30,
+        ).apply {
             setSelection(start = start, endExclusive = end)
         }
-        val empty = TimeSelectionState(snapMinutes = 30)
+        val empty = TimeSelectionState(
+            initialSelection = null,
+            snapMinutes = 30,
+        )
 
         val selectedRestored = TimeSelectionStateSaver.saveAndRestore(selected)
         val emptyRestored = TimeSelectionStateSaver.saveAndRestore(empty)

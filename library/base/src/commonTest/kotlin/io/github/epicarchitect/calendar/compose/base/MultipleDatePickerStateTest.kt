@@ -212,6 +212,7 @@ class MultipleDatePickerStateTest {
             selectableDates = object : SelectableDates {
                 override fun isSelectableDate(date: LocalDate) = isSelectable
             },
+            dateRange = null,
         )
 
         state.toggleDateSelection(date)

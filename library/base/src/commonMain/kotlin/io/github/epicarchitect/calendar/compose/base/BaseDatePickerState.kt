@@ -11,11 +11,6 @@ abstract class BaseDatePickerState(
     selectableDates: SelectableDates,
     dateRange: ClosedRange<LocalDate>?,
 ) {
-    constructor(selectableDates: SelectableDates) : this(
-        selectableDates = selectableDates,
-        dateRange = null,
-    )
-
     init {
         require(dateRange == null || dateRange.start <= dateRange.endInclusive) {
             "dateRange start must be <= endInclusive"

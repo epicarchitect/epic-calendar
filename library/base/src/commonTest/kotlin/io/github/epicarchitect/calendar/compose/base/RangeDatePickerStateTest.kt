@@ -322,6 +322,7 @@ class RangeDatePickerStateTest {
             selectedStartDate = start,
             selectedEndDate = end,
             selectableDates = SelectableDates.All,
+            dateRange = null,
         )
 
         state.selectableDates = object : SelectableDates {
@@ -349,6 +350,7 @@ class RangeDatePickerStateTest {
             selectableDates = object : SelectableDates {
                 override fun isSelectableDate(date: LocalDate) = isSelectable
             },
+            dateRange = null,
         )
 
         state.toggleDateSelection(date)

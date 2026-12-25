@@ -21,16 +21,6 @@ class RangeDatePickerState(
     selectableDates = selectableDates,
     dateRange = dateRange,
 ) {
-    constructor(
-        selectedStartDate: LocalDate?,
-        selectedEndDate: LocalDate?,
-        selectableDates: SelectableDates,
-    ) : this(
-        selectedStartDate = selectedStartDate,
-        selectedEndDate = selectedEndDate,
-        selectableDates = selectableDates,
-        dateRange = null,
-    )
     private var _selectedStartDate by mutableStateOf<LocalDate?>(null)
     private var _selectedEndDate by mutableStateOf<LocalDate?>(null)
 

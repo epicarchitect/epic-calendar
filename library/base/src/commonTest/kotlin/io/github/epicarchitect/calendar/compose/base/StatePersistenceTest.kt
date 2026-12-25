@@ -166,6 +166,7 @@ class StatePersistenceTest {
         val state = SingleDatePickerState(
             selectedDate = selectedDate,
             selectableDates = SelectableDates.All,
+            dateRange = null,
         )
 
         val outOfRangeSaver = singleDatePickerStateSaver(

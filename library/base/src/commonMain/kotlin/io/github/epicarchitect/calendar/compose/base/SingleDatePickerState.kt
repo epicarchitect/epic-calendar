@@ -20,14 +20,6 @@ class SingleDatePickerState(
     selectableDates = selectableDates,
     dateRange = dateRange,
 ) {
-    constructor(
-        selectedDate: LocalDate?,
-        selectableDates: SelectableDates,
-    ) : this(
-        selectedDate = selectedDate,
-        selectableDates = selectableDates,
-        dateRange = null,
-    )
     private var _selectedDate by mutableStateOf<LocalDate?>(null)
 
     var selectedDate: LocalDate?
