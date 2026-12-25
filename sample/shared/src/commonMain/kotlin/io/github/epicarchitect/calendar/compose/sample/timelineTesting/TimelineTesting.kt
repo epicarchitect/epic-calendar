@@ -99,16 +99,14 @@ fun TimelineTesting(
         onBack = onBack,
         modifier = modifier,
         controls = {
-            TimelineControls(
-                showCurrentTime = showCurrentTime,
-                onShowCurrentTimeChange = { showCurrentTime = it },
-                showAllDayEvents = showAllDayEvents,
-                onShowAllDayEventsChange = { showAllDayEvents = it },
-                userScrollEnabled = calendarConfig.userScrollEnabled,
-                onUserScrollEnabledChange = { calendarConfig = calendarConfig.copy(userScrollEnabled = it) },
-                zoomEnabled = zoomEnabled,
-                onZoomEnabledChange = { zoomEnabled = it },
+            Switch(onChange = { showCurrentTime = it }, checked = showCurrentTime, text = "showCurrentTime")
+            Switch(onChange = { showAllDayEvents = it }, checked = showAllDayEvents, text = "showAllDayEvents")
+            Switch(
+                onChange = { calendarConfig = calendarConfig.copy(userScrollEnabled = it) },
+                checked = calendarConfig.userScrollEnabled,
+                text = "userScrollEnabled",
             )
+            Switch(onChange = { zoomEnabled = it }, checked = zoomEnabled, text = "zoom")
         },
     ) {
         Column(
@@ -145,41 +143,6 @@ fun TimelineTesting(
         onTimedEventDismiss = { selectedEvent = null },
         onAllDayEventDismiss = { selectedAllDayEvent = null },
     )
-}
-
-@Composable
-private fun TimelineControls(
-    showCurrentTime: Boolean,
-    onShowCurrentTimeChange: (Boolean) -> Unit,
-    showAllDayEvents: Boolean,
-    onShowAllDayEventsChange: (Boolean) -> Unit,
-    userScrollEnabled: Boolean,
-    onUserScrollEnabledChange: (Boolean) -> Unit,
-    zoomEnabled: Boolean,
-    onZoomEnabledChange: (Boolean) -> Unit,
-) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Switch(
-            onChange = onShowCurrentTimeChange,
-            checked = showCurrentTime,
-            text = "showCurrentTime",
-        )
-        Switch(
-            onChange = onShowAllDayEventsChange,
-            checked = showAllDayEvents,
-            text = "showAllDayEvents",
-        )
-        Switch(
-            onChange = onUserScrollEnabledChange,
-            checked = userScrollEnabled,
-            text = "userScrollEnabled",
-        )
-        Switch(
-            onChange = onZoomEnabledChange,
-            checked = zoomEnabled,
-            text = "zoom",
-        )
-    }
 }
 
 @Composable
@@ -279,14 +242,14 @@ private fun formatDateTime(value: LocalDateTime): String = buildString {
 }
 
 private fun timelineEvents(today: LocalDate): List<CalendarTimelineEvent> {
-    val tomorrow = today.plus(value = DayOffsetTomorrow, unit = DateTimeUnit.DAY)
-    val nextWeek = today.plus(value = DayOffsetNextWeek, unit = DateTimeUnit.DAY)
+    val tomorrow = today.plus(value = 1, unit = DateTimeUnit.DAY)
+    val nextWeek = today.plus(value = 5, unit = DateTimeUnit.DAY)
 
     return listOf(
         CalendarTimelineEvent(
             event = TimelineEvent(
-                start = LocalDateTime(date = today, time = LocalTime(hour = Hour9, minute = ZeroMinute)),
-                endExclusive = LocalDateTime(date = today, time = LocalTime(hour = Hour10, minute = Minute30)),
+                start = LocalDateTime(date = today, time = LocalTime(hour = 9, minute = 0)),
+                endExclusive = LocalDateTime(date = today, time = LocalTime(hour = 10, minute = 30)),
             ),
             key = "deep-work",
             title = "Deep work",
@@ -294,24 +257,24 @@ private fun timelineEvents(today: LocalDate): List<CalendarTimelineEvent> {
         ),
         CalendarTimelineEvent(
             event = TimelineEvent(
-                start = LocalDateTime(date = today, time = LocalTime(hour = Hour10, minute = ZeroMinute)),
-                endExclusive = LocalDateTime(date = today, time = LocalTime(hour = Hour11, minute = ZeroMinute)),
+                start = LocalDateTime(date = today, time = LocalTime(hour = 10, minute = 0)),
+                endExclusive = LocalDateTime(date = today, time = LocalTime(hour = 11, minute = 0)),
             ),
             key = "design-review",
             title = "Design review",
         ),
         CalendarTimelineEvent(
             event = TimelineEvent(
-                start = LocalDateTime(date = today, time = LocalTime(hour = Hour13, minute = Minute15)),
-                endExclusive = LocalDateTime(date = today, time = LocalTime(hour = Hour14, minute = ZeroMinute)),
+                start = LocalDateTime(date = today, time = LocalTime(hour = 13, minute = 15)),
+                endExclusive = LocalDateTime(date = today, time = LocalTime(hour = 14, minute = 0)),
             ),
             key = "gym",
             title = "Gym",
         ),
         CalendarTimelineEvent(
             event = TimelineEvent(
-                start = LocalDateTime(date = today, time = LocalTime(hour = Hour23, minute = ZeroMinute)),
-                endExclusive = LocalDateTime(date = tomorrow, time = LocalTime(hour = Hour1, minute = ZeroMinute)),
+                start = LocalDateTime(date = today, time = LocalTime(hour = 23, minute = 0)),
+                endExclusive = LocalDateTime(date = tomorrow, time = LocalTime(hour = 1, minute = 0)),
             ),
             key = "night-release",
             title = "Night release",
@@ -319,16 +282,16 @@ private fun timelineEvents(today: LocalDate): List<CalendarTimelineEvent> {
         ),
         CalendarTimelineEvent(
             event = TimelineEvent(
-                start = LocalDateTime(date = tomorrow, time = LocalTime(hour = Hour9, minute = Minute30)),
-                endExclusive = LocalDateTime(date = tomorrow, time = LocalTime(hour = Hour11, minute = ZeroMinute)),
+                start = LocalDateTime(date = tomorrow, time = LocalTime(hour = 9, minute = 30)),
+                endExclusive = LocalDateTime(date = tomorrow, time = LocalTime(hour = 11, minute = 0)),
             ),
             key = "planning",
             title = "Planning",
         ),
         CalendarTimelineEvent(
             event = TimelineEvent(
-                start = LocalDateTime(date = nextWeek, time = LocalTime(hour = Hour16, minute = ZeroMinute)),
-                endExclusive = LocalDateTime(date = nextWeek, time = LocalTime(hour = Hour17, minute = ZeroMinute)),
+                start = LocalDateTime(date = nextWeek, time = LocalTime(hour = 16, minute = 0)),
+                endExclusive = LocalDateTime(date = nextWeek, time = LocalTime(hour = 17, minute = 0)),
             ),
             key = "retrospective",
             title = "Retrospective",
@@ -337,8 +300,8 @@ private fun timelineEvents(today: LocalDate): List<CalendarTimelineEvent> {
 }
 
 private fun timelineAllDayEvents(today: LocalDate): List<AllDayEvent> {
-    val tomorrow = today.plus(value = DayOffsetTomorrow, unit = DateTimeUnit.DAY)
-    val dayAfterTomorrow = tomorrow.plus(value = DayOffsetTomorrow, unit = DateTimeUnit.DAY)
+    val tomorrow = today.plus(value = 1, unit = DateTimeUnit.DAY)
+    val dayAfterTomorrow = tomorrow.plus(value = 1, unit = DateTimeUnit.DAY)
 
     return listOf(
         AllDayEvent(
@@ -368,18 +331,3 @@ private fun TimelineTestingPreview() {
         }
     }
 }
-
-private const val DayOffsetTomorrow = 1
-private const val DayOffsetNextWeek = 5
-private const val Hour1 = 1
-private const val Hour9 = 9
-private const val Hour10 = 10
-private const val Hour11 = 11
-private const val Hour13 = 13
-private const val Hour14 = 14
-private const val Hour16 = 16
-private const val Hour17 = 17
-private const val Hour23 = 23
-private const val ZeroMinute = 0
-private const val Minute15 = 15
-private const val Minute30 = 30
