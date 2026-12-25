@@ -69,6 +69,10 @@ Check diff hygiene:
   do not demand new test seams or report missing test coverage. Tests can establish confidence in
   behavior, but test coverage and a passing suite do not justify an entity's existence;
 - replacements delete or simplify the entities they make obsolete;
+- new or changed functions that implement calendar or domain rules use the acted-on type as the
+  first parameter of a regular function; extension functions do not attach such rules to project
+  types or third-party types such as `LocalDate` or `CalendarMode`. Extensions stay reserved for
+  thin adapters to third-party APIs and explicit DSLs and must match the receiver's responsibility;
 - no copied UI models, redundant aliases, wrappers, mappers, layers or packages appear
   unnecessarily.
 
@@ -103,6 +107,19 @@ tests for the same direct language expression; behavior tests can still be valua
 consumer boundary, but they do not justify keeping the helper.
 
 Stop signals requiring a finding or simplification:
+- a new or in-scope existing extension function that carries calendar/domain logic or hides a
+  multi-input operation behind a receiver type; write a regular function with the acted-on type as
+  its first parameter instead, for example `pageCount(mode, dateRange, firstDayOfWeek)` instead of
+  `mode.pageCount(...)`. Kotlin extensions add no members and resolve statically, so method syntax
+  hides the full dependency set and ownership of the rule. Microsoft's Framework Design Guidelines
+  say to avoid extension methods, especially on types you don't own, and Zone84 recommends avoiding
+  them when the receiver and function live in the same codebase. This project rule overrides
+  Kotlin's "Use extension functions liberally" coding convention; keep extensions for thin adapters
+  to APIs we don't control or explicit DSLs. References:
+  https://kotlinlang.org/docs/extensions.html,
+  https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/extension-methods,
+  https://kotlinlang.org/docs/coding-conventions.html#extension-functions,
+  https://zone84.tech/programming/how-to-abuse-kotlin-extension-functions/;
 - a new interface with one implementation and no second consumer;
 - a proxy/forwarder with payload <= 1 unless frequent change or many dependents justify it;
 - an in-scope existing predicate or validator reduced to one trivial expression with one production
