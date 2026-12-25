@@ -88,8 +88,7 @@ object TimelineDefaults {
             }
         }
         if (eventsByDate.all { dateEvents -> dateEvents.isNullOrEmpty() }) return
-        val rows = (eventsByDate.maxOfOrNull { dateEvents -> dateEvents?.size ?: 0 } ?: 0)
-            .coerceAtLeast(1)
+        val rows = eventsByDate.maxOf { dateEvents -> dateEvents?.size ?: 0 }
         val height = eventHeight * rows + config.eventGap * (rows - 1)
         Column(modifier = modifier) {
             Row(
@@ -241,15 +240,13 @@ object TimelineDefaults {
             }
         },
     ) {
-        Column(
-            modifier = modifier
-                .fillMaxSize()
-                .background(containerColor)
-                .padding(contentPadding),
-        ) {
-            title()
-            subtitle()
-        }
+        EventContainer(
+            modifier = modifier,
+            containerColor = containerColor,
+            contentPadding = contentPadding,
+            title = title,
+            subtitle = subtitle,
+        )
     }
 
     @Composable
@@ -274,15 +271,13 @@ object TimelineDefaults {
             }
         },
     ) {
-        Column(
-            modifier = modifier
-                .fillMaxSize()
-                .background(containerColor)
-                .padding(contentPadding),
-        ) {
-            title()
-            subtitle()
-        }
+        EventContainer(
+            modifier = modifier,
+            containerColor = containerColor,
+            contentPadding = contentPadding,
+            title = title,
+            subtitle = subtitle,
+        )
     }
 
     @Composable
@@ -345,6 +340,25 @@ object TimelineDefaults {
                 style = textStyle,
             )
         }
+    }
+}
+
+@Composable
+private fun EventContainer(
+    containerColor: Color,
+    contentPadding: PaddingValues,
+    title: @Composable () -> Unit,
+    subtitle: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(containerColor)
+            .padding(contentPadding),
+    ) {
+        title()
+        subtitle()
     }
 }
 
