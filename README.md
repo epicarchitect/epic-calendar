@@ -187,11 +187,6 @@ val zoom = remember {
     )
 }
 
-CalendarZoomSwitcher(
-    state = state,
-    zoom = zoom,
-)
-
 Calendar(
     state = state,
     zoom = zoom,
@@ -204,11 +199,10 @@ when moving to a coarser one. Build them from Compose enter/exit transitions suc
 `scaleIn` and `slideIn`; animation spec, easing, transform origin and direction are all part of
 those transitions. `CalendarDefaults.zoom(...)` provides defaults that fade and scale around
 `TransformOrigin.Center`; base users construct `BaseCalendarZoom(modes, zoomInTransition,
-zoomOutTransition)` directly. The Material 3 switcher can be placed anywhere around the calendar,
-while base users can drive `state.mode` directly or render their own control from `zoom.modes`. The
-Material 3 switcher always renders `state.mode`, adding it to the list when it is not part of
-`zoom.modes`. By default its labels are built in for English and Russian from `LocalLocale`; other
-locales fall back to English. Pass `modeLabel` to override them.
+zoomOutTransition)` directly. Drive the current mode through `state.mode` and render a switcher from
+`zoom.modes` in your own UI; the sample app provides
+[`CalendarZoomSwitcher`](sample/shared/src/commonMain/kotlin/io/github/epicarchitect/calendar/compose/sample/CalendarZoomSwitcher.kt)
+as an example.
 
 Navigation is available through suspend functions:
 
@@ -810,9 +804,10 @@ The library was renamed from `epic-calendar` to `compose-calendar`: artifacts ar
 prefix was removed from the Material 3 API (`EpicCalendar` → `Calendar`,
 `EpicCalendarDefaults` → `CalendarDefaults`, `EpicTimelineEvent` → `CalendarTimelineEvent`, etc.).
 The `CalendarZoom` and `CalendarTimeline` aliases were removed in favor of `BaseCalendarZoom` and
-`BaseCalendarTimeline`, `ZoomSwitcherColors` became `CalendarZoomSwitcherColors`, and
-`TimelineSelectionSpan` / `TimelineSelectionContent` became `TimeSelectionSpan` /
-`TimeSelectionContent`.
+`BaseCalendarTimeline`, and `TimelineSelectionSpan` / `TimelineSelectionContent` became
+`TimeSelectionSpan` / `TimeSelectionContent`. `CalendarZoomSwitcher`,
+`CalendarZoomSwitcherColors` and `CalendarZoomSwitcherDefaults` were removed from the Material 3
+module; the sample app contains its own switcher as an example.
 
 The public API is date-based and has one calendar component per layer:
 
@@ -840,7 +835,8 @@ The public API is date-based and has one calendar component per layer:
 - Time selection is available through `BaseTimeSelectionState`, `rememberBaseTimeSelectionState`
   (with required `snapMinutes`) and Material 3 `rememberTimeSelectionState`.
 - Zoom is opt-in and configured through `BaseCalendarZoom` (mode ladder and
-  transition animation); Material 3 provides `CalendarZoomSwitcher`.
+  transition animation); `state.mode` drives the current mode, and the sample app shows a switcher
+  built from `zoom.modes`.
 
 ### On roadmap
 

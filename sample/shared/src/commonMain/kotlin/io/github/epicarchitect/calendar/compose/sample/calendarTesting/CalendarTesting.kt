@@ -21,7 +21,7 @@ import io.github.epicarchitect.calendar.compose.base.todayBySystem
 import io.github.epicarchitect.calendar.compose.material3.Calendar
 import io.github.epicarchitect.calendar.compose.material3.CalendarDefaults
 import io.github.epicarchitect.calendar.compose.material3.CalendarRanges
-import io.github.epicarchitect.calendar.compose.material3.CalendarZoomSwitcher
+import io.github.epicarchitect.calendar.compose.sample.CalendarZoomSwitcher
 import io.github.epicarchitect.calendar.compose.sample.TestingLayout
 import io.github.epicarchitect.calendar.compose.sample.baseTesting.MonthCalendarConfigControls
 import io.github.epicarchitect.calendar.compose.sample.rangesTesting.testRanges

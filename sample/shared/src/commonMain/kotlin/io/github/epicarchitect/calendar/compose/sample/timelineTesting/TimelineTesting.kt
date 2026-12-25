@@ -28,10 +28,10 @@ import io.github.epicarchitect.calendar.compose.material3.AllDayEvent
 import io.github.epicarchitect.calendar.compose.material3.Calendar
 import io.github.epicarchitect.calendar.compose.material3.CalendarDefaults
 import io.github.epicarchitect.calendar.compose.material3.CalendarTimelineEvent
-import io.github.epicarchitect.calendar.compose.material3.CalendarZoomSwitcher
 import io.github.epicarchitect.calendar.compose.material3.TimelineDefaults
 import io.github.epicarchitect.calendar.compose.material3.rememberCalendarTimeline
 import io.github.epicarchitect.calendar.compose.material3.rememberTimeSelectionState
+import io.github.epicarchitect.calendar.compose.sample.CalendarZoomSwitcher
 import io.github.epicarchitect.calendar.compose.sample.Switch
 import io.github.epicarchitect.calendar.compose.sample.TestingLayout
 import kotlinx.datetime.DateTimeUnit
