@@ -72,7 +72,13 @@ Check diff hygiene:
 - new or changed functions that implement calendar or domain rules use the acted-on type as the
   first parameter of a regular function; extension functions do not attach such rules to project
   types or third-party types such as `LocalDate` or `CalendarMode`. Extensions stay reserved for
-  thin adapters to third-party APIs and explicit DSLs and must match the receiver's responsibility;
+  thin adapters to third-party APIs and explicit DSLs and must match the receiver's responsibility.
+  This restriction targets calendar/domain logic and project-owned value types; do not convert thin
+  Gradle/Kotlin DSL convention helpers on third-party build or UI types into regular functions.
+  Helpers in `buildSrc` like `Project.excludeTestsFromCheck(...)` and
+  `KotlinMultiplatformExtension.configureWebTargets()` are idiomatic DSL extensions: the receiver
+  is the build object being configured, not a calendar/domain value. The same applies to thin
+  Compose DSL extensions on `Modifier`/`RowScope` when they match the receiver's responsibility;
 - no copied UI models, redundant aliases, wrappers, mappers, layers or packages appear
   unnecessarily.
 
@@ -115,7 +121,11 @@ Stop signals requiring a finding or simplification:
   say to avoid extension methods, especially on types you don't own, and Zone84 recommends avoiding
   them when the receiver and function live in the same codebase. This project rule overrides
   Kotlin's "Use extension functions liberally" coding convention; keep extensions for thin adapters
-  to APIs we don't control or explicit DSLs. References:
+  to APIs we don't control or explicit DSLs. The stop signal does not apply to thin Gradle/Kotlin
+  DSL adapters on third-party build/UI types (`Project`, `KotlinMultiplatformExtension`, `Task`,
+  `Modifier`, `RowScope`) whose purpose is configuring that receiver; do not report
+  `Project.excludeTestsFromCheck(...)` or `KotlinMultiplatformExtension.configureWebTargets()` as a
+  violation or demand regular functions with the receiver as a parameter. References:
   https://kotlinlang.org/docs/extensions.html,
   https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/extension-methods,
   https://kotlinlang.org/docs/coding-conventions.html#extension-functions,
