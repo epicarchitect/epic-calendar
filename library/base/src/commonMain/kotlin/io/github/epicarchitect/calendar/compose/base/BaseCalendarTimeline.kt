@@ -1,6 +1,7 @@
 package io.github.epicarchitect.calendar.compose.base
 
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -24,6 +25,12 @@ typealias TimeSelectionContent = @Composable BoxScope.(TimeSelectionSpan) -> Uni
 
 typealias TimelineBackgroundContent = @Composable BoxScope.(BaseTimelineConfig, List<LocalDate>) -> Unit
 
+typealias BaseTimelineContent = @Composable (
+    page: BaseCalendarPageScope,
+    contentPadding: PaddingValues,
+    dayOverlay: TimelineDayOverlayContent?,
+) -> Unit
+
 class TimelineLayoutScope internal constructor(
     val dates: List<LocalDate>,
     val dateRange: ClosedRange<LocalDate>,
@@ -45,11 +52,10 @@ class TimelineEventItem(
 
 @Suppress("LongParameterList")
 @Stable
-class BaseCalendarTimeline(
+internal class BaseCalendarTimeline(
     val events: TimelineEventsProvider,
     val timeLabelContent: TimelineTimeLabelContent,
     val config: BaseTimelineConfig,
-    val initialScrollTime: LocalTime,
     val timeSelection: BaseTimeSelectionState?,
     val selectionContent: TimeSelectionContent? = null,
     val backgroundContent: TimelineBackgroundContent? = null,
@@ -120,15 +126,18 @@ fun rememberBaseCalendarTimeline(
     config: BaseTimelineConfig,
     initialScrollTime: LocalTime,
     timeSelection: BaseTimeSelectionState? = null,
+    state: BaseCalendarTimelineState = rememberBaseCalendarTimelineState(
+        config = config,
+        initialScrollTime = initialScrollTime,
+    ),
     selectionContent: TimeSelectionContent? = null,
     backgroundContent: TimelineBackgroundContent? = null,
     layoutContent: TimelineLayoutContent = DefaultTimelineLayoutContent,
-): BaseCalendarTimeline {
+): BaseTimelineContent {
     val currentEvents by rememberUpdatedState(events)
     val currentTimeLabelContent by rememberUpdatedState(timeLabelContent)
-    return remember(
+    val timeline = remember(
         config,
-        initialScrollTime,
         timeSelection,
         selectionContent,
         backgroundContent,
@@ -138,29 +147,42 @@ fun rememberBaseCalendarTimeline(
             events = { dateRange -> currentEvents(dateRange) },
             timeLabelContent = { time -> currentTimeLabelContent(time) },
             config = config,
-            initialScrollTime = initialScrollTime,
             timeSelection = timeSelection,
             selectionContent = selectionContent,
             backgroundContent = backgroundContent,
             layoutContent = layoutContent,
         )
     }
+    return remember<BaseTimelineContent>(timeline, state) {
+        { page, contentPadding, dayOverlay ->
+            BaseTimelinePage(
+                timeline = timeline,
+                timelineState = state,
+                page = page,
+                contentPadding = contentPadding,
+                dayOverlay = dayOverlay,
+            )
+        }
+    }
 }
 
 @Composable
-fun rememberBaseCalendarTimelineState(timeline: BaseCalendarTimeline): BaseCalendarTimelineState {
+fun rememberBaseCalendarTimelineState(
+    config: BaseTimelineConfig,
+    initialScrollTime: LocalTime,
+): BaseCalendarTimelineState {
     val state = rememberSaveable(
         saver = baseCalendarTimelineStateSaver(
-            config = timeline.config,
-            initialScrollTime = timeline.initialScrollTime,
+            config = config,
+            initialScrollTime = initialScrollTime,
         ),
     ) {
         BaseCalendarTimelineState(
-            config = timeline.config,
-            initialScrollTime = timeline.initialScrollTime,
+            config = config,
+            initialScrollTime = initialScrollTime,
         )
     }
-    state.config = timeline.config
+    state.config = config
     return state
 }
 

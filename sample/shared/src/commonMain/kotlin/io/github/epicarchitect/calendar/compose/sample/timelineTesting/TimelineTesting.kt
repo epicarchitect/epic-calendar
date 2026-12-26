@@ -133,7 +133,7 @@ fun TimelineTesting(
                     .fillMaxWidth(),
                 state = state,
                 config = config,
-                timeline = timeline,
+                timelineContent = timeline,
                 showCurrentTime = showCurrentTime,
             )
         }

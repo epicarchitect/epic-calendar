@@ -18,7 +18,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,14 +42,10 @@ import io.github.epicarchitect.calendar.compose.base.BaseCalendarConfig
 import io.github.epicarchitect.calendar.compose.base.BaseCalendarPageContent
 import io.github.epicarchitect.calendar.compose.base.BaseCalendarPageGeometry
 import io.github.epicarchitect.calendar.compose.base.BaseCalendarPageScope
-import io.github.epicarchitect.calendar.compose.base.BaseCalendarTimeline
-import io.github.epicarchitect.calendar.compose.base.BaseCalendarTimelineState
 import io.github.epicarchitect.calendar.compose.base.BaseCalendarZoom
 import io.github.epicarchitect.calendar.compose.base.BaseDatePickerState
 import io.github.epicarchitect.calendar.compose.base.BaseDayCell
-import io.github.epicarchitect.calendar.compose.base.BaseTimelinePage
 import io.github.epicarchitect.calendar.compose.base.CalendarMode
-import io.github.epicarchitect.calendar.compose.base.TimelineDayOverlayContent
 import io.github.epicarchitect.calendar.compose.base.localized
 import io.github.epicarchitect.calendar.compose.base.rememberLocalDateTime
 import kotlinx.datetime.DateTimeUnit
@@ -116,52 +111,27 @@ object CalendarDefaults {
     @Composable
     fun PageContent(
         page: BaseCalendarPageScope,
-        timeline: BaseCalendarTimeline?,
-        timelineState: BaseCalendarTimelineState?,
         contentPadding: PaddingValues,
         now: LocalDateTime,
         showCurrentTime: Boolean,
         currentTimeColor: Color,
         currentTimeThickness: Dp,
+        timelineContent: CalendarTimelineContent? = null,
     ) {
-        if (timeline == null) {
+        if (timelineContent == null) {
             BaseCalendarPageContent(
                 page = page,
             )
-            return
+        } else {
+            timelineContent(
+                page,
+                contentPadding,
+                now,
+                showCurrentTime,
+                currentTimeColor,
+                currentTimeThickness,
+            )
         }
-        val state = requireNotNull(timelineState) {
-            "timelineState must be provided when timeline is not null"
-        }
-        val timelineConfig = timeline.config
-        val timelineOverlay: TimelineDayOverlayContent? = remember(
-            now,
-            timelineConfig,
-            showCurrentTime,
-            currentTimeColor,
-            currentTimeThickness,
-        ) {
-            if (!showCurrentTime) {
-                null
-            } else {
-                { date ->
-                    TimelineDefaults.CurrentTimeIndicator(
-                        date = date,
-                        now = now,
-                        config = timelineConfig,
-                        color = currentTimeColor,
-                        thickness = currentTimeThickness,
-                    )
-                }
-            }
-        }
-        BaseTimelinePage(
-            timeline = timeline,
-            timelineState = state,
-            page = page,
-            contentPadding = contentPadding,
-            dayOverlay = timelineOverlay,
-        )
     }
 
     @Composable

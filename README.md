@@ -18,7 +18,7 @@ This library is super experimental!
 - `BaseCalendarConfig.userScrollEnabled` to turn any calendar into a static page without changing its state
 - Optional date selection layer with single / multiple / range selection modes, combinable with
   custom range layers and composable day content
-- Timeline section under the date grid via `BaseTimelinePage`, shown automatically when the current mode has at most 7 days
+- Timeline section under the date grid via the `rememberBaseCalendarTimeline` content slot, shown automatically when the current mode has at most 7 days
 - `BaseCalendar.pageContent` slot receiving page data, with `BaseCalendarPageContent` that can be placed anywhere or replaced with custom page layout
 - Data slots receive the page date range or page geometry: events and ranges are provided per composed page and never stored by the library
 - Custom day content for badges and arbitrary cell content
@@ -375,14 +375,15 @@ BaseCalendar(
 ### Timeline setup
 
 Timeline is part of `compose-calendar-base`. It shares the same paged `BaseCalendarState` and is
-placed under the date grid through the `BaseCalendar.pageContent` slot with the ready-made
-`BaseTimelinePage`; Material 3 `Calendar` does this internally whenever `state.mode` supports it.
+placed under the date grid through the `BaseCalendar.pageContent` slot with the content returned by
+`rememberBaseCalendarTimeline`; Material 3 `Calendar` does this internally whenever `state.mode` supports it.
 `pageContent` receives a `BaseCalendarPageScope` (`dates`, `currentRange`, `dateRange`, `mode`,
 `config`, content slots), and the default slot calls `BaseCalendarPageContent(page)`. To customize
 the page, pass your own `pageContent` and place `BaseCalendarPageContent(page)` wherever you need,
 adding other content around it. Material 3 `Calendar` exposes the same `pageContent` slot; its
-default calls `CalendarDefaults.PageContent(page, timeline, timelineState, ...)`, which renders `BaseTimelinePage`
-with the timeline and current-time indicator or `BaseCalendarPageContent` without a timeline.
+default calls `CalendarDefaults.PageContent(page, ..., timelineContent = timelineContent)`, which
+invokes the timeline content slot with the current-time parameters or renders `BaseCalendarPageContent`
+without a timeline.
 Events are provided per page date range, so the app decides how to load, cache or preload them.
 Recurrence, external calendars and time-zone conversion stay outside the library.
 
@@ -391,8 +392,12 @@ content slot, and is rendered with the segment the layout engine calculates:
 
 ```kotlin
 val timeSelection = rememberBaseTimeSelectionState(snapMinutes = 15)
-
-val timeline = rememberBaseCalendarTimeline(
+val initialScrollTime = LocalTime(hour = 8, minute = 0)
+val timelineState = rememberBaseCalendarTimelineState(
+    config = timelineConfig,
+    initialScrollTime = initialScrollTime,
+)
+val timelineContent = rememberBaseCalendarTimeline(
     events = { dateRange ->
         tasks.filter { task ->
             task.event.start.date <= dateRange.endInclusive &&
@@ -409,11 +414,11 @@ val timeline = rememberBaseCalendarTimeline(
     },
     timeLabelContent = { time -> MyTimeLabel(time) },
     config = timelineConfig,
-    initialScrollTime = LocalTime(hour = 8, minute = 0),
+    initialScrollTime = initialScrollTime,
     timeSelection = timeSelection,
+    state = timelineState,
     selectionContent = { span -> MyTimeSelection(span) },
 )
-val timelineState = rememberBaseCalendarTimelineState(timeline)
 
 BaseCalendar(
     dayContent = { /* ... */ },
@@ -421,11 +426,10 @@ BaseCalendar(
     state = state,
     config = calendarConfig,
     pageContent = { page ->
-        BaseTimelinePage(
-            timeline = timeline,
-            timelineState = timelineState,
+        timelineContent(
             page = page,
             contentPadding = calendarConfig.contentPadding,
+            dayOverlay = null,
         )
     },
 )
@@ -536,10 +540,10 @@ Timeline behavior:
   `{ scope -> scope.timedContent() }` to show only the timed grid. `BaseTimelineConfig` contains only
   timed-grid parameters: all-day lane height and shape are parameters of
   `TimelineDefaults.AllDayLaneContent`
-- the base calendar and timeline do not know the current date or time; pass `dayOverlay` to `BaseTimelinePage` if you need an app-drawn current-time line; Material 3 `Calendar` renders its own current-time indicator from its `now`
+- the base calendar and timeline do not know the current date or time; pass `dayOverlay` to `timelineContent` if you need an app-drawn current-time line; Material 3 `Calendar` renders its own current-time indicator from its `now`
 - time selection is drawn by the `selectionContent` slot passed to `rememberBaseCalendarTimeline`, behind timed events; `TimelineDefaults.SelectionContent` is the Material 3 default
 - `initialScrollTime` sets the vertical time position when the timeline is created; later changes to it do not move the scroll
-- `timelineState.scrollTime` (from `rememberBaseCalendarTimelineState(timeline)`) reads the logical top time and moves the scroll when assigned; changing the visible hour window or row height keeps that time
+- `timelineState.scrollTime` (from `rememberBaseCalendarTimelineState(config, initialScrollTime)`) reads the logical top time and moves the scroll when assigned; changing the visible hour window or row height keeps that time
 - each composed timeline page owns its vertical scroll state, so pages and zoom sides stay aligned by the logical time position
 - mode changes animate between day, three-day and week views when zoom is configured
 - the timeline section is hidden for `Month` and `Weeks(2..6)`
@@ -552,7 +556,7 @@ Fast-changing data is read inside the slots that render it, so ticking state doe
 - badges: read the ticking state inside `dayContent`;
 - ranges: read them inside the `ranges` provider lambda (Material 3) or the `backgroundContent` slot (base);
 - events: read it inside the `events` provider lambda;
-- current time: pass `now` to Material 3 `Calendar` (or omit it to use `rememberLocalDateTime()`), or provide your own `dayOverlay` to `BaseTimelinePage` in the base layer.
+- current time: pass `now` to Material 3 `Calendar` (or omit it to use `rememberLocalDateTime()`), or provide your own `dayOverlay` to `timelineContent` in the base layer.
 
 `BaseCalendar` never reads the clock. In Material 3 `Calendar`, `now` drives today highlighting and the timeline current-time indicator; read other ticking state inside the slot lambda instead of at the screen level to avoid unnecessary recompositions.
 
@@ -609,7 +613,7 @@ Calendar(
 
 Calendar(
     state = state,
-    timeline = rememberCalendarTimeline(
+    timelineContent = rememberCalendarTimeline(
         events = { dateRange -> eventsFor(dateRange) },
     ),
 )
@@ -847,7 +851,7 @@ module; the sample app contains its own switcher as an example.
 The public API is date-based and has one calendar component per layer:
 
 - `EpicCalendarPager`, `EpicDatePicker` and `EpicTimelinePager` were replaced by a single `Calendar`
-  with `userScrollEnabled`, `selection` and `timeline` features.
+  with `userScrollEnabled`, `selection` and `timelineContent` features.
 - `EpicCalendarSelection` was removed: pass a `BaseDatePickerState` directly as `selection`,
   customize picker colors with `selectionColors`, and pass custom highlights through `ranges`.
   Clicks live in `dayContent`; use `CalendarDefaults.DayContent(selection = ..., onClick = ...)`
@@ -855,7 +859,8 @@ The public API is date-based and has one calendar component per layer:
 - `BaseCalendarPager` and `BaseTimelinePager` were replaced by `BaseCalendar` over the shared paged
   `BaseCalendarState`.
 - `BaseCalendarPagerState` was merged into `BaseCalendarState`; `BaseTimelineState` was replaced by
-  `BaseCalendarTimeline` with `rememberBaseCalendarTimeline`.
+  `BaseCalendarTimelineState` (`rememberBaseCalendarTimelineState`) and the `rememberBaseCalendarTimeline`
+  content slot.
 - Timeline events are provided per page date range through lambdas. Material 3 calendar ranges
   return a list of `CalendarRanges` layers (color, optional shape and inset) through the `ranges`
   provider; base `BaseCalendar` exposes a `backgroundContent` slot with `BaseCalendarPageGeometry`

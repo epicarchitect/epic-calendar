@@ -33,7 +33,7 @@ import kotlinx.datetime.LocalTime
 import kotlin.math.roundToInt
 
 @Composable
-fun BaseTimelinePage(
+internal fun BaseTimelinePage(
     timeline: BaseCalendarTimeline,
     timelineState: BaseCalendarTimelineState,
     page: BaseCalendarPageScope,

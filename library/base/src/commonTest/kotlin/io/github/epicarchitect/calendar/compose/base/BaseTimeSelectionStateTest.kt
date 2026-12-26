@@ -55,7 +55,6 @@ class BaseTimeSelectionStateTest {
                     startHour = 9,
                     endHour = 10,
                 ),
-                initialScrollTime = LocalTime(9, 0),
                 timeSelection = BaseTimeSelectionState(snapMinutes = 120),
                 selectionContent = null,
             )
