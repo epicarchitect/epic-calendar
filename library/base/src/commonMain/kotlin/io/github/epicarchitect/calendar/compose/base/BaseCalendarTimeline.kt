@@ -2,12 +2,12 @@ package io.github.epicarchitect.calendar.compose.base
 
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import kotlinx.datetime.LocalDate
@@ -45,46 +45,34 @@ class TimelineEventItem(
 
 @Suppress("LongParameterList")
 @Stable
-class BaseCalendarTimeline internal constructor(
+class BaseCalendarTimeline(
     val events: TimelineEventsProvider,
     val timeLabelContent: TimelineTimeLabelContent,
     val config: BaseTimelineConfig,
     val initialScrollTime: LocalTime,
     val timeSelection: BaseTimeSelectionState?,
-    val selectionContent: TimeSelectionContent?,
-    val backgroundContent: TimelineBackgroundContent?,
-    val layoutContent: TimelineLayoutContent,
-    private val scrollMinutes: MutableState<Float>,
+    val selectionContent: TimeSelectionContent? = null,
+    val backgroundContent: TimelineBackgroundContent? = null,
+    val layoutContent: TimelineLayoutContent = DefaultTimelineLayoutContent,
 ) {
-    constructor(
-        events: TimelineEventsProvider,
-        timeLabelContent: TimelineTimeLabelContent,
-        config: BaseTimelineConfig,
-        initialScrollTime: LocalTime,
-        timeSelection: BaseTimeSelectionState?,
-        selectionContent: TimeSelectionContent? = null,
-        backgroundContent: TimelineBackgroundContent? = null,
-        layoutContent: TimelineLayoutContent = DefaultTimelineLayoutContent,
-    ) : this(
-        events = events,
-        timeLabelContent = timeLabelContent,
-        config = config,
-        initialScrollTime = initialScrollTime,
-        timeSelection = timeSelection,
-        selectionContent = selectionContent,
-        backgroundContent = backgroundContent,
-        layoutContent = layoutContent,
-        scrollMinutes = mutableStateOf(
-            value = inWindowMinutes(time = initialScrollTime, config = config).toFloat(),
-        ),
-    )
-
     init {
         val windowMinutes = config.endMinute - config.startMinute
         require(timeSelection == null || timeSelection.snapMinutes <= windowMinutes) {
             "timeSelection.snapMinutes must be <= timeline window ($windowMinutes minutes)"
         }
     }
+}
+
+@Stable
+class BaseCalendarTimelineState internal constructor(
+    config: BaseTimelineConfig,
+    initialScrollTime: LocalTime,
+) {
+    internal var config: BaseTimelineConfig = config
+
+    private var scrollMinutes: Float by mutableStateOf(
+        value = inWindowMinutes(time = initialScrollTime, config = config).toFloat(),
+    )
 
     var scrollTime: LocalTime
         get() {
@@ -101,13 +89,13 @@ class BaseCalendarTimeline internal constructor(
             )
         }
         set(value) {
-            scrollMinutes.value = inWindowMinutes(time = value, config = config).toFloat()
+            scrollMinutes = inWindowMinutes(time = value, config = config).toFloat()
         }
 
     internal var scrollMinute: Float
-        get() = scrollMinutes.value
+        get() = scrollMinutes
         set(value) {
-            scrollMinutes.value = value.coerceIn(
+            scrollMinutes = value.coerceIn(
                 minimumValue = config.startMinute.toFloat(),
                 maximumValue = config.endMinute.toFloat(),
             )
@@ -138,12 +126,6 @@ fun rememberBaseCalendarTimeline(
 ): BaseCalendarTimeline {
     val currentEvents by rememberUpdatedState(events)
     val currentTimeLabelContent by rememberUpdatedState(timeLabelContent)
-    val scrollMinutes = rememberSaveable {
-        mutableStateOf(
-            value = inWindowMinutes(time = initialScrollTime, config = config).toFloat(),
-        )
-    }
-
     return remember(
         config,
         initialScrollTime,
@@ -151,7 +133,6 @@ fun rememberBaseCalendarTimeline(
         selectionContent,
         backgroundContent,
         layoutContent,
-        scrollMinutes,
     ) {
         BaseCalendarTimeline(
             events = { dateRange -> currentEvents(dateRange) },
@@ -162,10 +143,46 @@ fun rememberBaseCalendarTimeline(
             selectionContent = selectionContent,
             backgroundContent = backgroundContent,
             layoutContent = layoutContent,
-            scrollMinutes = scrollMinutes,
         )
     }
 }
+
+@Composable
+fun rememberBaseCalendarTimelineState(timeline: BaseCalendarTimeline): BaseCalendarTimelineState {
+    val state = rememberSaveable(
+        saver = baseCalendarTimelineStateSaver(
+            config = timeline.config,
+            initialScrollTime = timeline.initialScrollTime,
+        ),
+    ) {
+        BaseCalendarTimelineState(
+            config = timeline.config,
+            initialScrollTime = timeline.initialScrollTime,
+        )
+    }
+    state.config = timeline.config
+    return state
+}
+
+internal fun baseCalendarTimelineStateSaver(
+    config: BaseTimelineConfig,
+    initialScrollTime: LocalTime,
+): Saver<BaseCalendarTimelineState, String> = Saver(
+    save = { state -> state.scrollMinute.toString() },
+    restore = { saved ->
+        val minute = saved.toFloatOrNull()
+        if (minute == null) {
+            null
+        } else {
+            BaseCalendarTimelineState(
+                config = config,
+                initialScrollTime = initialScrollTime,
+            ).apply {
+                scrollMinute = minute
+            }
+        }
+    },
+)
 
 private fun inWindowMinutes(
     time: LocalTime,

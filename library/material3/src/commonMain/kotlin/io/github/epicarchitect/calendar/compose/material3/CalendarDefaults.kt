@@ -44,6 +44,7 @@ import io.github.epicarchitect.calendar.compose.base.BaseCalendarPageContent
 import io.github.epicarchitect.calendar.compose.base.BaseCalendarPageGeometry
 import io.github.epicarchitect.calendar.compose.base.BaseCalendarPageScope
 import io.github.epicarchitect.calendar.compose.base.BaseCalendarTimeline
+import io.github.epicarchitect.calendar.compose.base.BaseCalendarTimelineState
 import io.github.epicarchitect.calendar.compose.base.BaseCalendarZoom
 import io.github.epicarchitect.calendar.compose.base.BaseDatePickerState
 import io.github.epicarchitect.calendar.compose.base.BaseDayCell
@@ -116,6 +117,7 @@ object CalendarDefaults {
     fun PageContent(
         page: BaseCalendarPageScope,
         timeline: BaseCalendarTimeline?,
+        timelineState: BaseCalendarTimelineState?,
         contentPadding: PaddingValues,
         now: LocalDateTime,
         showCurrentTime: Boolean,
@@ -127,6 +129,9 @@ object CalendarDefaults {
                 page = page,
             )
             return
+        }
+        val state = requireNotNull(timelineState) {
+            "timelineState must be provided when timeline is not null"
         }
         val timelineConfig = timeline.config
         val timelineOverlay: TimelineDayOverlayContent? = remember(
@@ -152,6 +157,7 @@ object CalendarDefaults {
         }
         BaseTimelinePage(
             timeline = timeline,
+            timelineState = state,
             page = page,
             contentPadding = contentPadding,
             dayOverlay = timelineOverlay,

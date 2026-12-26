@@ -1,7 +1,9 @@
 package io.github.epicarchitect.calendar.compose.base
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.SaverScope
+import androidx.compose.ui.unit.dp
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -54,6 +56,40 @@ class StatePersistenceTest {
                 actual = restored.dateRange,
             )
         }
+    }
+
+    @Test
+    fun timelineStateRestoresScrollMinute() {
+        val config = BaseTimelineConfig(
+            hourHeight = 64.dp,
+            timeAxisWidth = 52.dp,
+            eventGap = 2.dp,
+            eventShape = RoundedCornerShape(8.dp),
+            startHour = 6,
+            endHour = 22,
+        )
+        val saver = baseCalendarTimelineStateSaver(
+            config = config,
+            initialScrollTime = LocalTime(hour = 8, minute = 0),
+        )
+        val restored = saver.saveAndRestore(
+            BaseCalendarTimelineState(
+                config = config,
+                initialScrollTime = LocalTime(hour = 8, minute = 0),
+            ).apply {
+                scrollMinute = 570f
+            },
+        )
+
+        assertEquals(
+            expected = 570f,
+            actual = restored.scrollMinute,
+        )
+        assertEquals(
+            expected = LocalTime(hour = 9, minute = 30),
+            actual = restored.scrollTime,
+        )
+        assertNull(saver.restore("not-a-minute"))
     }
 
     @Test

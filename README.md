@@ -381,7 +381,7 @@ placed under the date grid through the `BaseCalendar.pageContent` slot with the 
 `config`, content slots), and the default slot calls `BaseCalendarPageContent(page)`. To customize
 the page, pass your own `pageContent` and place `BaseCalendarPageContent(page)` wherever you need,
 adding other content around it. Material 3 `Calendar` exposes the same `pageContent` slot; its
-default calls `CalendarDefaults.PageContent(page, timeline, ...)`, which renders `BaseTimelinePage`
+default calls `CalendarDefaults.PageContent(page, timeline, timelineState, ...)`, which renders `BaseTimelinePage`
 with the timeline and current-time indicator or `BaseCalendarPageContent` without a timeline.
 Events are provided per page date range, so the app decides how to load, cache or preload them.
 Recurrence, external calendars and time-zone conversion stay outside the library.
@@ -413,6 +413,7 @@ val timeline = rememberBaseCalendarTimeline(
     timeSelection = timeSelection,
     selectionContent = { span -> MyTimeSelection(span) },
 )
+val timelineState = rememberBaseCalendarTimelineState(timeline)
 
 BaseCalendar(
     dayContent = { /* ... */ },
@@ -422,6 +423,7 @@ BaseCalendar(
     pageContent = { page ->
         BaseTimelinePage(
             timeline = timeline,
+            timelineState = timelineState,
             page = page,
             contentPadding = calendarConfig.contentPadding,
         )
@@ -537,7 +539,7 @@ Timeline behavior:
 - the base calendar and timeline do not know the current date or time; pass `dayOverlay` to `BaseTimelinePage` if you need an app-drawn current-time line; Material 3 `Calendar` renders its own current-time indicator from its `now`
 - time selection is drawn by the `selectionContent` slot passed to `rememberBaseCalendarTimeline`, behind timed events; `TimelineDefaults.SelectionContent` is the Material 3 default
 - `initialScrollTime` sets the vertical time position when the timeline is created; later changes to it do not move the scroll
-- `timeline.scrollTime` reads the logical top time and moves the scroll when assigned; changing the visible hour window or row height keeps that time
+- `timelineState.scrollTime` (from `rememberBaseCalendarTimelineState(timeline)`) reads the logical top time and moves the scroll when assigned; changing the visible hour window or row height keeps that time
 - each composed timeline page owns its vertical scroll state, so pages and zoom sides stay aligned by the logical time position
 - mode changes animate between day, three-day and week views when zoom is configured
 - the timeline section is hidden for `Month` and `Weeks(2..6)`

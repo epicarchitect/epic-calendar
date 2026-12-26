@@ -18,6 +18,7 @@ import io.github.epicarchitect.calendar.compose.base.BaseCalendarConfig
 import io.github.epicarchitect.calendar.compose.base.BaseCalendarPageScope
 import io.github.epicarchitect.calendar.compose.base.BaseCalendarState
 import io.github.epicarchitect.calendar.compose.base.BaseCalendarTimeline
+import io.github.epicarchitect.calendar.compose.base.BaseCalendarTimelineState
 import io.github.epicarchitect.calendar.compose.base.BaseDatePickerState
 import io.github.epicarchitect.calendar.compose.base.BaseDayContent
 import io.github.epicarchitect.calendar.compose.base.BaseDayOfWeekContent
@@ -32,6 +33,7 @@ import io.github.epicarchitect.calendar.compose.base.TimelineLayoutContent
 import io.github.epicarchitect.calendar.compose.base.TimelineTimeLabelContent
 import io.github.epicarchitect.calendar.compose.base.rememberBaseCalendarState
 import io.github.epicarchitect.calendar.compose.base.rememberBaseCalendarTimeline
+import io.github.epicarchitect.calendar.compose.base.rememberBaseCalendarTimelineState
 import io.github.epicarchitect.calendar.compose.base.rememberBaseTimeSelectionState
 import io.github.epicarchitect.calendar.compose.base.rememberLocalDateTime
 import kotlinx.datetime.LocalDate
@@ -68,6 +70,11 @@ fun Calendar(
         { dayOfWeek -> CalendarDefaults.DayOfWeekContent(dayOfWeek) }
     },
     timeline: BaseCalendarTimeline? = null,
+    timelineState: BaseCalendarTimelineState? = if (timeline == null) {
+        null
+    } else {
+        rememberBaseCalendarTimelineState(timeline)
+    },
     showCurrentTime: Boolean = true,
     currentTimeColor: Color = TimelineDefaults.currentTimeColor(),
     currentTimeThickness: Dp = 1.dp,
@@ -75,6 +82,7 @@ fun Calendar(
         CalendarDefaults.PageContent(
             page = page,
             timeline = timeline,
+            timelineState = timelineState,
             contentPadding = config.contentPadding,
             now = now,
             showCurrentTime = showCurrentTime,

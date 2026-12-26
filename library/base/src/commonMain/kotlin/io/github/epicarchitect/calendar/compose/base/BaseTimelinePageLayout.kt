@@ -35,6 +35,7 @@ import kotlin.math.roundToInt
 @Composable
 fun BaseTimelinePage(
     timeline: BaseCalendarTimeline,
+    timelineState: BaseCalendarTimelineState,
     page: BaseCalendarPageScope,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(0.dp),
@@ -55,6 +56,7 @@ fun BaseTimelinePage(
         if (timelineSupported) {
             BaseTimelinePageLayout(
                 timeline = timeline,
+                timelineState = timelineState,
                 dates = page.dates,
                 dateRange = page.dateRange,
                 dayOverlay = dayOverlay,
@@ -75,6 +77,7 @@ internal fun BaseTimelinePageLayout(
     dates: List<LocalDate>,
     dateRange: ClosedRange<LocalDate>,
     timeline: BaseCalendarTimeline,
+    timelineState: BaseCalendarTimelineState,
     dayOverlay: TimelineDayOverlayContent?,
     modifier: Modifier = Modifier,
 ) {
@@ -88,7 +91,10 @@ internal fun BaseTimelinePageLayout(
         "timeline event keys must be unique within the page"
     }
 
-    val scrollState = rememberTimelinePageScrollState(timeline)
+    val scrollState = rememberTimelinePageScrollState(
+        timeline = timeline,
+        timelineState = timelineState,
+    )
     val config = timeline.config
     val timelineEvents = remember(events) {
         events.map { it.event }
@@ -177,14 +183,17 @@ internal fun BaseTimelinePageLayout(
 }
 
 @Composable
-private fun rememberTimelinePageScrollState(timeline: BaseCalendarTimeline): ScrollState {
+private fun rememberTimelinePageScrollState(
+    timeline: BaseCalendarTimeline,
+    timelineState: BaseCalendarTimelineState,
+): ScrollState {
     val config = timeline.config
     val hourHeightPx = with(LocalDensity.current) { config.hourHeight.toPx() }
     val scrollState = rememberScrollState()
 
-    LaunchedEffect(scrollState, timeline, hourHeightPx) {
-        val initialTarget = timeline.scrollOffsetPx(
-            minute = timeline.scrollMinute,
+    LaunchedEffect(scrollState, timeline, timelineState, hourHeightPx) {
+        val initialTarget = timelineState.scrollOffsetPx(
+            minute = timelineState.scrollMinute,
             hourHeightPx = hourHeightPx,
         ).coerceIn(
             minimumValue = 0,
@@ -193,17 +202,17 @@ private fun rememberTimelinePageScrollState(timeline: BaseCalendarTimeline): Scr
         if (scrollState.value != initialTarget) {
             scrollState.scrollTo(initialTarget)
         }
-        var previousMinute = timeline.scrollMinute
+        var previousMinute = timelineState.scrollMinute
         var previousOffset = scrollState.value
         var previousMax = scrollState.maxValue
         snapshotFlow {
             Triple(
-                first = timeline.scrollMinute,
+                first = timelineState.scrollMinute,
                 second = scrollState.value,
                 third = scrollState.maxValue,
             )
         }.collect { (minute, offset, maxOffset) ->
-            val target = timeline.scrollOffsetPx(
+            val target = timelineState.scrollOffsetPx(
                 minute = minute,
                 hourHeightPx = hourHeightPx,
             ).coerceIn(
@@ -217,7 +226,7 @@ private fun rememberTimelinePageScrollState(timeline: BaseCalendarTimeline): Scr
                 }
             } else if (offset != previousOffset) {
                 currentMinute = config.startMinute + offset / hourHeightPx * MinutesPerHour
-                timeline.scrollMinute = currentMinute
+                timelineState.scrollMinute = currentMinute
             }
             previousMinute = currentMinute
             previousOffset = scrollState.value
