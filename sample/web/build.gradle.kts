@@ -5,10 +5,10 @@ plugins {
 }
 
 // Веб-тесты не входят в check: их компиляция и синхронизация тоже не запускаются.
-excludeTestsFromCheck(project, "allTests", "jsBrowserTest", "wasmJsBrowserTest")
+excludeTestsFromCheck("allTests", "jsBrowserTest", "wasmJsBrowserTest")
 
 kotlin {
-    configureWebTargets(this)
+    configureWebTargets()
 
     sourceSets {
         webMain.dependencies {

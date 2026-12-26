@@ -17,7 +17,7 @@ extensions.configure<KotlinMultiplatformExtension> {
     iosArm64()
     iosSimulatorArm64()
 
-    configureWebTargets(this)
+    configureWebTargets()
 }
 
 // Браузерные тесты JS/Wasm требуют локальный Chrome через CHROME_BIN.
@@ -25,4 +25,4 @@ tasks.matching { it.name == "jsBrowserTest" || it.name == "wasmJsBrowserTest" }.
     enabled = false
 }
 
-excludeTestsFromCheck(project, "allTests", "iosSimulatorArm64Test", "jsBrowserTest", "wasmJsBrowserTest")
+excludeTestsFromCheck("allTests", "iosSimulatorArm64Test", "jsBrowserTest", "wasmJsBrowserTest")

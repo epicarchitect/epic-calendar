@@ -3,13 +3,13 @@ import org.gradle.api.Task
 import org.gradle.api.provider.Provider
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
-fun configureWebTargets(kotlin: KotlinMultiplatformExtension) {
-    kotlin.js {
+fun KotlinMultiplatformExtension.configureWebTargets() {
+    js {
         browser()
         binaries.executable()
     }
 
-    kotlin.wasmJs {
+    wasmJs {
         browser()
         binaries.executable()
     }
@@ -19,9 +19,9 @@ fun configureWebTargets(kotlin: KotlinMultiplatformExtension) {
 // из зависимостей вместе с их компиляцией и линковкой (disabled-задача их зависимости
 // всё равно запускает). iOS-тесты вручную — ./gradlew :module:iosSimulatorArm64Test.
 // allTests исключается тоже: его отчёт агрегирует результаты остальных тестовых задач.
-fun excludeTestsFromCheck(project: Project, vararg testTasks: String) {
-    project.gradle.projectsEvaluated {
-        project.tasks.named("check") {
+fun Project.excludeTestsFromCheck(vararg testTasks: String) {
+    gradle.projectsEvaluated {
+        tasks.named("check") {
             setDependsOn(
                 dependsOn.filterNot { dependency ->
                     val name = when (dependency) {
