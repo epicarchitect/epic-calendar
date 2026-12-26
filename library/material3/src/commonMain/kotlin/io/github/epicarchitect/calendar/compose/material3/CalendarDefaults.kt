@@ -39,9 +39,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.epicarchitect.calendar.compose.base.BaseCalendarConfig
-import io.github.epicarchitect.calendar.compose.base.BaseCalendarPageContent
 import io.github.epicarchitect.calendar.compose.base.BaseCalendarPageGeometry
-import io.github.epicarchitect.calendar.compose.base.BaseCalendarPageScope
 import io.github.epicarchitect.calendar.compose.base.BaseCalendarZoom
 import io.github.epicarchitect.calendar.compose.base.BaseDatePickerState
 import io.github.epicarchitect.calendar.compose.base.BaseDayCell
@@ -51,7 +49,6 @@ import io.github.epicarchitect.calendar.compose.base.rememberLocalDateTime
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 
@@ -107,32 +104,6 @@ object CalendarDefaults {
         value = DefaultDateRangeYears,
         unit = DateTimeUnit.YEAR,
     )
-
-    @Composable
-    fun PageContent(
-        page: BaseCalendarPageScope,
-        contentPadding: PaddingValues,
-        now: LocalDateTime,
-        showCurrentTime: Boolean,
-        currentTimeColor: Color,
-        currentTimeThickness: Dp,
-        timelineContent: CalendarTimelineContent? = null,
-    ) {
-        if (timelineContent == null) {
-            BaseCalendarPageContent(
-                page = page,
-            )
-        } else {
-            timelineContent(
-                page,
-                contentPadding,
-                now,
-                showCurrentTime,
-                currentTimeColor,
-                currentTimeThickness,
-            )
-        }
-    }
 
     @Composable
     fun RangeLayers(

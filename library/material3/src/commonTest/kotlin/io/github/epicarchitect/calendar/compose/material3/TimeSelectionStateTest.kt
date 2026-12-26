@@ -1,6 +1,8 @@
-package io.github.epicarchitect.calendar.compose.base
+package io.github.epicarchitect.calendar.compose.material3
 
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.SaverScope
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -10,11 +12,11 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
-class BaseTimeSelectionStateTest {
+class TimeSelectionStateTest {
 
     @Test
     fun selectionCanBeSetAndCleared() {
-        val state = BaseTimeSelectionState(snapMinutes = 15)
+        val state = TimeSelectionState(snapMinutes = 15)
         val start = LocalDateTime(LocalDate(2026, 12, 22), LocalTime(9, 0))
         val end = LocalDateTime(LocalDate(2026, 12, 22), LocalTime(10, 30))
 
@@ -31,7 +33,7 @@ class BaseTimeSelectionStateTest {
     @Test
     fun selectionRejectsEmptyRange() {
         assertFailsWith<IllegalArgumentException> {
-            BaseTimeSelection(
+            TimeSelection(
                 start = LocalDateTime(LocalDate(2026, 12, 22), LocalTime(9, 0)),
                 endExclusive = LocalDateTime(LocalDate(2026, 12, 22), LocalTime(9, 0)),
             )
@@ -41,21 +43,21 @@ class BaseTimeSelectionStateTest {
     @Test
     fun snapMinutesMustBePositive() {
         assertFailsWith<IllegalArgumentException> {
-            BaseTimeSelectionState(snapMinutes = 0)
+            TimeSelectionState(snapMinutes = 0)
         }
     }
 
     @Test
     fun timelineRejectsSnapLargerThanVisibleWindow() {
         assertFailsWith<IllegalArgumentException> {
-            BaseCalendarTimeline(
+            CalendarTimeline(
                 events = { emptyList() },
                 timeLabelContent = {},
                 config = testTimelineConfig().copy(
                     startHour = 9,
                     endHour = 10,
                 ),
-                timeSelection = BaseTimeSelectionState(snapMinutes = 120),
+                timeSelection = TimeSelectionState(snapMinutes = 120),
                 selectionContent = null,
             )
         }
@@ -108,9 +110,51 @@ class BaseTimeSelectionStateTest {
             ),
         )
     }
+
+    @Test
+    fun stateRestoresSelectionAndSnapMinutes() {
+        val start = LocalDateTime(LocalDate(2026, 7, 21), LocalTime(9, 0))
+        val end = LocalDateTime(LocalDate(2026, 7, 21), LocalTime(10, 30))
+        val selected = TimeSelectionState(snapMinutes = 30).apply {
+            setSelection(start = start, endExclusive = end)
+        }
+        val empty = TimeSelectionState(snapMinutes = 30)
+
+        val selectedRestored = TimeSelectionStateSaver.saveAndRestore(selected)
+        val emptyRestored = TimeSelectionStateSaver.saveAndRestore(empty)
+
+        assertEquals(expected = 30, actual = selectedRestored.snapMinutes)
+        assertEquals(
+            expected = TimeSelection(start = start, endExclusive = end),
+            actual = selectedRestored.selection,
+        )
+        assertEquals(expected = 30, actual = emptyRestored.snapMinutes)
+        assertNull(emptyRestored.selection)
+    }
+
+    @Test
+    fun stateRestoreRejectsMalformedSnapMinutes() {
+        assertNull(
+            TimeSelectionStateSaver.restore(
+                listOf("not-a-number", "not-a-date", "also-not-a-date"),
+            ),
+        )
+    }
 }
 
-private fun testTimelineConfig(): BaseTimelineConfig = BaseTimelineConfig(
+private fun <T, S : Any> Saver<T, S>.saveAndRestore(value: T): T {
+    val scope = object : SaverScope {
+        override fun canBeSaved(value: Any): Boolean = true
+    }
+    val saved = with(this@saveAndRestore) {
+        scope.save(value)
+    }
+    requireNotNull(saved) { "State was not saved" }
+
+    return requireNotNull(this.restore(saved)) { "State was not restored" }
+}
+
+private fun testTimelineConfig(): TimelineConfig = TimelineConfig(
     hourHeight = 64.dp,
     timeAxisWidth = 52.dp,
     eventGap = 2.dp,

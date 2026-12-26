@@ -10,15 +10,15 @@ This library is super experimental!
 
 ### Features
 
-- 100% design system agnostic framework — no Material dependency, no ready-made content.
+- 100% design system agnostic base framework — no Material dependency, no ready-made content.
   Works with Material 2, Material 3 or your custom design system
-- Ready to use Material 3 components in a separate optional module
+- Ready to use Material 3 components in a separate optional module, including the timeline solution
 - One `Calendar` / `BaseCalendar` component for static, paged, selectable and timeline calendars
 - Shared paged `BaseCalendarState` with `focusedDate`, `mode`, `firstDayOfWeek` and `dateRange`
 - `BaseCalendarConfig.userScrollEnabled` to turn any calendar into a static page without changing its state
 - Optional date selection layer with single / multiple / range selection modes, combinable with
   custom range layers and composable day content
-- Timeline section under the date grid via the `rememberBaseCalendarTimeline` content slot, shown automatically when the current mode has at most 7 days
+- Timeline is a Material 3 solution composed through the ordinary `pageContent` slot; base module has no timeline code
 - `BaseCalendar.pageContent` slot receiving page data, with `BaseCalendarPageContent` that can be placed anywhere or replaced with custom page layout
 - Data slots receive the page date range or page geometry: events and ranges are provided per composed page and never stored by the library
 - Custom day content for badges and arbitrary cell content
@@ -374,180 +374,101 @@ BaseCalendar(
 
 ### Timeline setup
 
-Timeline is part of `compose-calendar-base`. It shares the same paged `BaseCalendarState` and is
-placed under the date grid through the `BaseCalendar.pageContent` slot with the content returned by
-`rememberBaseCalendarTimeline`; Material 3 `Calendar` does this internally whenever `state.mode` supports it.
-`pageContent` receives a `BaseCalendarPageScope` (`dates`, `currentRange`, `dateRange`, `mode`,
-`config`, content slots), and the default slot calls `BaseCalendarPageContent(page)`. To customize
-the page, pass your own `pageContent` and place `BaseCalendarPageContent(page)` wherever you need,
-adding other content around it. Material 3 `Calendar` exposes the same `pageContent` slot; its
-default calls `CalendarDefaults.PageContent(page, ..., timelineContent = timelineContent)`, which
-invokes the timeline content slot with the current-time parameters or renders `BaseCalendarPageContent`
-without a timeline.
+Timeline is a Material 3 solution in `compose-calendar-material3`; the base module contains no
+timeline code. Material 3 `Calendar` keeps the same ordinary `pageContent` slot as `BaseCalendar`:
+by default it renders `BaseCalendarPageContent(page)`, and a timeline is enabled by passing the
+content returned by `rememberCalendarTimeline` to `pageContent`, or by decorating it with your own
+layout.
+
 Events are provided per page date range, so the app decides how to load, cache or preload them.
 Recurrence, external calendars and time-zone conversion stay outside the library.
 
-`TimelineEvent` contains only time geometry. Each `TimelineEventItem` adds a key and a composable
-content slot, and is rendered with the segment the layout engine calculates:
+`TimelineEvent` contains only time geometry. `CalendarTimelineEvent` adds a key, title and subtitle,
+and is rendered with the segment the layout engine calculates:
 
 ```kotlin
-val timeSelection = rememberBaseTimeSelectionState(snapMinutes = 15)
-val initialScrollTime = LocalTime(hour = 8, minute = 0)
-val timelineState = rememberBaseCalendarTimelineState(
+val timeSelection = rememberTimeSelectionState()
+val timelineState = rememberCalendarTimelineState(
     config = timelineConfig,
-    initialScrollTime = initialScrollTime,
+    initialScrollTime = LocalTime(hour = 8, minute = 0),
 )
-val timelineContent = rememberBaseCalendarTimeline(
-    events = { dateRange ->
-        tasks.filter { task ->
-            task.event.start.date <= dateRange.endInclusive &&
-                task.event.endExclusive.date > dateRange.start
-        }.map { task ->
-            TimelineEventItem(
-                event = task.event,
-                key = task.id,
-                content = { segment ->
-                    TimelineTaskCard(task, segment)
-                },
-            )
-        }
-    },
-    timeLabelContent = { time -> MyTimeLabel(time) },
-    config = timelineConfig,
-    initialScrollTime = initialScrollTime,
-    timeSelection = timeSelection,
-    state = timelineState,
-    selectionContent = { span -> MyTimeSelection(span) },
-)
-
-BaseCalendar(
-    dayContent = { /* ... */ },
-    dayOfWeekContent = { /* ... */ },
-    state = state,
-    config = calendarConfig,
-    pageContent = { page ->
-        timelineContent(
-            page = page,
-            contentPadding = calendarConfig.contentPadding,
-            dayOverlay = null,
-        )
-    },
-)
-```
-
-In the base layer `config` and `initialScrollTime` are required, and selection is rendered through
-the `selectionContent` slot. The base timeline is a skeleton that knows only timed geometry: pass a
-`backgroundContent` slot (a `BoxScope` lambda receiving the timeline config and page dates, drawn
-behind selection and events) to draw grid lines, a gradient or any custom background, and a generic
-`layoutContent` slot, which receives a
-`TimelineLayoutScope` with the page `dates`, `dateRange`, the timeline `config` and the
-`timedContent` lambda; the slot decides what to place around the timed grid (for
-example, an all-day lane above or below it, or any other content) or may just call
-`scope.timedContent()`. Base default `layoutContent` calls `scope.timedContent()`.
-
-All-day events are a Material 3 feature separate from timed events: `CalendarTimelineEvent` carries
-time geometry in a base `TimelineEvent` (`start` / `endExclusive`) together with `key`, `title` and
-`subtitle`, while `AllDayEvent` stores only a half-open date range
-`[startDate, endDateExclusive)` with `endDateExclusive > startDate` and has no time fields.
-`TimelineDefaults.AllDayLaneContent` renders the all-day lane from the page `dates`, `dateRange`
-and all-day events. Material 3 `rememberCalendarTimeline` supplies defaults from
-`TimelineDefaults.config()`, starts at `08:00`, renders selection with
-`TimelineDefaults.SelectionContent`, supplies `TimelineDefaults.GridContent` for the grid,
-and exposes two independent slots: `eventContent` for `CalendarTimelineEvent` and `allDayEventContent`
-for `AllDayEvent`, both receiving the event and the day date. It accepts providers `events`
-(timed) and `allDayEvents` (all-day), and inside Material 3 turns timed events into the base
-timeline. `layoutContent` has the base `TimelineLayoutContent` type and receives a
-`TimelineLayoutScope` with the page `dates`, `dateRange`, `config` and `timedContent`. The default
-draws `TimelineDefaults.AllDayLaneContent` for `AllDayEvent`s of the active page date range
-(`dates` ∩ `dateRange`) above `scope.timedContent()`. If there are no all-day events for visible
-dates, `AllDayLaneContent` draws nothing — no lane and no divider; to hide the lane, return no
-all-day events from `allDayEvents`. Pass your own `layoutContent` to place
-`TimelineDefaults.AllDayLaneContent` anywhere, call only `scope.timedContent()`, or replace it
-with custom content; `selectionColor` / `selectionShape` control selection appearance.
-
-```kotlin
 val timeline = rememberCalendarTimeline(
     events = { dateRange ->
-        listOf(
-            CalendarTimelineEvent(
-                event = TimelineEvent(start = startsAt, endExclusive = endsAt),
-                key = "meeting",
-                title = "Meeting",
-            ),
-        )
-    },
-    allDayEvents = { dateRange ->
-        listOf(
-            AllDayEvent(
-                startDate = LocalDate(2026, 3, 10),
-                endDateExclusive = LocalDate(2026, 3, 12),
-                key = "conference",
-                title = "Conference",
-            ),
-        )
-    },
-    eventContent = { item, date -> MyTimedEvent(item, date) },
-    allDayEventContent = { item, date -> MyAllDayEvent(item, date) },
-    layoutContent = { scope ->
-        Column {
-            scope.timedContent()
-            TimelineDefaults.AllDayLaneContent(
-                dates = scope.dates,
-                dateRange = scope.dateRange,
-                events = allDayEvents(scope.dateRange),
-                config = scope.config,
-            )
+        calendarEvents.filter { event ->
+            event.event.start.date <= dateRange.endInclusive &&
+                event.event.endExclusive.date > dateRange.start
         }
     },
+    allDayEvents = { dateRange -> allDayEventsFor(dateRange) },
+    config = timelineConfig,
+    initialScrollTime = LocalTime(hour = 8, minute = 0),
+    timeSelection = timeSelection,
+    state = timelineState,
+    eventContent = { item, date -> MyTimedEvent(item, date) },
+    allDayEventContent = { item, date -> MyAllDayEvent(item, date) },
+    showCurrentTime = true,
+)
+
+Calendar(
+    state = state,
+    config = calendarConfig,
+    pageContent = timeline,
 )
 ```
 
-The `events` and `allDayEvents` lambdas are invoked only for pages currently composed by the pager,
-so adjacent pages work as a natural prefetch window. The library does not make requests or keep a
-long-term cache. When a page changes or mode changes, the lambdas are called again with the new page
-range. Event keys must be unique within a page; otherwise the timeline fails with
-`IllegalArgumentException`.
+`rememberCalendarTimeline` returns `@Composable (BaseCalendarPageScope) -> Unit` — the same type as
+`pageContent`, so you can pass it directly or wrap it in your own page layout. It supplies Material 3
+defaults from `TimelineDefaults.config()`, starts at `08:00`, renders selection with
+`TimelineDefaults.SelectionContent`, supplies `TimelineDefaults.GridContent` for the grid, and
+exposes `eventContent` for `CalendarTimelineEvent` and `allDayEventContent` for `AllDayEvent`, both
+receiving the event and the day date. `initialScrollTime` sets the initial vertical position;
+`now`, `showCurrentTime`, `currentTimeColor` and `currentTimeThickness` control the current-time
+indicator. `backgroundContent` and `layoutContent` allow replacing the grid background or placing
+additional content (for example, the all-day lane) around `scope.timedContent()`.
+
+`CalendarTimelineEvent` carries time geometry in `TimelineEvent` (`start` / `endExclusive`) together
+with `key`, `title` and `subtitle`, while `AllDayEvent` stores only a half-open date range
+`[startDate, endDateExclusive)` with `endDateExclusive > startDate` and has no time fields.
+`TimelineDefaults.AllDayLaneContent` renders the all-day lane from the page `dates`, `dateRange`
+and all-day events. `AllDayLaneContent(dates, dateRange, events: List<AllDayEvent>, ...)` lays out
+all-day events covering each date (`date >= startDate && date < endDateExclusive`), sorted by
+`startDate`, rendering one row per maximum number of all-day events per date (at least one row),
+with an `eventContent` slot receiving the `AllDayEvent` and date, plus `eventHeight`, `eventShape`
+and divider parameters; if no all-day events cover visible dates, it draws nothing (no lane and no
+divider). To hide the all-day lane, return no all-day events from `allDayEvents`; pass a custom
+`layoutContent` to change its position or replace it with your own content, or pass
+`{ scope -> scope.timedContent() }` to show only the timed grid. `TimelineConfig` contains only
+timed-grid parameters: all-day lane height and shape are parameters of
+`TimelineDefaults.AllDayLaneContent`.
 
 Timeline behavior:
 
 - `start` is inclusive, `endExclusive` is exclusive
-- `TimelineEvent` in base contains only `start` and `endExclusive`; `TimelineDayLayout` contains only
-  timed segments for a date
+- `TimelineEvent` contains only `start` and `endExclusive`; `TimelineDayLayout` contains only timed
+  segments for a date
 - events crossing midnight or the visible hour window are clipped with continuation flags
 - overlapping events receive columns inside each overlap cluster
-- the base timeline does not draw grid lines or extra chrome: pass a `backgroundContent` slot to draw
-  grid lines or any custom background (`TimelineDefaults.GridContent` is the Material 3 default)
-  and a generic `layoutContent` slot receiving a `TimelineLayoutScope` (`dates`, `dateRange`,
-  `config`, `timedContent`) to wrap the timed grid with any additional content;
-  base default `layoutContent` just calls `scope.timedContent()`
-- all-day is a Material 3 feature separate from timed events: `CalendarTimelineEvent` carries time
-  geometry in `TimelineEvent` (`start` / `endExclusive`) with `key`, `title`, `subtitle`, and
-  `AllDayEvent` stores only dates as a half-open range `[startDate, endDateExclusive)` with
-  `endDateExclusive > startDate` and has no time fields. Material 3 receives timed events from
-  `events` and all-day events from `allDayEvents`; only timed events are passed to the base timeline.
-  Material 3 `rememberCalendarTimeline` uses `TimelineDefaults.GridContent` for the grid,
-  exposes `eventContent` for timed events and `allDayEventContent` for all-day events (each receiving
-  the event and the day date), and uses the base `TimelineLayoutContent` type; its default layout
-  draws `TimelineDefaults.AllDayLaneContent` for the active page date range above
-  `scope.timedContent()`.
-  `AllDayLaneContent(dates, dateRange, events: List<AllDayEvent>, ...)`
-  lays out all-day events covering each date (`date >= startDate && date < endDateExclusive`),
-  sorted by `startDate`, rendering one row per maximum number of all-day events per date (at least
-  one row), with an `eventContent` slot receiving the `AllDayEvent` and date, plus `eventHeight`,
-  `eventShape` and divider parameters; if no all-day events cover visible dates, it draws nothing (no
-  lane and no divider). To hide the all-day lane, return no all-day events from `allDayEvents`; pass a
-  custom `layoutContent` to change its position or replace it with your own content, or pass
-  `{ scope -> scope.timedContent() }` to show only the timed grid. `BaseTimelineConfig` contains only
-  timed-grid parameters: all-day lane height and shape are parameters of
-  `TimelineDefaults.AllDayLaneContent`
-- the base calendar and timeline do not know the current date or time; pass `dayOverlay` to `timelineContent` if you need an app-drawn current-time line; Material 3 `Calendar` renders its own current-time indicator from its `now`
-- time selection is drawn by the `selectionContent` slot passed to `rememberBaseCalendarTimeline`, behind timed events; `TimelineDefaults.SelectionContent` is the Material 3 default
-- `initialScrollTime` sets the vertical time position when the timeline is created; later changes to it do not move the scroll
-- `timelineState.scrollTime` (from `rememberBaseCalendarTimelineState(config, initialScrollTime)`) reads the logical top time and moves the scroll when assigned; changing the visible hour window or row height keeps that time
-- each composed timeline page owns its vertical scroll state, so pages and zoom sides stay aligned by the logical time position
+- grid lines are drawn by `backgroundContent` (`TimelineDefaults.GridContent` is the Material 3
+  default); `layoutContent` receives a `TimelineLayoutScope` (`dates`, `dateRange`, `config`,
+  `timedContent`) to wrap the timed grid with any additional content
+- all-day is separate from timed events: `CalendarTimelineEvent` carries time geometry in
+  `TimelineEvent` with `key`, `title`, `subtitle`; `AllDayEvent` stores only dates. Material 3
+  receives timed events from `events` and all-day events from `allDayEvents`.
+- time selection is drawn by the `selectionContent` slot, behind timed events;
+  `TimelineDefaults.SelectionContent` is the Material 3 default; `selectionColor` / `selectionShape`
+  control selection appearance
+- `initialScrollTime` sets the vertical time position when the timeline is created; later changes to
+  it do not move the scroll
+- `timelineState.scrollTime` (from `rememberCalendarTimelineState(config, initialScrollTime)`) reads
+  the logical top time and moves the scroll when assigned; changing the visible hour window or row
+  height keeps that time. Pass the state to `rememberCalendarTimeline(state = timelineState)` to
+  control it.
+- each composed timeline page owns its vertical scroll state, so pages and zoom sides stay aligned
+  by the logical time position
 - mode changes animate between day, three-day and week views when zoom is configured
 - the timeline section is hidden for `Month` and `Weeks(2..6)`
-- dynamic data can be read inside slots; in Material 3 `Calendar`, `now` is used for today highlighting and the current-time indicator, so ticking it does not recompose the base timeline event layout
+- dynamic data can be read inside slots; pass `now` to `rememberCalendarTimeline` for the
+  current-time indicator; ticking it does not recompose the base timeline event layout
 
 ### Frequent updates
 
@@ -556,31 +477,33 @@ Fast-changing data is read inside the slots that render it, so ticking state doe
 - badges: read the ticking state inside `dayContent`;
 - ranges: read them inside the `ranges` provider lambda (Material 3) or the `backgroundContent` slot (base);
 - events: read it inside the `events` provider lambda;
-- current time: pass `now` to Material 3 `Calendar` (or omit it to use `rememberLocalDateTime()`), or provide your own `dayOverlay` to `timelineContent` in the base layer.
+- current time: pass `now` to Material 3 `Calendar` for today highlighting and to
+  `rememberCalendarTimeline` for the current-time indicator (or omit it to use `rememberLocalDateTime()`).
 
-`BaseCalendar` never reads the clock. In Material 3 `Calendar`, `now` drives today highlighting and the timeline current-time indicator; read other ticking state inside the slot lambda instead of at the screen level to avoid unnecessary recompositions.
+`BaseCalendar` never reads the clock. In Material 3 `Calendar`, `now` drives today highlighting,
+and `rememberCalendarTimeline` drives the timeline current-time indicator; read other ticking state
+inside the slot lambda instead of at the screen level to avoid unnecessary recompositions.
 
 ### Timeline time selection
 
-Time selection is part of the timeline feature and lives next to events:
+Time selection is part of the Material 3 timeline feature:
 
 ```kotlin
-val timeSelection = rememberBaseTimeSelectionState(snapMinutes = 15)
-// Material 3 default: 15-minute snap
 val timeSelection = rememberTimeSelectionState()
+// or with an explicit snap interval
+val customSelection = rememberTimeSelectionState(snapMinutes = 30)
 ```
 
 Use `timeSelection.setSelection(start, endExclusive)` / `timeSelection.clear()` to control it, or
 use long-press drag on the timeline to select a range. The timeline computes per-day
-`TimeSelectionSpan(startMinute, endMinute)` values and renders them through the
-`selectionContent` slot passed to `rememberBaseCalendarTimeline`, so the framework carries no
-selection colors or shapes. Material 3 `rememberCalendarTimeline` supplies a default
-`TimelineDefaults.SelectionContent` and exposes `selectionColor` / `selectionShape` parameters
-for it.
-`rememberBaseTimeSelectionState` saves the selection and `snapMinutes` across configuration changes;
-in the base layer `snapMinutes` is required, and a saved state with an invalid `snapMinutes` is
-rejected and recreated from the current parameters. `snapMinutes` must fit the visible timeline
-window (`endHour - startHour` hours). The state validates that `endExclusive` is after `start`; the
+`TimeSelectionSpan(startMinute, endMinute)` values and renders them through the `selectionContent`
+slot passed to `rememberCalendarTimeline`, so the framework carries no selection colors or shapes.
+Material 3 `rememberCalendarTimeline` supplies a default `TimelineDefaults.SelectionContent` and
+exposes `selectionColor` / `selectionShape` parameters for it.
+`rememberTimeSelectionState` saves the selection and `snapMinutes` across configuration changes;
+`snapMinutes` defaults to 15, and a saved state with an invalid `snapMinutes` is rejected and
+recreated from the current parameters. `snapMinutes` must fit the visible timeline window
+(`endHour - startHour` hours). The state validates that `endExclusive` is after `start`; the
 timeline clips selection dates to the calendar `dateRange` when drawing.
 
 ### Material 3 module
@@ -613,7 +536,7 @@ Calendar(
 
 Calendar(
     state = state,
-    timelineContent = rememberCalendarTimeline(
+    pageContent = rememberCalendarTimeline(
         events = { dateRange -> eventsFor(dateRange) },
     ),
 )
@@ -657,11 +580,11 @@ Use `selection = null` when no picker is used. `SelectionDefaults.DayContent` is
 selection renderer with a per-cell `onClick`; both cell renderers make the whole cell clickable with
 `Modifier.fillMaxSize().clickable`.
 
-`now` is a Material 3 `Calendar` parameter used for today highlighting and the timeline
-current-time indicator. When it is omitted, `rememberLocalDateTime()` updates at minute boundaries.
-Use `showCurrentTime = false` to hide the timeline current-time indicator, and the base
-`BaseCalendar` / `BaseCalendarTimeline` remain time-agnostic (`BaseDayCell` has no `isToday`; pass
-your own `today` to custom day content).
+`now` is a Material 3 `Calendar` parameter used for today highlighting. When it is omitted,
+`rememberLocalDateTime()` updates at minute boundaries. The timeline current-time indicator is
+configured through `rememberCalendarTimeline(now = ..., showCurrentTime = ..., currentTimeColor = ...,
+currentTimeThickness = ...)`; pass `showCurrentTime = false` to hide it. `BaseCalendar` remains
+time-agnostic (`BaseDayCell` has no `isToday`; pass your own `today` to custom day content).
 
 If you build your own component on the framework but want the Material 3 cell appearance, call the
 defaults functions in your slots:
@@ -843,15 +766,17 @@ The library was renamed from `epic-calendar` to `compose-calendar`: artifacts ar
 prefix was removed from the Material 3 API (`EpicCalendar` → `Calendar`,
 `EpicCalendarDefaults` → `CalendarDefaults`, `EpicTimelineEvent` → `CalendarTimelineEvent`, etc.).
 The `CalendarZoom` and `CalendarTimeline` aliases were removed in favor of `BaseCalendarZoom` and
-`BaseCalendarTimeline`, and `TimelineSelectionSpan` / `TimelineSelectionContent` became
-`TimeSelectionSpan` / `TimeSelectionContent`. `CalendarZoomSwitcher`,
+the Material 3 timeline API (`rememberCalendarTimeline`, `CalendarTimelineState`, `TimelineConfig`),
+and `TimelineSelectionSpan` / `TimelineSelectionContent` became `TimeSelectionSpan` /
+`TimeSelectionContent`. `CalendarZoomSwitcher`,
 `CalendarZoomSwitcherColors` and `CalendarZoomSwitcherDefaults` were removed from the Material 3
 module; the sample app contains its own switcher as an example.
 
 The public API is date-based and has one calendar component per layer:
 
 - `EpicCalendarPager`, `EpicDatePicker` and `EpicTimelinePager` were replaced by a single `Calendar`
-  with `userScrollEnabled`, `selection` and `timelineContent` features.
+  with `userScrollEnabled`, `selection` and the ordinary `pageContent` slot; pass
+  `rememberCalendarTimeline(...)` to `pageContent` for the Material 3 timeline.
 - `EpicCalendarSelection` was removed: pass a `BaseDatePickerState` directly as `selection`,
   customize picker colors with `selectionColors`, and pass custom highlights through `ranges`.
   Clicks live in `dayContent`; use `CalendarDefaults.DayContent(selection = ..., onClick = ...)`
@@ -859,8 +784,8 @@ The public API is date-based and has one calendar component per layer:
 - `BaseCalendarPager` and `BaseTimelinePager` were replaced by `BaseCalendar` over the shared paged
   `BaseCalendarState`.
 - `BaseCalendarPagerState` was merged into `BaseCalendarState`; `BaseTimelineState` was replaced by
-  `BaseCalendarTimelineState` (`rememberBaseCalendarTimelineState`) and the `rememberBaseCalendarTimeline`
-  content slot.
+  the Material 3 `CalendarTimelineState` (`rememberCalendarTimelineState`) and the
+  `rememberCalendarTimeline` pageContent slot. Timeline code lives only in the Material 3 module.
 - Timeline events are provided per page date range through lambdas. Material 3 calendar ranges
   return a list of `CalendarRanges` layers (color, optional shape and inset) through the `ranges`
   provider; base `BaseCalendar` exposes a `backgroundContent` slot with `BaseCalendarPageGeometry`
@@ -870,10 +795,10 @@ The public API is date-based and has one calendar component per layer:
 - Base visuals are explicit: `defaultBaseCalendarConfig`, `defaultBaseTimelineConfig` and
   `defaultBaseCalendarZoom` were replaced by replaceable Material 3 defaults
   `CalendarDefaults.config`, `CalendarDefaults.zoom` and `TimelineDefaults.config`.
-  Base day cells have no click handling, and base timeline selection is rendered through the
+  Base day cells have no click handling, and Material 3 timeline selection is rendered through the
   `selectionContent` slot instead of a color parameter.
-- Time selection is available through `BaseTimeSelectionState`, `rememberBaseTimeSelectionState`
-  (with required `snapMinutes`) and Material 3 `rememberTimeSelectionState`.
+- Time selection is available through `TimeSelectionState` and
+  `rememberTimeSelectionState(snapMinutes = ...)` in the Material 3 module.
 - Zoom is opt-in and configured through `BaseCalendarConfig.zoom` with `BaseCalendarZoom`
   (mode ladder and transition animation); `state.mode` drives the current mode, and the sample app
   shows a switcher built from `zoom.modes`.

@@ -1,4 +1,4 @@
-package io.github.epicarchitect.calendar.compose.base
+package io.github.epicarchitect.calendar.compose.material3
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
@@ -6,7 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-class BaseTimelineConfigTest {
+class TimelineConfigTest {
 
     @Test
     fun startAndEndMinutesAreDerivedFromHours() {
@@ -80,7 +80,7 @@ class BaseTimelineConfigTest {
     }
 }
 
-private fun testTimelineConfig(): BaseTimelineConfig = BaseTimelineConfig(
+private fun testTimelineConfig(): TimelineConfig = TimelineConfig(
     hourHeight = 64.dp,
     timeAxisWidth = 52.dp,
     eventGap = 2.dp,

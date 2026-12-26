@@ -1,12 +1,14 @@
-package io.github.epicarchitect.calendar.compose.base
+package io.github.epicarchitect.calendar.compose.material3
 
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.saveable.SaverScope
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
-class BaseCalendarTimelineStateTest {
+class CalendarTimelineStateTest {
 
     @Test
     fun scrollTimeStartsFromInitialScrollTime() {
@@ -128,16 +130,54 @@ class BaseCalendarTimelineStateTest {
         )
     }
 
+    @Test
+    fun saverRestoresScrollMinute() {
+        val config = testTimelineConfig().copy(
+            startHour = 6,
+            endHour = 22,
+        )
+        val saver = calendarTimelineStateSaver(
+            config = config,
+            initialScrollTime = LocalTime(hour = 8, minute = 0),
+        )
+        val scope = object : SaverScope {
+            override fun canBeSaved(value: Any): Boolean = true
+        }
+        val saved = requireNotNull(
+            with(saver) {
+                scope.save(
+                    CalendarTimelineState(
+                        config = config,
+                        initialScrollTime = LocalTime(hour = 8, minute = 0),
+                    ).apply {
+                        scrollMinute = 570f
+                    },
+                )
+            },
+        )
+        val restored = requireNotNull(saver.restore(saved))
+
+        assertEquals(
+            expected = 570f,
+            actual = restored.scrollMinute,
+        )
+        assertEquals(
+            expected = LocalTime(hour = 9, minute = 30),
+            actual = restored.scrollTime,
+        )
+        assertNull(saver.restore("not-a-minute"))
+    }
+
     private fun state(
-        config: BaseTimelineConfig,
+        config: TimelineConfig,
         initialScrollTime: LocalTime,
-    ): BaseCalendarTimelineState = BaseCalendarTimelineState(
+    ): CalendarTimelineState = CalendarTimelineState(
         config = config,
         initialScrollTime = initialScrollTime,
     )
 }
 
-private fun testTimelineConfig(): BaseTimelineConfig = BaseTimelineConfig(
+private fun testTimelineConfig(): TimelineConfig = TimelineConfig(
     hourHeight = 64.dp,
     timeAxisWidth = 52.dp,
     eventGap = 2.dp,

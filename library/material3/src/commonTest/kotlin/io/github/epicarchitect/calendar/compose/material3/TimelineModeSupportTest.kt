@@ -1,5 +1,6 @@
-package io.github.epicarchitect.calendar.compose.base
+package io.github.epicarchitect.calendar.compose.material3
 
+import io.github.epicarchitect.calendar.compose.base.CalendarMode
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue

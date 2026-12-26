@@ -1,7 +1,6 @@
-package io.github.epicarchitect.calendar.compose.base
+package io.github.epicarchitect.calendar.compose.material3
 
 import androidx.compose.foundation.layout.BoxScope
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -11,6 +10,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import io.github.epicarchitect.calendar.compose.base.BaseCalendarPageScope
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlin.math.roundToInt
@@ -23,18 +23,12 @@ typealias TimelineDayOverlayContent = @Composable BoxScope.(LocalDate) -> Unit
 
 typealias TimeSelectionContent = @Composable BoxScope.(TimeSelectionSpan) -> Unit
 
-typealias TimelineBackgroundContent = @Composable BoxScope.(BaseTimelineConfig, List<LocalDate>) -> Unit
-
-typealias BaseTimelineContent = @Composable (
-    page: BaseCalendarPageScope,
-    contentPadding: PaddingValues,
-    dayOverlay: TimelineDayOverlayContent?,
-) -> Unit
+typealias TimelineBackgroundContent = @Composable BoxScope.(TimelineConfig, List<LocalDate>) -> Unit
 
 class TimelineLayoutScope internal constructor(
     val dates: List<LocalDate>,
     val dateRange: ClosedRange<LocalDate>,
-    val config: BaseTimelineConfig,
+    val config: TimelineConfig,
     val timedContent: @Composable () -> Unit,
 )
 
@@ -52,11 +46,11 @@ class TimelineEventItem(
 
 @Suppress("LongParameterList")
 @Stable
-internal class BaseCalendarTimeline(
+internal class CalendarTimeline(
     val events: TimelineEventsProvider,
     val timeLabelContent: TimelineTimeLabelContent,
-    val config: BaseTimelineConfig,
-    val timeSelection: BaseTimeSelectionState?,
+    val config: TimelineConfig,
+    val timeSelection: TimeSelectionState?,
     val selectionContent: TimeSelectionContent? = null,
     val backgroundContent: TimelineBackgroundContent? = null,
     val layoutContent: TimelineLayoutContent = DefaultTimelineLayoutContent,
@@ -70,11 +64,11 @@ internal class BaseCalendarTimeline(
 }
 
 @Stable
-class BaseCalendarTimelineState internal constructor(
-    config: BaseTimelineConfig,
+class CalendarTimelineState internal constructor(
+    config: TimelineConfig,
     initialScrollTime: LocalTime,
 ) {
-    internal var config: BaseTimelineConfig = config
+    internal var config: TimelineConfig = config
 
     private var scrollMinutes: Float by mutableStateOf(
         value = inWindowMinutes(time = initialScrollTime, config = config).toFloat(),
@@ -120,20 +114,20 @@ class BaseCalendarTimelineState internal constructor(
 }
 
 @Composable
-fun rememberBaseCalendarTimeline(
+internal fun rememberTimelinePage(
     events: TimelineEventsProvider,
     timeLabelContent: TimelineTimeLabelContent,
-    config: BaseTimelineConfig,
+    config: TimelineConfig,
     initialScrollTime: LocalTime,
-    timeSelection: BaseTimeSelectionState? = null,
-    state: BaseCalendarTimelineState = rememberBaseCalendarTimelineState(
+    timeSelection: TimeSelectionState? = null,
+    state: CalendarTimelineState = rememberCalendarTimelineState(
         config = config,
         initialScrollTime = initialScrollTime,
     ),
     selectionContent: TimeSelectionContent? = null,
     backgroundContent: TimelineBackgroundContent? = null,
     layoutContent: TimelineLayoutContent = DefaultTimelineLayoutContent,
-): BaseTimelineContent {
+): @Composable (BaseCalendarPageScope, TimelineDayOverlayContent?) -> Unit {
     val currentEvents by rememberUpdatedState(events)
     val currentTimeLabelContent by rememberUpdatedState(timeLabelContent)
     val timeline = remember(
@@ -143,7 +137,7 @@ fun rememberBaseCalendarTimeline(
         backgroundContent,
         layoutContent,
     ) {
-        BaseCalendarTimeline(
+        CalendarTimeline(
             events = { dateRange -> currentEvents(dateRange) },
             timeLabelContent = { time -> currentTimeLabelContent(time) },
             config = config,
@@ -153,31 +147,31 @@ fun rememberBaseCalendarTimeline(
             layoutContent = layoutContent,
         )
     }
-    return remember<BaseTimelineContent>(timeline, state) {
-        { page, contentPadding, dayOverlay ->
-            BaseTimelinePage(
+    val content: @Composable (BaseCalendarPageScope, TimelineDayOverlayContent?) -> Unit = remember(timeline, state) {
+        { page, dayOverlay ->
+            CalendarTimelinePage(
                 timeline = timeline,
                 timelineState = state,
                 page = page,
-                contentPadding = contentPadding,
                 dayOverlay = dayOverlay,
             )
         }
     }
+    return content
 }
 
 @Composable
-fun rememberBaseCalendarTimelineState(
-    config: BaseTimelineConfig,
+fun rememberCalendarTimelineState(
+    config: TimelineConfig,
     initialScrollTime: LocalTime,
-): BaseCalendarTimelineState {
+): CalendarTimelineState {
     val state = rememberSaveable(
-        saver = baseCalendarTimelineStateSaver(
+        saver = calendarTimelineStateSaver(
             config = config,
             initialScrollTime = initialScrollTime,
         ),
     ) {
-        BaseCalendarTimelineState(
+        CalendarTimelineState(
             config = config,
             initialScrollTime = initialScrollTime,
         )
@@ -186,17 +180,17 @@ fun rememberBaseCalendarTimelineState(
     return state
 }
 
-internal fun baseCalendarTimelineStateSaver(
-    config: BaseTimelineConfig,
+internal fun calendarTimelineStateSaver(
+    config: TimelineConfig,
     initialScrollTime: LocalTime,
-): Saver<BaseCalendarTimelineState, String> = Saver(
+): Saver<CalendarTimelineState, String> = Saver(
     save = { state -> state.scrollMinute.toString() },
     restore = { saved ->
         val minute = saved.toFloatOrNull()
         if (minute == null) {
             null
         } else {
-            BaseCalendarTimelineState(
+            CalendarTimelineState(
                 config = config,
                 initialScrollTime = initialScrollTime,
             ).apply {
@@ -208,7 +202,7 @@ internal fun baseCalendarTimelineStateSaver(
 
 private fun inWindowMinutes(
     time: LocalTime,
-    config: BaseTimelineConfig,
+    config: TimelineConfig,
 ): Int = (time.hour * MinutesPerHour + time.minute).coerceIn(
     minimumValue = config.startMinute,
     maximumValue = config.endMinute,

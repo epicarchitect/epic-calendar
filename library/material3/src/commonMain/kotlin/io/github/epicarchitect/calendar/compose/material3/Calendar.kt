@@ -1,7 +1,6 @@
 package io.github.epicarchitect.calendar.compose.material3
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -16,39 +15,17 @@ import androidx.compose.ui.unit.dp
 import io.github.epicarchitect.calendar.compose.base.BaseCalendar
 import io.github.epicarchitect.calendar.compose.base.BaseCalendarBackgroundContent
 import io.github.epicarchitect.calendar.compose.base.BaseCalendarConfig
+import io.github.epicarchitect.calendar.compose.base.BaseCalendarPageContent
 import io.github.epicarchitect.calendar.compose.base.BaseCalendarPageScope
 import io.github.epicarchitect.calendar.compose.base.BaseCalendarState
-import io.github.epicarchitect.calendar.compose.base.BaseCalendarTimelineState
 import io.github.epicarchitect.calendar.compose.base.BaseDatePickerState
 import io.github.epicarchitect.calendar.compose.base.BaseDayContent
 import io.github.epicarchitect.calendar.compose.base.BaseDayOfWeekContent
-import io.github.epicarchitect.calendar.compose.base.BaseTimeSelection
-import io.github.epicarchitect.calendar.compose.base.BaseTimeSelectionState
-import io.github.epicarchitect.calendar.compose.base.BaseTimelineConfig
-import io.github.epicarchitect.calendar.compose.base.TimeSelectionContent
-import io.github.epicarchitect.calendar.compose.base.TimelineBackgroundContent
-import io.github.epicarchitect.calendar.compose.base.TimelineDayOverlayContent
-import io.github.epicarchitect.calendar.compose.base.TimelineEventItem
-import io.github.epicarchitect.calendar.compose.base.TimelineEventsProvider
-import io.github.epicarchitect.calendar.compose.base.TimelineLayoutContent
-import io.github.epicarchitect.calendar.compose.base.TimelineTimeLabelContent
 import io.github.epicarchitect.calendar.compose.base.rememberBaseCalendarState
-import io.github.epicarchitect.calendar.compose.base.rememberBaseCalendarTimeline
-import io.github.epicarchitect.calendar.compose.base.rememberBaseCalendarTimelineState
-import io.github.epicarchitect.calendar.compose.base.rememberBaseTimeSelectionState
 import io.github.epicarchitect.calendar.compose.base.rememberLocalDateTime
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
-
-typealias CalendarTimelineContent = @Composable (
-    page: BaseCalendarPageScope,
-    contentPadding: PaddingValues,
-    now: LocalDateTime,
-    showCurrentTime: Boolean,
-    currentTimeColor: Color,
-    currentTimeThickness: Dp,
-) -> Unit
 
 @Suppress("LongParameterList")
 @Composable
@@ -79,20 +56,8 @@ fun Calendar(
     dayOfWeekContent: BaseDayOfWeekContent = remember {
         { dayOfWeek -> CalendarDefaults.DayOfWeekContent(dayOfWeek) }
     },
-    timelineContent: CalendarTimelineContent? = null,
-    showCurrentTime: Boolean = true,
-    currentTimeColor: Color = TimelineDefaults.currentTimeColor(),
-    currentTimeThickness: Dp = 1.dp,
     pageContent: @Composable (BaseCalendarPageScope) -> Unit = { page ->
-        CalendarDefaults.PageContent(
-            page = page,
-            timelineContent = timelineContent,
-            contentPadding = config.contentPadding,
-            now = now,
-            showCurrentTime = showCurrentTime,
-            currentTimeColor = currentTimeColor,
-            currentTimeThickness = currentTimeThickness,
-        )
+        BaseCalendarPageContent(page)
     },
 ) {
     val currentRanges = rememberUpdatedState(ranges)
@@ -142,27 +107,22 @@ private fun rememberDefaultCalendarState(now: LocalDateTime): BaseCalendarState 
     )
 }
 
-@Composable
-fun rememberTimeSelectionState(
-    initialSelection: BaseTimeSelection? = null,
-    snapMinutes: Int = DefaultTimeSelectionSnapMinutes,
-): BaseTimeSelectionState = rememberBaseTimeSelectionState(
-    initialSelection = initialSelection,
-    snapMinutes = snapMinutes,
-)
-
 @Suppress("LongParameterList")
 @Composable
 fun rememberCalendarTimeline(
     events: (ClosedRange<LocalDate>) -> List<CalendarTimelineEvent> = { emptyList() },
     allDayEvents: (ClosedRange<LocalDate>) -> List<AllDayEvent> = { emptyList() },
-    config: BaseTimelineConfig = TimelineDefaults.config(),
+    config: TimelineConfig = TimelineDefaults.config(),
     initialScrollTime: LocalTime = remember { LocalTime(hour = 8, minute = 0) },
-    timeSelection: BaseTimeSelectionState? = null,
-    state: BaseCalendarTimelineState = rememberBaseCalendarTimelineState(
+    timeSelection: TimeSelectionState? = null,
+    state: CalendarTimelineState = rememberCalendarTimelineState(
         config = config,
         initialScrollTime = initialScrollTime,
     ),
+    now: LocalDateTime = rememberLocalDateTime(),
+    showCurrentTime: Boolean = true,
+    currentTimeColor: Color = TimelineDefaults.currentTimeColor(),
+    currentTimeThickness: Dp = 1.dp,
     eventContent: CalendarTimelineEventContent = { item, _ ->
         TimelineDefaults.EventContent(
             item = item,
@@ -206,7 +166,7 @@ fun rememberCalendarTimeline(
             scope.timedContent()
         }
     },
-): CalendarTimelineContent {
+): @Composable (BaseCalendarPageScope) -> Unit {
     val currentEvents by rememberUpdatedState(events)
     val currentEventContent by rememberUpdatedState(eventContent)
     val currentLayoutContent by rememberUpdatedState(layoutContent)
@@ -240,7 +200,7 @@ fun rememberCalendarTimeline(
         }
     }
 
-    val baseContent = rememberBaseCalendarTimeline(
+    val timelinePage = rememberTimelinePage(
         events = baseEvents,
         timeLabelContent = timeLabelContent,
         config = config,
@@ -251,32 +211,30 @@ fun rememberCalendarTimeline(
         backgroundContent = backgroundContent,
         layoutContent = baseLayoutContent,
     )
-    return remember<CalendarTimelineContent>(baseContent, config) {
-        { page, contentPadding, now, showCurrentTime, currentTimeColor, currentTimeThickness ->
-            val timelineOverlay: TimelineDayOverlayContent? = remember(
-                now,
-                showCurrentTime,
-                currentTimeColor,
-                currentTimeThickness,
-                config,
-            ) {
-                if (!showCurrentTime) {
-                    null
-                } else {
-                    { date ->
-                        TimelineDefaults.CurrentTimeIndicator(
-                            date = date,
-                            now = now,
-                            config = config,
-                            color = currentTimeColor,
-                            thickness = currentTimeThickness,
-                        )
-                    }
+    val content: @Composable (BaseCalendarPageScope) -> Unit = remember(
+        timelinePage,
+        config,
+        now,
+        showCurrentTime,
+        currentTimeColor,
+        currentTimeThickness,
+    ) {
+        { page ->
+            val timelineOverlay: TimelineDayOverlayContent? = if (showCurrentTime) {
+                { date ->
+                    TimelineDefaults.CurrentTimeIndicator(
+                        date = date,
+                        now = now,
+                        config = config,
+                        color = currentTimeColor,
+                        thickness = currentTimeThickness,
+                    )
                 }
+            } else {
+                null
             }
-            baseContent(page, contentPadding, timelineOverlay)
+            timelinePage(page, timelineOverlay)
         }
     }
+    return content
 }
-
-private const val DefaultTimeSelectionSnapMinutes = 15

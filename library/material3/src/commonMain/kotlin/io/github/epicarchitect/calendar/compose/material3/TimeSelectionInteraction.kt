@@ -1,4 +1,4 @@
-package io.github.epicarchitect.calendar.compose.base
+package io.github.epicarchitect.calendar.compose.material3
 
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.runtime.Composable
@@ -15,9 +15,9 @@ import kotlinx.datetime.plus
 
 @Composable
 internal fun rememberTimeSelectionSpans(
-    timeSelection: BaseTimeSelectionState?,
+    timeSelection: TimeSelectionState?,
     dates: List<LocalDate>,
-    config: BaseTimelineConfig,
+    config: TimelineConfig,
 ): Map<LocalDate, TimeSelectionSpan> {
     val selection = timeSelection?.selection
     return remember(selection, dates, config.startMinute, config.endMinute) {
@@ -40,10 +40,10 @@ internal fun rememberTimeSelectionSpans(
 }
 
 internal fun Modifier.timeSelection(
-    timeSelection: BaseTimeSelectionState?,
+    timeSelection: TimeSelectionState?,
     dates: List<LocalDate>,
     dateRange: ClosedRange<LocalDate>,
-    config: BaseTimelineConfig,
+    config: TimelineConfig,
     layoutDirection: LayoutDirection,
 ): Modifier = if (timeSelection == null) {
     this
@@ -136,7 +136,7 @@ internal fun resolveTimeSelectionSpan(
 private fun Offset.toTimelinePosition(
     width: Float,
     dates: List<LocalDate>,
-    config: BaseTimelineConfig,
+    config: TimelineConfig,
     snapMinutes: Int,
     hourHeightPx: Float,
     layoutDirection: LayoutDirection,
@@ -163,7 +163,7 @@ private fun Offset.toTimelinePosition(
 private fun snappedMinuteAt(
     y: Float,
     hourHeightPx: Float,
-    config: BaseTimelineConfig,
+    config: TimelineConfig,
     snapMinutes: Int,
 ): Int {
     val rawMinute = config.startMinute + (y / (hourHeightPx / MinutesPerHour.toFloat())).toInt()

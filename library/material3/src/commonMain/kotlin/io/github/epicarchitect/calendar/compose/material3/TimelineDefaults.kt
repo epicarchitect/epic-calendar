@@ -32,8 +32,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import io.github.epicarchitect.calendar.compose.base.BaseTimelineConfig
-import io.github.epicarchitect.calendar.compose.base.TimeSelectionSpan
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
@@ -54,7 +52,7 @@ object TimelineDefaults {
         eventShape: Shape = RoundedCornerShape(8.dp),
         startHour: Int = 0,
         endHour: Int = 24,
-    ): BaseTimelineConfig = BaseTimelineConfig(
+    ): TimelineConfig = TimelineConfig(
         hourHeight = hourHeight,
         timeAxisWidth = timeAxisWidth,
         eventGap = eventGap,
@@ -69,7 +67,7 @@ object TimelineDefaults {
         dates: List<LocalDate>,
         dateRange: ClosedRange<LocalDate>,
         events: List<AllDayEvent>,
-        config: BaseTimelineConfig,
+        config: TimelineConfig,
         modifier: Modifier = Modifier,
         eventContent: AllDayEventContent = { item, _ ->
             AllDayEventContent(item = item)
@@ -142,7 +140,7 @@ object TimelineDefaults {
 
     @Composable
     fun GridContent(
-        config: BaseTimelineConfig,
+        config: TimelineConfig,
         dates: List<LocalDate>,
         modifier: Modifier = Modifier,
         color: Color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
@@ -181,7 +179,7 @@ object TimelineDefaults {
     @Composable
     fun SelectionContent(
         span: TimeSelectionSpan,
-        config: BaseTimelineConfig,
+        config: TimelineConfig,
         modifier: Modifier = Modifier,
         color: Color = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f),
         shape: Shape = RectangleShape,
@@ -202,7 +200,7 @@ object TimelineDefaults {
     fun CurrentTimeIndicator(
         date: LocalDate,
         now: LocalDateTime,
-        config: BaseTimelineConfig,
+        config: TimelineConfig,
         modifier: Modifier = Modifier,
         color: Color = currentTimeColor(),
         thickness: Dp = 1.dp,

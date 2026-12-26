@@ -1,4 +1,4 @@
-package io.github.epicarchitect.calendar.compose.base
+package io.github.epicarchitect.calendar.compose.material3
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -17,7 +17,7 @@ data class TimeSelectionSpan(
 )
 
 @Immutable
-data class BaseTimeSelection(
+data class TimeSelection(
     val start: LocalDateTime,
     val endExclusive: LocalDateTime,
 ) {
@@ -29,8 +29,8 @@ data class BaseTimeSelection(
 }
 
 @Stable
-class BaseTimeSelectionState(
-    initialSelection: BaseTimeSelection?,
+class TimeSelectionState(
+    initialSelection: TimeSelection?,
     val snapMinutes: Int,
 ) {
     constructor(snapMinutes: Int) : this(
@@ -44,14 +44,14 @@ class BaseTimeSelectionState(
         }
     }
 
-    var selection: BaseTimeSelection? by mutableStateOf(initialSelection)
+    var selection: TimeSelection? by mutableStateOf(initialSelection)
         private set
 
     fun setSelection(
         start: LocalDateTime,
         endExclusive: LocalDateTime,
     ) {
-        selection = BaseTimeSelection(
+        selection = TimeSelection(
             start = start,
             endExclusive = endExclusive,
         )
@@ -63,17 +63,17 @@ class BaseTimeSelectionState(
 }
 
 @Composable
-fun rememberBaseTimeSelectionState(
-    snapMinutes: Int,
-    initialSelection: BaseTimeSelection? = null,
-): BaseTimeSelectionState = rememberSaveable(saver = BaseTimeSelectionStateSaver) {
-    BaseTimeSelectionState(
+fun rememberTimeSelectionState(
+    initialSelection: TimeSelection? = null,
+    snapMinutes: Int = DefaultTimeSelectionSnapMinutes,
+): TimeSelectionState = rememberSaveable(saver = TimeSelectionStateSaver) {
+    TimeSelectionState(
         initialSelection = initialSelection,
         snapMinutes = snapMinutes,
     )
 }
 
-internal val BaseTimeSelectionStateSaver = listSaver<BaseTimeSelectionState, String>(
+internal val TimeSelectionStateSaver = listSaver<TimeSelectionState, String>(
     save = { state ->
         val selection = state.selection
         listOf(
@@ -90,16 +90,28 @@ internal val BaseTimeSelectionStateSaver = listSaver<BaseTimeSelectionState, Str
         val start = saved.getOrNull(1)?.toLocalDateTimeOrNull()
         val end = saved.getOrNull(2)?.toLocalDateTimeOrNull()
         val selection = if (start != null && end != null && end > start) {
-            BaseTimeSelection(
+            TimeSelection(
                 start = start,
                 endExclusive = end,
             )
         } else {
             null
         }
-        BaseTimeSelectionState(
+        TimeSelectionState(
             initialSelection = selection,
             snapMinutes = snapMinutes,
         )
     },
 )
+
+private fun String.toLocalDateTimeOrNull(): LocalDateTime? = if (isEmpty()) {
+    null
+} else {
+    try {
+        LocalDateTime.parse(this)
+    } catch (_: IllegalArgumentException) {
+        null
+    }
+}
+
+private const val DefaultTimeSelectionSnapMinutes = 15

@@ -1,9 +1,8 @@
-package io.github.epicarchitect.calendar.compose.base
+package io.github.epicarchitect.calendar.compose.material3
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -27,21 +26,22 @@ import androidx.compose.ui.layout.Placeable
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Constraints
-import androidx.compose.ui.unit.dp
+import io.github.epicarchitect.calendar.compose.base.BaseCalendarPageContent
+import io.github.epicarchitect.calendar.compose.base.BaseCalendarPageScope
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlin.math.roundToInt
 
 @Composable
-internal fun BaseTimelinePage(
-    timeline: BaseCalendarTimeline,
-    timelineState: BaseCalendarTimelineState,
+internal fun CalendarTimelinePage(
+    timeline: CalendarTimeline,
+    timelineState: CalendarTimelineState,
     page: BaseCalendarPageScope,
     modifier: Modifier = Modifier,
-    contentPadding: PaddingValues = PaddingValues(0.dp),
     dayOverlay: TimelineDayOverlayContent? = null,
 ) {
     val timelineSupported = supportsTimeline(page.mode)
+    val contentPadding = page.config.contentPadding
     val layoutDirection = LocalLayoutDirection.current
     Column(modifier = modifier.fillMaxSize()) {
         Row(modifier = Modifier.fillMaxWidth()) {
@@ -54,7 +54,7 @@ internal fun BaseTimelinePage(
             )
         }
         if (timelineSupported) {
-            BaseTimelinePageLayout(
+            CalendarTimelinePageLayout(
                 timeline = timeline,
                 timelineState = timelineState,
                 dates = page.dates,
@@ -73,11 +73,11 @@ internal fun BaseTimelinePage(
 }
 
 @Composable
-internal fun BaseTimelinePageLayout(
+internal fun CalendarTimelinePageLayout(
     dates: List<LocalDate>,
     dateRange: ClosedRange<LocalDate>,
-    timeline: BaseCalendarTimeline,
-    timelineState: BaseCalendarTimelineState,
+    timeline: CalendarTimeline,
+    timelineState: CalendarTimelineState,
     dayOverlay: TimelineDayOverlayContent?,
     modifier: Modifier = Modifier,
 ) {
@@ -184,8 +184,8 @@ internal fun BaseTimelinePageLayout(
 
 @Composable
 private fun rememberTimelinePageScrollState(
-    timeline: BaseCalendarTimeline,
-    timelineState: BaseCalendarTimelineState,
+    timeline: CalendarTimeline,
+    timelineState: CalendarTimelineState,
 ): ScrollState {
     val config = timeline.config
     val hourHeightPx = with(LocalDensity.current) { config.hourHeight.toPx() }
@@ -240,7 +240,7 @@ private fun rememberTimelinePageScrollState(
 @Composable
 private fun RowScope.TimelineDayColumns(
     dayLayouts: List<TimelineDayLayout?>,
-    config: BaseTimelineConfig,
+    config: TimelineConfig,
     dayOverlay: TimelineDayOverlayContent?,
     items: List<TimelineEventItem>,
     selectionSpans: Map<LocalDate, TimeSelectionSpan>,
@@ -269,7 +269,7 @@ private fun RowScope.TimelineDayColumns(
 
 @Composable
 private fun TimelineTimeAxis(
-    config: BaseTimelineConfig,
+    config: TimelineConfig,
     timeLabelContent: TimelineTimeLabelContent,
 ) {
     Column(
@@ -299,7 +299,7 @@ private fun TimelineTimeAxis(
 @Composable
 private fun TimelineDayColumn(
     layout: TimelineDayLayout,
-    config: BaseTimelineConfig,
+    config: TimelineConfig,
     dayOverlay: TimelineDayOverlayContent?,
     items: List<TimelineEventItem>,
     selection: TimeSelectionSpan?,
@@ -324,7 +324,7 @@ private fun TimelineDayColumn(
 @Composable
 private fun TimelineTimedEventLayer(
     segments: List<TimelineEventSegment>,
-    config: BaseTimelineConfig,
+    config: TimelineConfig,
     items: List<TimelineEventItem>,
 ) {
     Layout(

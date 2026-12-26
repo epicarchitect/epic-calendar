@@ -1,6 +1,5 @@
 package io.github.epicarchitect.calendar.compose.material3
 
-import io.github.epicarchitect.calendar.compose.base.TimelineEvent
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime

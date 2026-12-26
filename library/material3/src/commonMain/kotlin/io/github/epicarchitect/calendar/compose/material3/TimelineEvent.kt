@@ -1,4 +1,4 @@
-package io.github.epicarchitect.calendar.compose.base
+package io.github.epicarchitect.calendar.compose.material3
 
 import kotlinx.datetime.LocalDateTime
 

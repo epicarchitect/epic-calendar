@@ -2,7 +2,6 @@ package io.github.epicarchitect.calendar.compose.material3
 
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
-import io.github.epicarchitect.calendar.compose.base.TimelineEvent
 import kotlinx.datetime.LocalDate
 
 data class CalendarTimelineEvent(

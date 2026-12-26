@@ -1,10 +1,10 @@
-package io.github.epicarchitect.calendar.compose.base
+package io.github.epicarchitect.calendar.compose.material3
 
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-data class BaseTimelineConfig(
+data class TimelineConfig(
     val hourHeight: Dp,
     val timeAxisWidth: Dp,
     val eventGap: Dp,

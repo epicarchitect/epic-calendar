@@ -1,13 +1,9 @@
 package io.github.epicarchitect.calendar.compose.base
 
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.SaverScope
-import androidx.compose.ui.unit.dp
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -59,40 +55,6 @@ class StatePersistenceTest {
     }
 
     @Test
-    fun timelineStateRestoresScrollMinute() {
-        val config = BaseTimelineConfig(
-            hourHeight = 64.dp,
-            timeAxisWidth = 52.dp,
-            eventGap = 2.dp,
-            eventShape = RoundedCornerShape(8.dp),
-            startHour = 6,
-            endHour = 22,
-        )
-        val saver = baseCalendarTimelineStateSaver(
-            config = config,
-            initialScrollTime = LocalTime(hour = 8, minute = 0),
-        )
-        val restored = saver.saveAndRestore(
-            BaseCalendarTimelineState(
-                config = config,
-                initialScrollTime = LocalTime(hour = 8, minute = 0),
-            ).apply {
-                scrollMinute = 570f
-            },
-        )
-
-        assertEquals(
-            expected = 570f,
-            actual = restored.scrollMinute,
-        )
-        assertEquals(
-            expected = LocalTime(hour = 9, minute = 30),
-            actual = restored.scrollTime,
-        )
-        assertNull(saver.restore("not-a-minute"))
-    }
-
-    @Test
     fun calendarStateRestoreToleratesMalformedState() {
         val dateRange = LocalDate(2026, 1, 1)..LocalDate(2026, 12, 31)
         val fallbackDate = LocalDate(2026, 7, 21)
@@ -123,27 +85,6 @@ class StatePersistenceTest {
         assertEquals(DayOfWeek.MONDAY, empty.firstDayOfWeek)
         assertEquals(fallbackDate, empty.focusedDate)
         assertEquals(CalendarMode.Month, empty.mode)
-    }
-
-    @Test
-    fun timeSelectionStateRestoresSelectionAndSnapMinutes() {
-        val start = LocalDateTime(LocalDate(2026, 7, 21), LocalTime(9, 0))
-        val end = LocalDateTime(LocalDate(2026, 7, 21), LocalTime(10, 30))
-        val selected = BaseTimeSelectionState(snapMinutes = 30).apply {
-            setSelection(start = start, endExclusive = end)
-        }
-        val empty = BaseTimeSelectionState(snapMinutes = 30)
-
-        val selectedRestored = BaseTimeSelectionStateSaver.saveAndRestore(selected)
-        val emptyRestored = BaseTimeSelectionStateSaver.saveAndRestore(empty)
-
-        assertEquals(expected = 30, actual = selectedRestored.snapMinutes)
-        assertEquals(
-            expected = BaseTimeSelection(start = start, endExclusive = end),
-            actual = selectedRestored.selection,
-        )
-        assertEquals(expected = 30, actual = emptyRestored.snapMinutes)
-        assertNull(emptyRestored.selection)
     }
 
     @Test
@@ -216,15 +157,6 @@ class StatePersistenceTest {
         assertEquals(
             expected = emptyList(),
             actual = emptyRestored.selectedDates,
-        )
-    }
-
-    @Test
-    fun timeSelectionStateRestoreRejectsMalformedSnapMinutes() {
-        assertNull(
-            BaseTimeSelectionStateSaver.restore(
-                listOf("not-a-number", "not-a-date", "also-not-a-date"),
-            ),
         )
     }
 

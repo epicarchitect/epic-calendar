@@ -21,7 +21,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.epicarchitect.calendar.compose.base.BaseCalendarConfig
 import io.github.epicarchitect.calendar.compose.base.CalendarMode
-import io.github.epicarchitect.calendar.compose.base.TimelineEvent
 import io.github.epicarchitect.calendar.compose.base.rememberBaseCalendarState
 import io.github.epicarchitect.calendar.compose.base.todayBySystem
 import io.github.epicarchitect.calendar.compose.material3.AllDayEvent
@@ -29,6 +28,7 @@ import io.github.epicarchitect.calendar.compose.material3.Calendar
 import io.github.epicarchitect.calendar.compose.material3.CalendarDefaults
 import io.github.epicarchitect.calendar.compose.material3.CalendarTimelineEvent
 import io.github.epicarchitect.calendar.compose.material3.TimelineDefaults
+import io.github.epicarchitect.calendar.compose.material3.TimelineEvent
 import io.github.epicarchitect.calendar.compose.material3.rememberCalendarTimeline
 import io.github.epicarchitect.calendar.compose.material3.rememberTimeSelectionState
 import io.github.epicarchitect.calendar.compose.sample.CalendarZoomSwitcher
@@ -79,6 +79,7 @@ fun TimelineTesting(
         allDayEvents = { allDayEvents },
         config = TimelineDefaults.config(hourHeight = 60.dp, startHour = 0, endHour = 24),
         timeSelection = rememberTimeSelectionState(),
+        showCurrentTime = showCurrentTime,
         eventContent = { item, _ ->
             TimelineDefaults.EventContent(
                 item = item,
@@ -133,8 +134,7 @@ fun TimelineTesting(
                     .fillMaxWidth(),
                 state = state,
                 config = config,
-                timelineContent = timeline,
-                showCurrentTime = showCurrentTime,
+                pageContent = timeline,
             )
         }
     }
